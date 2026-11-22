@@ -324,7 +324,7 @@ public class PauseMenuController : BasePanelController
         {
             var scene = SceneManager.GetActiveScene();
             foreach (var go in gameObject.scene.GetRootGameObjects())   // the DontDestroyOnLoad scene
-                if (go != gameObject) Destroy(go);
+                if (go != gameObject && !go.GetComponent<SteamManager>()) Destroy(go);   // Steam stays up for the session
             foreach (var go in scene.GetRootGameObjects())
                 go.SetActive(false);
             yield return null;

@@ -264,6 +264,9 @@ Entities implement `IPoolable` (`OnSpawned`, `OnDespawned`)
 - **Hover nameplate lives on `ClickerManager`** — one world-space TMP (`nameplate`, sorting 10000, rendering layer 1) over `hoveredAdv`, positioned in `LateUpdate` above the `PromoteIndicator` badge; hidden when dead or `IsBlockingWorldInput`. The right-mouse glyph is a TMP sprite asset like `UpArrow` (`TextMesh Pro/Resources/Sprite Assets/RMB`, `<sprite="RMB" index=0>`); it drops after 3 successful inspects, counted in `ClickerManager.Inspects` and saved in `ClickerSave.inspects`
 - **`lastPlayedUtc` means "collected up to", not "last seen"** — while a welcome-back award is unclaimed it's saved as `now − pendingAway` and rates freeze, so quitting on the panel re-offers the identical award; don't "fix" it to `UtcNow`
 
+### Steam
+`Managers/SteamManager.cs` → Steamworks.NET (UPM git package, pinned tag) lifetime: self-created before the first scene (`RuntimeInitializeOnLoadMethod`), `SteamAPI.InitEx` → `RunCallbacks` per frame → `Shutdown` on quit; the game runs on if Init fails; New Guild's reboot skips it. `AppId` is 480 (Spacewar) until Steamworks issues ours — change it **and** `steam_appid.txt` (project root, editor/dev only, never ship it); `RestartAppIfNecessary` is skipped while it's 480. Builds: `Tools/Build/Windows (Steam)` / `macOS (Steam)` (`Editor/SteamBuild.cs`, Mono, into git-ignored `Builds/`). **`companyName` "Swimming Tuna Studio" is part of the save path** (`persistentDataPath`) — never change it after launch. Window: windowed 1600×900, resizable (PanelSettings is Expand, so the UI never clips)
+
 ---
 
 ## Editor Tools (under `Tools/` menu)
