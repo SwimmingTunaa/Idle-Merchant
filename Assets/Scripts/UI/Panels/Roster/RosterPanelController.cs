@@ -736,7 +736,7 @@ public class RosterPanelController : MonoBehaviour, IBookPage
     // REFRESH HELPERS
     // ═════════════════════════════════════════════
 
-    private void RefreshSlot(VisualElement slot, AdventurerAgent agent)
+    public static void RefreshSlot(VisualElement slot, AdventurerAgent agent)   // shared with DutyBoard
     {
         // Portrait: baked once per tier def (userData remembers which), so a promotion while the book is open re-bakes
         var unitIcon = slot.Q<VisualElement>("unit-icon");

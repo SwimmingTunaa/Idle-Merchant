@@ -20,6 +20,7 @@ public class CounterService : MonoBehaviour
     private QueueController queue;
     private ClickerManager clicker;
     private float effectiveServeTime;
+    public float ServeTime => effectiveServeTime;   // after Quick Counter ranks (duty board stats)
 
     /// <summary>The customer being served right now (click target), or null.</summary>
     public CustomerAgent Serving => currentCustomer;

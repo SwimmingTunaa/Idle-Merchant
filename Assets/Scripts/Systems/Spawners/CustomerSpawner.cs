@@ -68,6 +68,7 @@ public class CustomerSpawner : Spawner
     [SerializeField] private float wordDecaySeconds = 180f;
     private readonly Dictionary<CustomerDef, (float word, float at)> wordOfMouth = new();
     public static CustomerSpawner Instance { get; private set; }
+    public int AliveCount => alive.Count;   // customers in the shop now (duty board stats)
 
     public void RecordSale(CustomerDef def)
     {
@@ -238,6 +239,7 @@ public class CustomerSpawner : Spawner
         EntityBase go = ObjectPoolManager.Instance.SpawnObject(def, pos, Quaternion.identity).GetComponent<EntityBase>();
         go.Init(def, layerIndex, this, wander);
         alive.Add(go.gameObject);
+        ShopStats.RecordArrival();
 
         IncrementGroup(def.customerArcheType);
         if (!go.TryGetComponent<CustomerSpawnHandle>(out var handle)) handle = go.gameObject.AddComponent<CustomerSpawnHandle>();

@@ -42614,6 +42614,7 @@ GameObject:
   - component: {fileID: 1433364568}
   - component: {fileID: 1433364571}
   - component: {fileID: 1433364572}
+  - component: {fileID: 1433364573}
   m_Layer: 5
   m_Name: UIDocument
   m_TagString: Untagged
@@ -42895,6 +42896,23 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::EventTracker
   uiDocument: {fileID: 1433364562}
+--- !u!114 &1433364573
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1433364561}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: dfc3462e87a1a44e4878d47a123bbd6b, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::DutyBoard
+  uiDocument: {fileID: 1433364562}
+  slotTemplate: {fileID: 9197481963319205126, guid: 6eba097cdc81c406083b05c2e13f2368, type: 3}
+  styleSheet: {fileID: 7433441132597879392, guid: 76c34b7428608472198065284b5fc360, type: 3}
+  layer: 1
+  leftPx: -20
 --- !u!1 &1434789753
 GameObject:
   m_ObjectHideFlags: 0

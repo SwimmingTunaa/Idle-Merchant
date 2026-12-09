@@ -173,6 +173,25 @@
     padding: 17px 14px 24px;
 }
 
+/* The HUD contract card: a sealed charter (Sprites/UI/DutyBoard/contract_card.png, Tools/draw_duty_board.py) */
+.mt-card.mt-card--contract {
+    padding: 26px 26px 26px 26px;   /* inside the ruled border (inset 5 px × 4) */
+}
+
+.mt-card-charter {
+    position: absolute;
+    left: 0;
+    top: 0;
+    right: 0;
+    bottom: 0;
+    background-image: url("project://database/Assets/Sprites/UI/DutyBoard/contract_card.png?fileID=2800000&guid=b14b74f1e7ae846a69d905c9eb25a91f&type=3#contract_card");
+    -unity-slice-left: 7;
+    -unity-slice-right: 7;
+    -unity-slice-top: 7;
+    -unity-slice-bottom: 7;
+    -unity-slice-scale: 4px;
+}
+
 .mt-card--claimable {
     -unity-background-image-tint-color: rgb(255, 222, 140);
 }

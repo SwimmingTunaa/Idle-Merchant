@@ -58,7 +58,7 @@
     --color-text-gold: rgb(168, 118, 0);        /* #A87600 — coin values on parchment */
     --color-gold-hi: rgb(240, 180, 41);         /* #F0B429 — capped frame / crafting sweep / on-pips */
     --color-status-locked: rgb(154, 140, 118);  /* #9A8C76 — frame of a recipe whose station isn't owned */
-    --color-exp: var(--blue-500);               /* mirrors Figma color-exp → Blue/500 */
+    --color-exp: rgb(110, 190, 80);             /* green, so XP never reads as mana (was Figma Blue/500) */
     --color-accent: rgb(255, 190, 97);
     --color-accent-hover: rgb(255, 210, 140);
     --color-accent-active: rgb(220, 160, 60);

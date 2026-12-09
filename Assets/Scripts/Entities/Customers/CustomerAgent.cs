@@ -339,6 +339,7 @@ public class CustomerAgent : EntityStateMachine<CustomerState>
                 break;
                 
             case CustomerState.Leaving:
+                ShopStats.RecordWalkout(walkoutReason);   // every no-sale exit stamps its reason before Leaving
                 targetPos = ShopManager.Instance.exitPoint.position;
                 SetBaseColor(leavingColor);
                 sortingGroup.sortingOrder = 3;

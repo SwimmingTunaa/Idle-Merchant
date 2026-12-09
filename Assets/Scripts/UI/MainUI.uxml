@@ -18,9 +18,9 @@
     <Style src="project://database/Assets/Scripts/UI/Panels/Hiring/HirePanel.uss?fileID=7433441132597879392&amp;guid=624f2716701eb49f29adeb10fda31f63&amp;type=3#HirePanel"/>
     <Style src="project://database/Assets/Scripts/UI/GlobalVariables.uss?fileID=7433441132597879392&amp;guid=a78c87095b9cb4d12a022ef277e19da6&amp;type=3#GlobalVariables"/>
     <Style src="project://database/Assets/Scripts/UI/Components/Button.uss?fileID=7433441132597879392&amp;guid=ca85a2c69b8914d29a2cd1cd9d9d5556&amp;type=3#Button"/>
-    <ui:VisualElement name="main-root" class="main-ui-root">
+    <ui:VisualElement name="main-root" class="main-ui-root" picking-mode="Ignore">
         <ui:Instance template="TopNavigation" name="TopNavigation"/>
-        <ui:VisualElement name="body" class="game-view-area" style="flex-grow: 1;">
+        <ui:VisualElement name="body" class="game-view-area" picking-mode="Ignore" style="flex-grow: 1;">
             <ui:Instance template="HirePanel" name="HirePanel" style="display: none;"/>
             <ui:Instance template="BookPanel" name="BookPanel" style="flex-grow: 0; position: absolute; bottom: 0; top: 0; left: 0; right: 0; display: none;"/>
             <ui:Instance template="WorkshopPanel" name="WorkshopPanel" picking-mode="Ignore" style="position: absolute; left: 0; top: 0; right: 0; bottom: 0;"/>
@@ -30,7 +30,7 @@
         </ui:VisualElement>
         <ui:Instance template="MilestoneTracker" name="MilestoneTracker" style="position: absolute; right: 16px; top: 129px;"/>
         <!-- Left HUD column: the active contract card (MilestoneTracker fills contract-tracker) over the running events -->
-        <ui:VisualElement name="hud-left" picking-mode="Ignore" style="position: absolute; left: 16px; top: 200px; width: 320px;">
+        <ui:VisualElement name="hud-left" picking-mode="Ignore" style="position: absolute; left: 16px; top: 140px; width: 304px;">
             <ui:VisualElement name="contract-tracker" picking-mode="Ignore"/>
             <ui:Instance template="EventTracker" name="EventTracker"/>
         </ui:VisualElement>

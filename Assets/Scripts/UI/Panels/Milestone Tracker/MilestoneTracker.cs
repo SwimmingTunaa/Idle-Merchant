@@ -250,6 +250,13 @@ public class MilestoneTracker : MonoBehaviour
         var tree = cardTemplate.CloneTree();
         tree.pickingMode = PickingMode.Ignore;
         var row = tree.Q<VisualElement>("card-root");
+        // A guild charter, not a milestone's torn note: the template's paper is inline (USS can't override it),
+        // so blank it and lay the charter on a backing layer
+        row.AddToClassList("mt-card--contract");
+        row.style.backgroundImage = StyleKeyword.None;
+        var charter = new VisualElement { pickingMode = PickingMode.Ignore };
+        charter.AddToClassList("mt-card-charter");
+        row.Insert(0, charter);
         var reward = row.Q<VisualElement>("card-reward");
         var seal = new VisualElement { pickingMode = PickingMode.Ignore };
         seal.AddToClassList("btn-seal");

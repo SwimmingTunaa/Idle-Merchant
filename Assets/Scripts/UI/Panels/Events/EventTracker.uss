@@ -1,6 +1,6 @@
 /* ── Event tracker: plank cards down the left edge (mirror of the milestone tracker) ── */
 .ev-root {
-    width: 320px;
+    width: 304px;   /* the duty board's column: 16 from the screen edge, 12 short of its rim */
 }
 
 .ev-card {

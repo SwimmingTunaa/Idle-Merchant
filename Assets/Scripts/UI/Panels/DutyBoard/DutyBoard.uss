@@ -1,0 +1,340 @@
+/* ── Duty board (DutyBoard.cs): a full-height board down the left edge — event section on top (hud-left's cards),
+   a beam, then one sub-board per depth riding its band. Slides out from the tab on its right edge. ── */
+.duty-sidebar {
+    position: absolute;
+    top: 0;
+    bottom: 0;
+    width: 372px;                          /* left -20 (rim off-screen) → 352 visible = 16 + the 304 cards + 12 + the 20 rim */
+    background-image: url("project://database/Assets/Sprites/UI/DutyBoard/board_planks.png?fileID=2800000&guid=6b8a57ceb4d2446b98fe847d46d97888&type=3#board_planks");
+    background-repeat: repeat repeat;
+    background-size: 128px 64px;           /* 32x16 tile at 4x */
+    -unity-background-image-tint-color: rgb(120, 104, 110);   /* the backing board reads darker than the sub-boards */
+}
+
+/* Beam under the event section; the depths clip below it */
+.duty-rail {
+    position: absolute;
+    left: 0;
+    right: 0;
+    height: 28px;
+    background-image: url("project://database/Assets/Sprites/UI/DutyBoard/board_frame.png?fileID=2800000&guid=2908905cc4b324303a29a7468615b81f&type=3#board_frame");
+    -unity-slice-left: 5;
+    -unity-slice-right: 5;
+    -unity-slice-top: 5;
+    -unity-slice-bottom: 5;
+    -unity-slice-scale: 4px;
+    background-color: rgb(91, 49, 56);   /* the frame's centre is clear: fill it with the rim's wood */
+}
+
+.duty-depths {
+    position: absolute;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    overflow: hidden;
+}
+
+/* Pull tab on the right edge: stays on screen when the board is slid out */
+.duty-handle {
+    position: absolute;
+    right: -36px;
+    top: 50%;
+    width: 36px;
+    height: 84px;
+    margin-top: -42px;
+    align-items: center;
+    justify-content: center;
+    background-image: url("project://database/Assets/Sprites/UI/DutyBoard/board_planks.png?fileID=2800000&guid=6b8a57ceb4d2446b98fe847d46d97888&type=3#board_planks");
+    background-repeat: repeat repeat;      /* default is no-repeat: one 64px tile left the 84px tab's foot empty */
+    background-size: 128px 64px;
+    background-color: rgb(113, 65, 59);   /* wood under the tile, in case it doesn't cover a corner */
+    border-width: 4px 4px 4px 0;
+    border-color: rgb(6, 6, 8);
+    border-top-right-radius: 4px;
+    border-bottom-right-radius: 4px;
+    cursor: link;
+}
+
+.duty-handle:hover {
+    -unity-background-image-tint-color: rgb(255, 225, 200);
+}
+
+.duty-handle-arrow {
+    -unity-font-definition: var(--font-body);
+    font-size: 32px;
+    color: var(--primary-200);
+    -unity-text-outline-width: 1px;
+    -unity-text-outline-color: rgb(43, 20, 22);
+    margin: 0;
+    padding: 0;
+}
+
+/* A depth's sub-board, riding its band inside .duty-depths */
+.duty-board {
+    position: absolute;
+    left: 36px;                            /* 20 off-screen + 16 */
+    width: 304px;                          /* same column as hud-left's cards */
+    padding: 20px 24px 10px 24px;          /* clear the 20px rim; height = the band (set in code): 20 + head 32 + 5 × 58 + 10 = 352 ≤ 357 */
+    background-image: url("project://database/Assets/Sprites/UI/DutyBoard/board_planks.png?fileID=2800000&guid=6b8a57ceb4d2446b98fe847d46d97888&type=3#board_planks");
+    background-repeat: repeat repeat;
+    background-size: 128px 64px;
+}
+
+/* 9-slice rim + nails over the planks (last child, picks nothing); the board sits at left -20px so the
+   left rim is off-screen and the planks run flush into the screen edge */
+.duty-frame {
+    position: absolute;
+    left: 0;
+    top: 0;
+    right: 0;
+    bottom: 0;
+    background-image: url("project://database/Assets/Sprites/UI/DutyBoard/board_frame.png?fileID=2800000&guid=2908905cc4b324303a29a7468615b81f&type=3#board_frame");
+    -unity-slice-left: 5;
+    -unity-slice-right: 5;
+    -unity-slice-top: 5;
+    -unity-slice-bottom: 5;
+    -unity-slice-scale: 4px;
+}
+
+.duty-head {
+    flex-direction: row;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 8px;    /* clears the first row's rank badge, which pokes 8px above its slot */
+}
+
+.duty-title,
+.duty-count {
+    -unity-font-definition: var(--font-body);
+    font-size: var(--font-size-small);
+    color: var(--primary-200);
+    -unity-text-outline-width: 1px;
+    -unity-text-outline-color: rgb(43, 20, 22);
+    margin: 0;
+    padding: 0;
+}
+
+.duty-count {
+    color: var(--primary-400);
+}
+
+.duty-row {
+    flex-direction: row;
+    align-items: center;
+    height: 54px;
+    margin-bottom: 4px;
+    cursor: link;
+}
+
+/* A hero's row = a parchment notice on the board (the event cards' plate); empty rows stay bare recesses */
+.duty-unit {
+    padding: 0 8px 0 7px;
+    background-image: url("project://database/Assets/Sprites/UI/Main%20UI/Box.png?fileID=2800000&guid=b1a09ce780a154f14af9ecb3b7d86965&type=3#Box");
+    -unity-slice-left: 5;
+    -unity-slice-right: 5;
+    -unity-slice-top: 5;
+    -unity-slice-bottom: 5;
+    -unity-slice-scale: 4px;
+    transition-property: -unity-background-image-tint-color;
+    transition-duration: 0.15s;
+}
+
+.duty-unit:hover {
+    -unity-background-image-tint-color: rgb(226, 196, 164);
+}
+
+/* Roster slot, shrunk: 88 → 46, badges scaled with it */
+.duty-row .adv-slot-container {
+    width: 46px;
+    height: 46px;
+    margin: 0 14px 0 0;
+}
+
+.duty-row .slot-rank {
+    width: 28px;
+    height: 28px;
+    top: -8px;
+    right: -9px;
+}
+
+.duty-row .slot-rank-label {
+    font-size: 20px;
+    padding-bottom: 2px;
+    -unity-text-outline-width: 1px;
+}
+
+.duty-row .slot-rank-arrow {
+    width: 11px;
+    height: 13px;
+    right: -3px;
+    top: -5px;
+}
+
+.duty-row .slot-fit-badge {
+    width: 22px;
+    height: 22px;
+    top: -7px;
+    left: -7px;
+}
+
+.duty-row .slot-progress {
+    padding: 2px 2px 1px 2px;
+}
+
+.duty-text {
+    flex-grow: 1;
+    flex-shrink: 1;
+    min-width: 0;
+}
+
+.duty-name {
+    -unity-font-definition: var(--font-body);
+    font-size: var(--font-size-body);
+    color: var(--color-text-strong);
+    margin: 0;
+    padding: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.duty-state {
+    -unity-font-definition: var(--font-body);
+    font-size: var(--font-size-caption);
+    color: var(--color-text-secondary);
+    margin: 0;
+    padding: 0;
+}
+
+.duty-state--down { color: var(--color-text-danger); }
+
+/* Promote-ready: a small gold button under the name (btn-gold from Button.uss, sized down) */
+.duty-promote {
+    align-self: flex-start;
+    height: 34px;
+    margin: 0;
+    padding: 0 8px 4px 8px;
+    font-size: var(--font-size-caption);
+}
+
+.duty-promote-label,
+.duty-promote-cost {
+    font-size: var(--font-size-caption);
+    color: var(--color-text-inverse);
+    margin: 0;
+    padding: 0;
+}
+
+.duty-promote-cost {
+    margin-left: 6px;
+}
+
+.duty-promote-coin {
+    width: 18px;
+    height: 18px;
+}
+
+/* Empty slot: a dark recess in the planks with a + */
+.duty-empty-slot {
+    width: 46px;
+    height: 46px;
+    align-items: center;
+    justify-content: center;
+    background-color: rgba(30, 12, 14, 0.55);
+    border-width: 2px;
+    border-color: rgba(20, 8, 10, 0.8) rgb(134, 82, 70) rgb(134, 82, 70) rgba(20, 8, 10, 0.8);   /* inset: shadow top-left, light bottom-right */
+}
+
+.duty-empty:hover .duty-empty-slot {
+    background-color: rgba(30, 12, 14, 0.35);
+}
+
+.duty-empty-plus {
+    -unity-font-definition: var(--font-body);
+    font-size: 32px;
+    color: var(--primary-500);
+    margin: 0;
+    padding: 0;
+}
+
+.duty-coin {
+    position: absolute;
+    right: -8px;
+    bottom: -6px;
+    width: 24px;
+    height: 24px;
+    background-image: url("project://database/Assets/Sprites/UI/Main%20UI/Copper%20Coin.png?fileID=2407117006326520345&guid=16798bfa02f8d44348f9fffdaf153786&type=3#Copper Coin_0");
+    -unity-background-scale-mode: scale-to-fit;
+    display: none;
+}
+
+.duty-empty--coin .duty-coin {
+    display: flex;
+}
+
+.duty-empty--coin .duty-empty-plus {
+    color: var(--primary-300);
+}
+
+/* ── Village board: shop stats (display only) on one parchment plate, sitting on depth 1's board ── */
+.duty-stats {
+    padding: 14px 16px 14px 16px;
+    background-image: url("project://database/Assets/Sprites/UI/Main%20UI/Box.png?fileID=2800000&guid=b1a09ce780a154f14af9ecb3b7d86965&type=3#Box");
+    -unity-slice-left: 5;
+    -unity-slice-right: 5;
+    -unity-slice-top: 5;
+    -unity-slice-bottom: 5;
+    -unity-slice-scale: 4px;
+}
+
+.duty-stat {
+    flex-direction: row;
+    align-items: center;
+    justify-content: space-between;
+    height: 30px;
+}
+
+.duty-stat-label,
+.duty-stat-value {
+    -unity-font-definition: var(--font-body);
+    font-size: var(--font-size-small);
+    color: var(--color-text-secondary);
+    margin: 0;
+    padding: 0;
+}
+
+.duty-stat-value {
+    color: var(--color-text-strong);
+    -unity-text-align: middle-right;
+}
+
+.duty-walkouts {
+    flex-direction: row;
+    align-items: center;
+}
+
+.duty-walkout-icon {
+    width: 24px;
+    height: 24px;
+    margin: 0 4px 0 12px;
+    -unity-background-scale-mode: scale-to-fit;
+}
+
+.duty-walkout--nostock { background-image: url("project://database/Assets/Sprites/UI/ThoughtBubble/bubble_nostock.png?fileID=21300000&guid=923210718f1dd4d4b98fc74c2c2b86c2&type=3#bubble_nostock"); }
+.duty-walkout--expensive { background-image: url("project://database/Assets/Sprites/UI/ThoughtBubble/bubble_expensive.png?fileID=21300000&guid=95e41b57da47146eb96d28f5ed8388ad&type=3#bubble_expensive"); }
+.duty-walkout--impatient { background-image: url("project://database/Assets/Sprites/UI/ThoughtBubble/bubble_impatient.png?fileID=21300000&guid=7ee39afe27514827bbca53bd2250a3a4&type=3#bubble_impatient"); }
+
+/* Walkout icon hover tip (DutyBoard positions it at the icon's top-right; translate pulls it up and left of that) */
+.duty-tip {
+    position: absolute;
+    translate: -100% -100%;
+    -unity-font-definition: var(--font-body);
+    font-size: var(--font-size-caption);
+    padding: 4px 10px;
+    border-width: 3px;
+    border-color: rgb(74, 50, 32);
+    background-color: rgb(247, 238, 216);
+    color: rgb(74, 50, 32);
+    white-space: nowrap;
+    margin: 0;
+}

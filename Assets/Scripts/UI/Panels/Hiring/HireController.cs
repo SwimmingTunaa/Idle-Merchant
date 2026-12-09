@@ -239,16 +239,25 @@ public class HireController : BasePanelController
         UpdateStopwatch();
     }
 
+    /// <summary>Cheapest candidate across every pool (int.MaxValue when none) — hiring sign + duty board coin.</summary>
+    public int MinHireCost
+    {
+        get
+        {
+            int minCost = int.MaxValue;
+            foreach (var pool in candidatePools.Values)
+                minCost = Mathf.Min(minCost, pool.MinHireCost);
+            return minCost;
+        }
+    }
+
     // Coin look + wiggle when gold covers the cheapest candidate in any pool; else "!" while new stock is unseen.
     private void RefreshHiringBadge()
     {
         if (hiringBadge == null)
             return;
 
-        int minCost = int.MaxValue;
-        foreach (var pool in candidatePools.Values)
-            minCost = Mathf.Min(minCost, pool.MinHireCost);
-
+        int minCost = MinHireCost;
         bool affordable = minCost != int.MaxValue && Inventory.Instance != null && Inventory.Instance.CanAfford(minCost);
         hiringBadge.EnableInClassList("hiring-badge--coin", affordable);
         hiringBadge.text = affordable ? "" : "!";
