@@ -328,6 +328,16 @@ public class DutyBoard : MonoBehaviour
         r.slot.AddToClassList("adv-slot-container");
         r.slot.AddToClassList("duty-slot");
         r.slot.pickingMode = PickingMode.Ignore;
+        // Rank/level badge beside the portrait, not over it: moved out of the frame to the slot's own row (still under r.slot,
+        // so RefreshSlot finds it). The template positions it absolute + inline top/right, which USS can't beat
+        var badge = r.slot.Q("rank-container");
+        if (badge != null)
+        {
+            badge.style.position = Position.Relative;
+            badge.style.top = StyleKeyword.Auto;
+            badge.style.right = StyleKeyword.Auto;
+            r.slot.Add(badge);
+        }
         r.root.Add(r.slot);
         var text = new VisualElement(); text.AddToClassList("duty-text");
         r.name = new Label(); r.name.AddToClassList("duty-name"); text.Add(r.name);

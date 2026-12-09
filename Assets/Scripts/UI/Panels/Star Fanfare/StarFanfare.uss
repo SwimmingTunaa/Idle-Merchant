@@ -56,12 +56,19 @@
 /* ribbon.png 150×30 at 5× */
 .sf-ribbon {
     width: 750px;
-    height: 150px;
-    padding-bottom: 22px;
+    height: 200px;
+    /* ribbon.png is 150×30 at 5×; its dotted lines are rows 6 and 18. Sliced top 7 / bottom 12 so only the plain band
+       between the dots stretches; padding = the slices (35 / 60) so the text centres between the dots, ~12px clear each side */
+    padding: 35px 0 60px 0;
     align-items: center;
     justify-content: center;
     background-image: url("project://database/Assets/Sprites/UI/Book%20UI/Custom/ribbon.png?fileID=2800000&guid=349b01018420847d0926c1807c99b387&type=3#ribbon");
     -unity-background-scale-mode: stretch-to-fill;
+    -unity-slice-top: 7;
+    -unity-slice-bottom: 12;
+    -unity-slice-left: 0;
+    -unity-slice-right: 0;
+    -unity-slice-scale: 5px;
 }
 
 .sf-ribbon__title {

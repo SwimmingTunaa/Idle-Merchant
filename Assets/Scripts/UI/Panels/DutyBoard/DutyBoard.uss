@@ -145,21 +145,29 @@
 
 /* Roster slot, shrunk: 88 → 46, badges scaled with it */
 .duty-row .adv-slot-container {
+    flex-direction: row;                   /* portrait, then the rank badge beside it (DutyBoard.BuildRow moves it) */
+    align-items: center;
+    width: auto;                           /* the Roster's .adv-slot-container is 88 */
+    height: 46px;
+    margin: 0 6px 0 0;                     /* = the badge's margin-left: badge centred between portrait and button */
+}
+
+.duty-row .slot-wrapper {
     width: 46px;
     height: 46px;
-    margin: 0 14px 0 0;
+    flex-shrink: 0;
 }
 
 .duty-row .slot-rank {
-    width: 28px;
-    height: 28px;
-    top: -8px;
-    right: -9px;
+    width: 34px;
+    height: 34px;
+    margin-left: 6px;
+    flex-shrink: 0;
 }
 
 .duty-row .slot-rank-label {
-    font-size: 20px;
-    padding-bottom: 2px;
+    font-size: 26px;                       /* the level numeral */
+    padding-bottom: 3px;
     -unity-text-outline-width: 1px;
 }
 
@@ -208,9 +216,9 @@
 
 .duty-state--down { color: var(--color-text-danger); }
 
-/* Promote-ready: a small gold button under the name (btn-gold from Button.uss, sized down) */
+/* Promote-ready: a gold button filling the row beside the portrait (btn-gold from Button.uss, sized down) */
 .duty-promote {
-    align-self: flex-start;
+    align-self: stretch;
     height: 34px;
     margin: 0;
     padding: 0 8px 4px 8px;
