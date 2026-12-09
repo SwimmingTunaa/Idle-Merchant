@@ -104,6 +104,10 @@ public class Health : MonoBehaviour, IDamageable
 
     // ===== DAMAGE & HEALING =====
     
+    /// <summary>The last landed hit before the clamp to remaining HP: show this, not OnDamage's return, so a big hit on a
+    /// small mob reads as its real size.</summary>
+    public float LastHitDamage { get; private set; }
+
     public float OnDamage(float amount)
     {
         if (amount <= 0f) return 0f;
@@ -111,6 +115,7 @@ public class Health : MonoBehaviour, IDamageable
         if (isInvulnerable) return 0f;
 
         amount *= DamageTakenMultiplier;
+        LastHitDamage = amount;   // the hit's full size, overkill included (for damage numbers)
         float actualDamage = Mathf.Min(amount, currentHP);
         float overkill = amount - actualDamage;
         

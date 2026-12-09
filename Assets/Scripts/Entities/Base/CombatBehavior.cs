@@ -292,7 +292,7 @@ public class CombatBehavior : MonoBehaviour
         {
             damageDealt = targetHealth.OnDamage(stats.AttackDamage);
             if (damageDealt > 0f && DamageNumberManager.Instance != null)
-                DamageNumberManager.Instance.ShowDamageAtEntity(damageDealt, targetHealth.transform);
+                DamageNumberManager.Instance.ShowDamageAtEntity(targetHealth.LastHitDamage, targetHealth.transform);   // full hit, not clamped to HP
         }
 
         // Last: a kill handler may retarget (Rogue pursuit)

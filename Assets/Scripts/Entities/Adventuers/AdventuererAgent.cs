@@ -811,8 +811,8 @@ public class AdventurerAgent : EntityStateMachine<AdventurerState>, IEntity, ICa
 
         if (dealt > 0f && DamageNumberManager.Instance != null)
         {
-            float shown = Mathf.Min(dmg, dealt);   // overkill clamps the bonus first
-            DamageNumberManager.Instance.ShowHitAtEntity(shown, dealt - shown, target.transform,
+            float m = target.LastHitDamage / (dmg + bonus);   // the full hit, overkill included (m = damage-taken multiplier)
+            DamageNumberManager.Instance.ShowHitAtEntity(dmg * m, bonus * m, target.transform,
                 crit ? DamageStyle.Crit : DamageStyle.Normal);
         }
 
@@ -847,7 +847,7 @@ public class AdventurerAgent : EntityStateMachine<AdventurerState>, IEntity, ICa
             float dealt = h.OnDamage(splash);
             if (dealt <= 0f) continue;
             hits++;
-            DamageNumberManager.Instance?.ShowHitAtEntity(dealt, 0f, mob.transform, DamageStyle.Splash);
+            DamageNumberManager.Instance?.ShowHitAtEntity(h.LastHitDamage, 0f, mob.transform, DamageStyle.Splash);
             if (!h.IsAlive) AwardKillXP(mob.gameObject);
         }
 
