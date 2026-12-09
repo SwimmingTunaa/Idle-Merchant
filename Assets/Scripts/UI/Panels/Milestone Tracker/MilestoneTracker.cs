@@ -283,7 +283,7 @@ public class MilestoneTracker : MonoBehaviour
         return row;
     }
 
-    /// <summary>Binds the contract card (hidden without an active contract).</summary>
+    /// <summary>Binds the contract card: the active contract, else a bare "Guild Contracts" card while offers are up.</summary>
     private void RefreshContractRow()
     {
         var cm = ContractManager.Instance;
@@ -296,14 +296,25 @@ public class MilestoneTracker : MonoBehaviour
         row.Q<VisualElement>("card-icon").style.backgroundImage =
             new StyleBackground(a?.itemDef != null && a.itemDef.icon != null ? a.itemDef.icon : contractIcon);
 
-        if (a == null) { row.style.display = DisplayStyle.None; return; }
+        var desc = row.Q<Label>("card-desc");
+        if (a == null)
+        {
+            // No contract in hand: a bare card that opens the board while any offer is up
+            bool offers = false;
+            for (int i = 0; i < ContractManager.OfferSlots; i++) if (cm.GetOffer(i) != null) offers = true;
+            row.style.display = offers ? DisplayStyle.Flex : DisplayStyle.None;
+            row.RemoveFromClassList("mt-card--claimable");
+            row.Q<Label>("card-name").text = "Guild Contracts";
+            desc.style.display = bar.style.display = reward.style.display = DisplayStyle.None;
+            return;
+        }
 
         int progress = cm.ProgressOf(a);
         bool claimable = a.complete || cm.CanFulfil;
-        row.style.display = bar.style.display = reward.style.display = DisplayStyle.Flex;
+        row.style.display = desc.style.display = bar.style.display = reward.style.display = DisplayStyle.Flex;
         row.EnableInClassList("mt-card--claimable", claimable);
         row.Q<Label>("card-name").text = "Contract";
-        row.Q<Label>("card-desc").text = a.Title;
+        desc.text = a.Title;
         row.Q<VisualElement>("progress-fill").style.width = Length.Percent(100f * progress / Mathf.Max(1, a.target));
         row.Q<Label>("progress-label").text = $"{AnimatedNumberUITK.Abbrev(progress)} / {AnimatedNumberUITK.Abbrev(a.target)}";
         row.Q<Label>("card-reward-label").text = $"Reward: {AnimatedNumberUITK.Abbrev(a.gold)}";

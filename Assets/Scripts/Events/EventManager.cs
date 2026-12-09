@@ -23,7 +23,7 @@ public class EventManager : MonoBehaviour
         /// <summary>AdventurerParty waves still to arrive (EventDef.waves − 1 at Fire) and the clock to the next.</summary>
         public int wavesLeft;
         public float nextWaveIn;
-        /// <summary>Live status line for the HUD card (empty = the def's effectLine).</summary>
+        /// <summary>What a posted notice is promoting (the Contracts page's Notices row shows it).</summary>
         public string note = "";
         /// <summary>Set by RoyalAudience when the lead left unserved: the cooldown is multiplied on End.</summary>
         public bool snubbed;

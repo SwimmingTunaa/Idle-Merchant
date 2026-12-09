@@ -36,7 +36,6 @@ public class RoyalAudience : MonoBehaviour
         var q = QueueController.Instance;
         var counter = q != null && q.counterPoint != null ? q.counterPoint.position : transform.position;
         target = new Vector3(counter.x - 1.6f, transform.position.y, transform.position.z);   // the dais: just left of the counter
-        evt.note = $"{Title} on the way";
     }
 
     void Update()
@@ -59,8 +58,6 @@ public class RoyalAudience : MonoBehaviour
             return;
         }
         waitLeft -= Time.deltaTime;
-        int s = Mathf.CeilToInt(waitLeft);
-        evt.note = $"Click {Title} to present · {s / 60}:{s % 60:00}";
         if (waitLeft <= 0f) Snub();
     }
 
@@ -100,7 +97,6 @@ public class RoyalAudience : MonoBehaviour
         if (DamageNumberManager.Instance != null) DamageNumberManager.Instance.ShowGoldGain(gold, transform); else inv.AddGold(gold);
         if (ContractManager.Instance != null && def.audienceSeals > 0) ContractManager.Instance.GrantSeals(def.audienceSeals);
         EventManager.Announce(this, offer.fancied ? "Delighted!" : "Pleased.");
-        evt.note = $"{Title} presented {offer.item.displayName}";
         Leave(offer.item);
         return true;
     }
@@ -108,7 +104,6 @@ public class RoyalAudience : MonoBehaviour
     private void Snub()
     {
         evt.snubbed = true;
-        evt.note = $"{Title} was snubbed";
         EventManager.Announce(this, "Snubbed!");
         Leave(null);
     }

@@ -55,6 +55,8 @@ public class BookPanelController : BasePanelController
         BuildUI();
         base.Start(); // registers "BookPanel" with UIManager
         WireBadgeSignals();
+        // A loaded save doesn't raise OnUpgradePurchased, so the bookmarks re-check on a slow beat too
+        uiDocument?.rootVisualElement?.schedule.Execute(RefreshCraftingTab).Every(500);
     }
 
     protected override void OnDestroy()
@@ -131,13 +133,17 @@ public class BookPanelController : BasePanelController
 
     private void OnUpgradeForCraftingTab(GuildUpgradeDef _) => RefreshCraftingTab();
 
-    // The Crafting bookmark only shows once there's a station to craft at (the Guild page sells them)
+    // The Crafting bookmarks (the book's tab and the HUD's top-nav banner) only show once there's a station to craft at
     private void RefreshCraftingTab()
     {
         var pm = ProgressionManager.Instance;
         bool any = pm != null && (pm.HasUpgrade(UpgradeType.ForgingStation) || pm.HasUpgrade(UpgradeType.Smithy) || pm.HasUpgrade(UpgradeType.ArcaneWorkshop));
-        if (tabButtons[CraftingTab] != null) tabButtons[CraftingTab].style.display = any ? DisplayStyle.Flex : DisplayStyle.None;
+        var display = any ? DisplayStyle.Flex : DisplayStyle.None;
+        if (tabButtons[CraftingTab] != null) tabButtons[CraftingTab].style.display = display;
+        hudCraftingButton ??= uiDocument != null ? uiDocument.rootVisualElement?.Q<Button>("crafting-button") : null;
+        if (hudCraftingButton != null && hudCraftingButton.style.display != display) hudCraftingButton.style.display = display;
     }
+    private Button hudCraftingButton;
 
     private void OnAdventurerPromotedForBadge(EntityBase entity, string oldRole, string newRole)
     {
