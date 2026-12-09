@@ -36,6 +36,13 @@ public class DutyBoard : MonoBehaviour
     private bool collapsed;
     private float slide;   // 0 = in, 1 = out
 
+    // Drag a hero row onto another depth's board (move) or another depth's hero (swap) — the Roster's rules
+    private const float DragStartPx = 8f;
+    private AdventurerAgent pressAgent;
+    private VisualElement pressRow, ghost, hoverTarget;
+    private Vector2 pressPos;
+    private bool dragging, justDragged;
+
     private class Row { public VisualElement root, slot; public Label name, state, promoteLabel, promoteCost; public Button promote; public VisualElement promoteCoin; }
 
     private class Depth
@@ -98,6 +105,11 @@ public class DutyBoard : MonoBehaviour
         {
             var p = RuntimePanelUtils.ScreenToPanel(panel, new Vector2(Mouse.current.position.ReadValue().x, Screen.height - Mouse.current.position.ReadValue().y));
             PointerOver = p.x < sidebar.worldBound.xMax || handle.worldBound.Contains(p);
+        }
+        if (dragging)
+        {
+            if (pressRow?.panel == null) EndDrag();   // the dragged row went away under us: never leave a ghost
+            else PointerOver = true;                  // a drag over the world isn't a world click
         }
         if (!show || panel == null || slide >= 1f) return;
 
@@ -212,7 +224,7 @@ public class DutyBoard : MonoBehaviour
 
     private Depth BuildDepth(int layer)
     {
-        var d = new Depth { board = new VisualElement { name = $"duty-board-{layer}" } };
+        var d = new Depth { board = new VisualElement { name = $"duty-board-{layer}", userData = AdventurerManager.ManagerForLayer(layer) } };   // userData = drop target
         d.board.AddToClassList("duty-board");
         var head = new VisualElement(); head.AddToClassList("duty-head");
         var title = new Label(RosterPanelController.GetLayerName(layer)); title.AddToClassList("duty-title"); head.Add(title);
@@ -245,8 +257,7 @@ public class DutyBoard : MonoBehaviour
     private void Refresh(Depth d, AdventurerManager mgr)
     {
         var units = mgr.GetAllAdventurers();
-        units.RemoveAll(a => a == null);
-        units.Sort((a, b) => Order(a).CompareTo(Order(b)));
+        units.RemoveAll(a => a == null);   // the manager's own order (hire / arrival), not re-sorted
 
         // Drop rows of heroes who left this depth
         var gone = new List<AdventurerAgent>();
@@ -258,7 +269,9 @@ public class DutyBoard : MonoBehaviour
         foreach (var a in units)
         {
             if (!d.rows.TryGetValue(a, out var r)) d.rows[a] = r = BuildRow(a);
-            d.list.Insert(i++, r.root);   // re-inserting moves it: rows follow the sort
+            // Only move a row that's out of place: re-inserting detaches it, which drops a drag's pointer capture
+            if (d.list.IndexOf(r.root) != i) d.list.Insert(i, r.root);
+            i++;
             RosterPanelController.RefreshSlot(r.slot, a);
             r.name.text = a.TryGetComponent(out IdentityComponent ic) && ic.Identity != null ? ic.Identity.DisplayName : a.name;
             SetState(r, a, gold);
@@ -269,20 +282,12 @@ public class DutyBoard : MonoBehaviour
         bool canHire = hire != null && hire.MinHireCost != int.MaxValue && Inventory.Instance != null && Inventory.Instance.CanAfford(hire.MinHireCost);
         for (int e = 0; e < d.empties.Count; e++)
         {
-            if (e < open) d.list.Insert(i++, d.empties[e]); else d.empties[e].RemoveFromHierarchy();
+            if (e < open) { if (d.list.IndexOf(d.empties[e]) != i) d.list.Insert(i, d.empties[e]); i++; }
+            else d.empties[e].RemoveFromHierarchy();
             d.empties[e].EnableInClassList("duty-empty--coin", canHire && e == 0);
         }
 
         d.count.text = $"{units.Count}/{mgr.MaxUnits}";
-    }
-
-    // Ready to act first, then misfits, then the rest; the fallen last
-    private static int Order(AdventurerAgent a)
-    {
-        var h = a.GetComponent<Health>();
-        if (h != null && h.IsDead) return 3;
-        if (a.NeedsPathPick || a.CanPromote) return 0;
-        return RankFit.MoodOf(a.Fit) != RankFit.Mood.Fit ? 1 : 2;
     }
 
     // Promote-ready = only an action button (Choose path is free; Promote greys out while short)
@@ -345,13 +350,104 @@ public class DutyBoard : MonoBehaviour
         r.promote = new Button(() => Promote(a));
         r.promote.AddToClassList("btn-gold");
         r.promote.AddToClassList("duty-promote");
+        var arrow = new VisualElement(); arrow.AddToClassList("duty-promote-arrow"); r.promote.Add(arrow);   // the slot badge's arrow, moved here
         r.promoteLabel = new Label(); r.promoteLabel.AddToClassList("duty-promote-label"); r.promote.Add(r.promoteLabel);
         r.promoteCost = new Label(); r.promoteCost.AddToClassList("duty-promote-cost"); r.promote.Add(r.promoteCost);
         r.promoteCoin = new VisualElement(); r.promoteCoin.AddToClassList("btn-coin"); r.promoteCoin.AddToClassList("duty-promote-coin"); r.promote.Add(r.promoteCoin);
         r.promote.RegisterCallback<ClickEvent>(ev => ev.StopPropagation());   // the button, not the row's focus click
         text.Add(r.promote);
         r.root.Add(text);
-        r.root.RegisterCallback<ClickEvent>(_ => { if (a != null) GameSignals.RaiseAdventurerFocusRequested(a); });
+        r.root.userData = a;   // swap target
+        r.root.RegisterCallback<ClickEvent>(_ =>
+        {
+            if (justDragged) { justDragged = false; return; }   // a drag's release isn't a focus click
+            if (a != null) GameSignals.RaiseAdventurerFocusRequested(a);
+        });
+        // Press + move past DragStartPx = drag; press + release = the focus click above
+        r.root.RegisterCallback<PointerDownEvent>(e =>
+        {
+            if (e.button != 0 || (e.target is VisualElement t && r.promote.Contains(t))) return;
+            pressAgent = a; pressRow = r.root; pressPos = e.position; dragging = justDragged = false;
+            r.root.CapturePointer(e.pointerId);
+        });
+        r.root.RegisterCallback<PointerMoveEvent>(e => { if (pressRow == r.root && r.root.HasPointerCapture(e.pointerId)) DragMove(e.position); });
+        r.root.RegisterCallback<PointerUpEvent>(e =>
+        {
+            if (pressRow != r.root) return;
+            justDragged = dragging;
+            if (dragging) Drop(e.position);
+            r.root.ReleasePointer(e.pointerId);
+            EndDrag();
+        });
+        r.root.RegisterCallback<PointerCaptureOutEvent>(_ => { if (pressRow == r.root) EndDrag(); });
         return r;
+    }
+
+    private void DragMove(Vector2 pos)
+    {
+        if (pressAgent == null) return;
+        if (!dragging)
+        {
+            if ((pos - pressPos).sqrMagnitude < DragStartPx * DragStartPx) return;
+            dragging = true;
+            pressRow.AddToClassList("duty-drag-source");
+            ghost = new VisualElement { pickingMode = PickingMode.Ignore };   // the portrait under the cursor
+            ghost.AddToClassList("duty-ghost");
+            var icon = pressRow.Q<VisualElement>("unit-icon");
+            if (icon != null) ghost.style.backgroundImage = icon.style.backgroundImage;
+            uiDocument.rootVisualElement.Add(ghost);   // where DutyBoard.uss applies; full-screen, so panel coords
+        }
+        ghost.style.left = pos.x - 28f;
+        ghost.style.top = pos.y - 28f;
+        SetHover(TargetAt(pos, out var cls), cls);
+    }
+
+    // Another depth's hero (swap) wins over another depth's board (move); own depth = no target
+    private VisualElement TargetAt(Vector2 pos, out string cls)
+    {
+        cls = null;
+        for (var e = sidebar.panel.Pick(pos); e != null; e = e.parent)
+        {
+            if (e.userData is AdventurerAgent other)
+            {
+                if (other == pressAgent || other.layerIndex == pressAgent.layerIndex) return null;
+                cls = AdventurerManager.SwapBlocker(pressAgent, other) == null ? "duty-drop-ok" : "duty-drop-bad";
+                return e;
+            }
+            if (e.userData is AdventurerManager m)
+            {
+                if (m.LayerIndex == pressAgent.layerIndex) return null;
+                cls = AdventurerManager.MoveBlocker(pressAgent, m) == null ? "duty-drop-ok" : "duty-drop-bad";
+                return e;
+            }
+        }
+        return null;
+    }
+
+    private void SetHover(VisualElement target, string cls)
+    {
+        if (hoverTarget != null) { hoverTarget.RemoveFromClassList("duty-drop-ok"); hoverTarget.RemoveFromClassList("duty-drop-bad"); }
+        hoverTarget = target;
+        if (hoverTarget != null && cls != null) hoverTarget.AddToClassList(cls);
+    }
+
+    private void Drop(Vector2 pos)
+    {
+        var target = TargetAt(pos, out var cls);
+        if (target == null || cls != "duty-drop-ok") return;
+        if (target.userData is AdventurerAgent other) AdventurerManager.Swap(pressAgent, other, out _, out _);
+        else if (target.userData is AdventurerManager m) AdventurerManager.Move(pressAgent, m);
+        nextRefresh = 0f;   // both respawn the unit: rebuild the rows now
+    }
+
+    private void EndDrag()
+    {
+        SetHover(null, null);
+        ghost?.RemoveFromHierarchy();
+        ghost = null;
+        pressRow?.RemoveFromClassList("duty-drag-source");
+        pressRow = null;
+        pressAgent = null;
+        dragging = false;
     }
 }

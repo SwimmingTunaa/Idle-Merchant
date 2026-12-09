@@ -171,11 +171,9 @@
     -unity-text-outline-width: 1px;
 }
 
-.duty-row .slot-rank-arrow {
-    width: 11px;
-    height: 13px;
-    right: -3px;
-    top: -5px;
+/* The badge's promote arrow lives on the Promote button here (.duty-promote-arrow), not on the badge */
+.duty-row .slot-rank--ready .slot-rank-arrow {
+    display: none;
 }
 
 .duty-row .slot-fit-badge {
@@ -235,6 +233,14 @@
 
 .duty-promote-cost {
     margin-left: 6px;
+}
+
+.duty-promote-arrow {
+    width: 11px;
+    height: 13px;
+    margin: 0 6px 2px 0;
+    flex-shrink: 0;
+    background-image: url("/Assets/Sprites/Icons/up-arrow.png");
 }
 
 .duty-promote-coin {
@@ -345,4 +351,34 @@
     color: rgb(74, 50, 32);
     white-space: nowrap;
     margin: 0;
+}
+
+/* Drag a hero row to another depth (move) or onto another depth's hero (swap) */
+.duty-drag-source {
+    opacity: 0.35;
+}
+
+.duty-ghost {
+    position: absolute;
+    width: 56px;
+    height: 56px;
+    opacity: 0.9;
+    -unity-background-scale-mode: scale-to-fit;
+}
+
+.duty-board.duty-drop-ok {
+    -unity-background-image-tint-color: rgb(150, 210, 120);
+}
+
+.duty-board.duty-drop-bad {
+    -unity-background-image-tint-color: rgb(220, 110, 100);
+}
+
+.duty-unit.duty-drop-ok {
+    -unity-background-image-tint-color: rgb(170, 230, 140);
+    scale: 1.04 1.04;
+}
+
+.duty-unit.duty-drop-bad {
+    -unity-background-image-tint-color: rgb(230, 140, 130);
 }
