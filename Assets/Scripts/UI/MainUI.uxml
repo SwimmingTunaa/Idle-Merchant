@@ -23,10 +23,6 @@
         <ui:VisualElement name="body" class="game-view-area" picking-mode="Ignore" style="flex-grow: 1;">
             <ui:Instance template="HirePanel" name="HirePanel" style="display: none;"/>
             <ui:Instance template="BookPanel" name="BookPanel" style="flex-grow: 0; position: absolute; bottom: 0; top: 0; left: 0; right: 0; display: none;"/>
-            <ui:Instance template="WorkshopPanel" name="WorkshopPanel" picking-mode="Ignore" style="position: absolute; left: 0; top: 0; right: 0; bottom: 0;"/>
-            <ui:Instance template="CaravanPanel" name="CaravanPanel" picking-mode="Ignore" style="position: absolute; left: 0; top: 0; right: 0; bottom: 0;"/>
-            <ui:Instance template="AudiencePanel" name="AudiencePanel" picking-mode="Ignore" style="position: absolute; left: 0; top: 0; right: 0; bottom: 0;"/>
-            <ui:Instance template="CustomerPanel" name="CustomerPanel" picking-mode="Ignore" style="position: absolute; left: 0; top: 0; right: 0; bottom: 0;"/>
         </ui:VisualElement>
         <ui:Instance template="MilestoneTracker" name="MilestoneTracker" style="position: absolute; right: 16px; top: 129px;"/>
         <!-- Left HUD column: the active contract card (MilestoneTracker fills contract-tracker) over the running events -->
@@ -35,6 +31,11 @@
             <ui:Instance template="EventTracker" name="EventTracker"/>
         </ui:VisualElement>
         <ui:Instance template="WelcomeBack" name="WelcomeBack" style="position: absolute; left: 0; top: 0; right: 0; bottom: 0; display: none;"/>
+        <!-- world modals (Workshop, Caravan, Audience, Customer): children of main-root, after the HUD, so their dim backdrop covers the top nav, tracker and hud-left -->
+        <ui:Instance template="WorkshopPanel" name="WorkshopPanel" picking-mode="Ignore" style="position: absolute; left: 0; top: 0; right: 0; bottom: 0;"/>
+        <ui:Instance template="CaravanPanel" name="CaravanPanel" picking-mode="Ignore" style="position: absolute; left: 0; top: 0; right: 0; bottom: 0;"/>
+        <ui:Instance template="AudiencePanel" name="AudiencePanel" picking-mode="Ignore" style="position: absolute; left: 0; top: 0; right: 0; bottom: 0;"/>
+        <ui:Instance template="CustomerPanel" name="CustomerPanel" picking-mode="Ignore" style="position: absolute; left: 0; top: 0; right: 0; bottom: 0;"/>
         <!-- last child of main-root, so its dim backdrop covers the top nav and milestone tracker too -->
         <ui:Instance template="ClassPickPanel" name="ClassPickPanel" picking-mode="Ignore" style="position: absolute; left: 0; top: 0; right: 0; bottom: 0;"/>
         <!-- guild-hall Decorate modal (click a decor slot); before StarFanfare so the fanfare draws on top -->

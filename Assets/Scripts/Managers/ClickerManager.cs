@@ -82,6 +82,19 @@ public class ClickerManager : MonoBehaviour
     [SerializeField] private float nameplateFontSize = 8f;
     [SerializeField] private Color nameplateColor = new Color(0.96f, 0.9f, 0.76f);
 
+    [Header("Cursors")]
+    [Tooltip("Hardware cursors (32 px, Cursor texture type; 16 px sources in Tools/Cursors/16). Hotspots in texture pixels.")]
+    [SerializeField] private Texture2D cursorDefault;
+    [SerializeField] private Vector2 cursorDefaultHot = new Vector2(8, 4);
+    [SerializeField] private Texture2D cursorAttack;
+    [SerializeField] private Vector2 cursorAttackHot = new Vector2(2, 2);
+    [SerializeField] private Texture2D cursorGrab;
+    [SerializeField] private Vector2 cursorGrabHot = new Vector2(17, 16);
+    [SerializeField] private Texture2D cursorCarry;
+    [SerializeField] private Vector2 cursorCarryHot = new Vector2(17, 17);
+    private Texture2D cursorShown;
+    private AdventurerCarry carry;
+
     [Header("Debug")]
     [SerializeField] private bool showDebugGizmos = false;
 
@@ -356,11 +369,18 @@ public class ClickerManager : MonoBehaviour
         TransportPoint ladder = null;
         LootPile pile = null;
         CustomerAgent cust = null;
+        bool mob = false, carriable = false;
 
         // No world hover while a world-blocking panel is open (you're already inside it) or over a duty board.
         if ((UIManager.Instance == null || !UIManager.Instance.IsBlockingWorldInput) && !DutyBoard.PointerOver)
         {
             var hits = Physics2D.OverlapPointAll(GetCursorWorldPos());
+            foreach (var hit in hits)
+                if (hit.TryGetComponent(out EntityBase e) && !e.IsDying)
+                {
+                    if (e is MobAgent) mob = true;
+                    else if (e is ICarriable c && c.IsAlive && !c.IsCarried) carriable = true;
+                }
             foreach (var hit in hits)
             {
                 if (hit.TryGetComponent(out AdventurerAgent adv)) { under = adv; break; }
@@ -424,6 +444,13 @@ public class ClickerManager : MonoBehaviour
             if (hoveredProp != null) hoveredProp.SetHover(true);
         }
 
+        // Cursor = what a left press does here: carrying > a mob (a click attacks it, heroes are click-transparent) > a hero / porter (hold to lift)
+        if (carry == null) TryGetComponent(out carry);
+        if (carry != null && carry.IsCarrying) SetGameCursor(cursorCarry, cursorCarryHot);
+        else if (mob) SetGameCursor(cursorAttack, cursorAttackHot);
+        else if (carriable) SetGameCursor(cursorGrab, cursorGrabHot);
+        else SetGameCursor(cursorDefault, cursorDefaultHot);
+
         if (under == hoveredAdv) return;
 
         if (hoveredAdv != null) hoveredAdv.SetHoverOutline(false);
@@ -432,6 +459,19 @@ public class ClickerManager : MonoBehaviour
         hoveredAdv.SetHoverOutline(true);
         string label = hoveredAdv.TryGetComponent(out IdentityComponent ic) && ic.Identity != null ? ic.Identity.DisplayName : hoveredAdv.name;
         nameplate.text = Inspects < InspectHintCount ? label + " <sprite=\"RMB\" index=0>" : label;
+    }
+
+    private void SetGameCursor(Texture2D tex, Vector2 hot)
+    {
+        if (tex == cursorShown) return;
+        cursorShown = tex;
+        Cursor.SetCursor(tex, hot, CursorMode.Auto);
+    }
+
+    void OnDisable()
+    {
+        cursorShown = null;
+        Cursor.SetCursor(null, Vector2.zero, CursorMode.Auto);
     }
 
     /// <summary>World-space position under the mouse cursor (raw camera z). Shared by

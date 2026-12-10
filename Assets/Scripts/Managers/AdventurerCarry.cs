@@ -37,6 +37,7 @@ public class AdventurerCarry : MonoBehaviour
     private float pressTime;
 
     private EntityBase carried;
+    public bool IsCarrying => carried != null;
     private Vector3 carriedFrom;
     private Vector3 lastCursor;
     private float sway, throwVx;
