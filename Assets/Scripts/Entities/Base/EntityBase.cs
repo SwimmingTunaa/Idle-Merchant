@@ -51,6 +51,10 @@ public class EntityBase : MonoBehaviour
         col = GetComponent<Collider2D>();
         if (appearanceManager == null)
             appearanceManager = GetComponentInChildren<CharacterAppearanceManager>();
+        // The outline is composited after every sprite, so a hero's ring landed on a porter / mob / customer standing
+        // in front of it. Units without the black outline hide outlines under their pixels: overlaps read like the
+        // heroes' own union silhouette (no ring between overlapping bodies, whichever is in front).
+        if (!TryGetComponent(out PermanentOutline po) || !po.enabled) HoverOutlineFeature.MarkOverlay(gameObject);
     }
 
     public virtual void SetTarget(Vector3 pos)

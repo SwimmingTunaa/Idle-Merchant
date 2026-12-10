@@ -220,13 +220,13 @@
     height: 34px;
     margin: 0;
     padding: 0 8px 4px 8px;
-    font-size: var(--font-size-caption);
+    font-size: var(--font-size-small);
 }
 
 .duty-promote-label,
 .duty-promote-cost {
-    font-size: var(--font-size-caption);
-    color: var(--color-text-inverse);
+    font-size: var(--font-size-small);
+    color: var(--color-text-strong);   /* dark on the gold plate, as btn-gold's own text (cream was unreadable) */
     margin: 0;
     padding: 0;
 }

@@ -66,6 +66,16 @@ Tuan's call: an equipment system adds too much complexity for an idle game. Craf
 
 - [ ] **Material-tier recipe variants** — still worth it on its own as a sell-value ladder (Iron Sword → Obsidian Sword: higher value, uses the eight material tints already in the weapon/armor packs). Deliberately NOT AtS-style any-of substitutes.
 
+## Mastery (Melvor-style) — discussed 2026-12-10, parked
+
+Doing a thing makes that thing better: per-entry mastery levels + a pool per track with checkpoint bonuses. Picked over more flat +% ladders because it deepens the existing loop (shop ladders cap at III, seals have two sinks).
+
+- [ ] **Data model, generic from day one** — track (pool + checkpoint bonuses at 10/25/50/95%, keyed "Shop" / "Forging" / "Smithy" / "Arcane", later "Depth N") → entries (XP keyed by the asset's save name: item, later mob def). Save `track → {entry → xp}` + pools in a `SaveData` chunk. Mobs later = data only, no new UI code
+- [ ] **v1 = items**: XP from sales (Shop track) and crafts (station tracks), weighted by value (≈ √price per unit) so bulk raws don't max in an hour and royal pieces aren't stuck. Perks lean on speed / double craft / material save / want-chance; price % kept tiny (stacks with contracts, caravan export, offline). Every 10 levels = world float. No pool spending in v1 (Melvor's spend-pool-on-one-entry choice comes later)
+- [ ] **UI v1 = inline**: thin bar + level on Inventory and Crafting tiles, perks as numbers on hover (values, not explainer text)
+- [ ] **Mastery book tab** — when a second kind lands (depth / mob mastery): left page = tracks with pool bar + lit checkpoints, right page = entry grid (icon · level · bar); unkilled mobs as dark silhouettes → doubles as bestiary / collection log. Check bookmark-strip room for an 8th tab first
+- [ ] **Open**: pace (first item to 99 in a weekend or a month?), offline mastery (offline award is rate-based → per-entry rates or none; Melvor gives full), checkpoint bonus list, depth mastery perks (loot / porter speed on that depth)
+
 ## Someday / deliberate
 
 - [ ] **Prestige** ("Guild Charter renewal") — once the content ceiling is real and the economy has been observed under a save system
