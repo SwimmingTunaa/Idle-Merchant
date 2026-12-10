@@ -213,7 +213,7 @@ public class CraftingController : MonoBehaviour, IBookPage
         dirty = true;
     }
 
-    private static VisualElement Subhead(string text)
+    public static VisualElement Subhead(string text)   // shared .book-subhead (Guild page sections too)
     {
         var head = new VisualElement();
         head.AddToClassList("book-subhead");

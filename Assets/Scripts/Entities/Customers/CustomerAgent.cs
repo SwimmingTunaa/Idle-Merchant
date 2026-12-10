@@ -54,8 +54,6 @@ public class CustomerAgent : EntityStateMachine<CustomerState>
     private bool decisive;   // rolled per visit: knows what they want before walking in
     private bool jumped;     // used their one queue jump this visit (TickPatience)
     private float browseScale = 1f;   // Shelves upgrade: idle + wander timers × this (set per visit in Init)
-    // browse time per owned Shelves rank (UpgradeType.Shelves): goods on show, customers make up their minds faster
-    private static readonly float[] ShelfBrowseScale = { 1f, 0.75f, 0.55f, 0.4f };
     private Color baseColor = Color.white;
     private static readonly Color ImpatientTint = new Color(1f, 0.45f, 0.4f);
     /// <summary>Who they are this visit: name by look, blurb by def (CustomerCast). Rolled in Init, never saved.</summary>
@@ -118,8 +116,8 @@ public class CustomerAgent : EntityStateMachine<CustomerState>
         wantsToBuy = false;
         jumped = false;
         decisive = Random.value < customerDef.decisiveChance || (EventManager.Instance != null && EventManager.Instance.RushHour);   // rush: everyone knows what they want
-        int shelves = ProgressionManager.Instance != null ? ProgressionManager.Instance.CountUpgrades(UpgradeType.Shelves) : 0;
-        browseScale = ShelfBrowseScale[Mathf.Clamp(shelves, 0, ShelfBrowseScale.Length - 1)];
+        // goods on show: customers make up their minds faster with every Shelves level
+        browseScale = ShopLevels.BrowseScale(ProgressionManager.Instance != null ? ProgressionManager.Instance.GetShopLevel(ShopUpgrade.Shelves) : 0);
         batchMin = customerDef.batchRange.x;
         batchMax = customerDef.batchRange.y;
         

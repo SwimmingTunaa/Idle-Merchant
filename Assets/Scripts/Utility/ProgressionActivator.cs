@@ -14,7 +14,7 @@ public class ProgressionActivator : MonoBehaviour
     [SerializeField] private ActivationTrigger trigger = ActivationTrigger.LayerUnlocked;
     
     [Header("Condition")]
-    [Tooltip("For LayerUnlocked: which layer? For StarEarned: which star? For KillsAtDepth: which depth?")]
+    [Tooltip("For LayerUnlocked: which layer? For StarEarned: which star? For KillsAtDepth: which depth? For ShelvesLevel: which level?")]
     [SerializeField] private int requiredValue = 2;
     
     [Tooltip("For UpgradePurchased: which upgrade is required?")]
@@ -83,6 +83,9 @@ public class ProgressionActivator : MonoBehaviour
             case ActivationTrigger.RecipePinned:
                 GameSignals.OnCraftingConfigChanged += HandleCraftingConfigChanged;
                 break;
+            case ActivationTrigger.ShelvesLevel:
+                ProgressionManager.OnShopLevelChanged += HandleShopLevelChanged;
+                break;
         }
     }
 
@@ -109,6 +112,9 @@ public class ProgressionActivator : MonoBehaviour
                 break;
             case ActivationTrigger.RecipePinned:
                 GameSignals.OnCraftingConfigChanged -= HandleCraftingConfigChanged;
+                break;
+            case ActivationTrigger.ShelvesLevel:
+                ProgressionManager.OnShopLevelChanged -= HandleShopLevelChanged;
                 break;
         }
     }
@@ -143,6 +149,7 @@ public class ProgressionActivator : MonoBehaviour
     private void HandleContractAccepted(Contract _) { if (IsConditionMet()) SetObjectActive(true, fresh: true); }
     private void HandleSealsChanged(int _) { if (IsConditionMet()) SetObjectActive(true, fresh: true); }
     private void HandleCraftingConfigChanged() { if (IsConditionMet()) SetObjectActive(true, fresh: true); }
+    private void HandleShopLevelChanged(ShopUpgrade _) { if (IsConditionMet()) SetObjectActive(true, fresh: true); }
 
     // Check if condition is currently met
     private bool IsConditionMet()
@@ -179,6 +186,9 @@ public class ProgressionActivator : MonoBehaviour
 
             case ActivationTrigger.RecipePinned:
                 return CraftingManager.Instance != null && CraftingManager.Instance.EverPinned;
+
+            case ActivationTrigger.ShelvesLevel:
+                return ProgressionManager.Instance.GetShopLevel(ShopUpgrade.Shelves) >= requiredValue;
             
             default:
                 return false;
@@ -263,4 +273,5 @@ public enum ActivationTrigger
     KillsAtDepth,       // Lifetime kills at depth requiredValue reach KillsAtDepthThreshold (serialized ints: append only)
     ContractAccepted,   // First contract ever accepted
     RecipePinned,       // A recipe ever pinned in a station slot (latched: CraftingManager.EverPinned)
+    ShelvesLevel,       // Shelves level (ShopLevels) reaches requiredValue — the shop's shelf props
 }

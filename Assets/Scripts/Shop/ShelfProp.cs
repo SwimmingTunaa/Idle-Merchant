@@ -2,11 +2,11 @@ using System.Collections.Generic;
 using UnityEngine;
 
 /// <summary>
-/// One display shelf on the shop's back wall (Guild/Shop/Shelves/Shelf N), switched on by the ProgressionActivator on
-/// the same object when its Shelves rank is owned. Shows the icons of the stock that's for sale, ranked by price:
+/// One display shelf on the shop's back wall (Guild/Shop/Shelves/Shelf N), switched on by a ProgressionActivator
+/// (ShelvesLevel trigger) once the Shelves level reaches ShopLevels.ShelfPropLevels[N]. Shows the icons of the stock that's for sale, ranked by price:
 /// shelf 0 the three priciest, shelf 1 the next three … Re-ranks once a second (a sort of a few dozen items, shared
 /// by every shelf that ticks that frame; no signal plumbing). The shelves are the visible half of the Shelves upgrade;
-/// the browse-time cut is CustomerAgent.ShelfBrowseScale.
+/// the walk-in / browse-time effects are ShopLevels.
 /// </summary>
 public class ShelfProp : MonoBehaviour
 {

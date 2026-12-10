@@ -13,6 +13,10 @@ public class GuildUpgradePanel : MonoBehaviour, IBookPage
     [SerializeField] private VisualTreeAsset upgradeCardTemplate;
     [SerializeField] private VisualTreeAsset milestoneCardTemplate;
 
+    [Header("Levelled shop upgrades (ShopLevels)")]
+    [SerializeField] private Sprite counterIcon;
+    [SerializeField] private Sprite shelvesIcon;
+
     // Left page elements
     private VisualElement starsContainer;
     private VisualElement milestonesContainer;
@@ -29,6 +33,8 @@ public class GuildUpgradePanel : MonoBehaviour, IBookPage
     private List<GuildUpgradeDef> shownOrder = new List<GuildUpgradeDef>();   // cards in grid order (rebuild check)
     private MilestoneProgressEvents progressEvents;
     private MilestoneTracker coinShower;   // HUD tracker owns the UI coin flight to the gold counter
+    private readonly Dictionary<ShopUpgrade, VisualElement> levelCards = new Dictionary<ShopUpgrade, VisualElement>();
+    private CounterService counter;   // base serve time for the Quick Counter card's numbers
 
     [Header("Debug")]
     [SerializeField] private bool showDebugLogs = false;
@@ -61,6 +67,8 @@ public class GuildUpgradePanel : MonoBehaviour, IBookPage
         );
         progressEvents.Subscribe();
         GameSignals.GoldChanged += OnGoldChanged;
+        ProgressionManager.OnShopLevelChanged += OnShopLevelChanged;
+        counter = FindAnyObjectByType<CounterService>();
 
         // Populate
         LoadUpgrades();
@@ -75,6 +83,8 @@ public class GuildUpgradePanel : MonoBehaviour, IBookPage
     {
         progressEvents?.Unsubscribe();
         GameSignals.GoldChanged -= OnGoldChanged;
+        ProgressionManager.OnShopLevelChanged -= OnShopLevelChanged;
+        levelCards.Clear();
 
         starsContainer = null;
         milestonesContainer = null;
@@ -91,10 +101,43 @@ public class GuildUpgradePanel : MonoBehaviour, IBookPage
     {
         UpdateLeftPage();
         var visible = VisibleUpgrades();
-        bool same = visible.Count == shownOrder.Count;
-        for (int i = 0; same && i < visible.Count; i++) same = visible[i] == shownOrder[i];
-        if (same) OnGoldChanged(0);
-        else BuildUpgradeCards();   // a ladder stepped or completed: its card shows the next rank / sinks to the bottom
+        if (upgradeGrid == null || visible.Count != shownOrder.Count) { BuildUpgradeCards(); return; }
+        // Fixed order: a ladder that stepped swaps its card in place (same slot), nothing moves or rebuilds
+        for (int i = 0; i < visible.Count; i++)
+        {
+            if (visible[i] == shownOrder[i]) continue;
+            var old = upgradeCards[shownOrder[i]];
+            int at = upgradeGrid.IndexOf(old);
+            upgradeGrid.RemoveAt(at);
+            upgradeCards.Remove(shownOrder[i]);
+            var card = CreateUpgradeCard(visible[i]);
+            upgradeGrid.Insert(at, card);
+            upgradeCards[visible[i]] = card;
+        }
+        shownOrder = visible;
+        OnGoldChanged(0);
+    }
+
+    // Page sections, in order; a card's place inside its section is the type's position here (depth ladders by depth).
+    private static readonly (string title, UpgradeType[] types)[] Sections =
+    {
+        ("Shop",      new[] { UpgradeType.QueueRoom }),   // + the levelled Quick Counter / Shelves cards (BuildUpgradeCards)
+        ("Workshops", new[] { UpgradeType.ForgingStation, UpgradeType.Smithy, UpgradeType.ArcaneWorkshop }),
+        ("Porters",   new[] { UpgradeType.PorterLodging, UpgradeType.Elevator, UpgradeType.Teleporter }),
+    };
+
+    private static int SectionOf(GuildUpgradeDef u)
+    {
+        for (int s = 0; s < Sections.Length; s++)
+            if (System.Array.IndexOf(Sections[s].types, u.upgradeType) >= 0) return s;
+        return Sections.Length;   // anything new and unsectioned: an "Other" section at the end
+    }
+
+    private static int PlaceInSection(GuildUpgradeDef u)
+    {
+        int s = SectionOf(u);
+        if (u.layerSpecific) return 100 + u.targetLayer;   // depth ladders after the section's global cards, by depth
+        return s < Sections.Length ? System.Array.IndexOf(Sections[s].types, u.upgradeType) : (int)u.upgradeType;
     }
 
     // ═════════════════════════════════════════════
@@ -129,11 +172,10 @@ public class GuildUpgradePanel : MonoBehaviour, IBookPage
             if (!shown.TryGetValue(key, out var cur) || pm.IsUpgradeOwned(cur)) shown[key] = u;
         }
         var list = new List<GuildUpgradeDef>(shown.Values);
-        list.Sort((a, b) =>
+        list.Sort((a, b) =>   // fixed: section, then place — never by owned / price, so buying never moves a card
         {
-            int c = pm.IsUpgradeOwned(a).CompareTo(pm.IsUpgradeOwned(b));   // completed ladders sink below anything buyable
-            if (c == 0) c = a.starRequirement.CompareTo(b.starRequirement);
-            return c != 0 ? c : a.goldCost.CompareTo(b.goldCost);
+            int c = SectionOf(a).CompareTo(SectionOf(b));
+            return c != 0 ? c : PlaceInSection(a).CompareTo(PlaceInSection(b));
         });
         return list;
     }
@@ -235,13 +277,25 @@ public class GuildUpgradePanel : MonoBehaviour, IBookPage
         upgradeGrid.Clear();
         upgradeCards.Clear();
 
+        levelCards.Clear();
         shownOrder = VisibleUpgrades();
+        int section = -1;
         foreach (var upgrade in shownOrder)
         {
+            int s = SectionOf(upgrade);
+            if (s != section)   // full-width header row in the wrapping grid
+            {
+                if (section == 0) AddLevelCards();   // Shop: the levelled cards follow the Queue Room
+                section = s;
+                var head = CraftingController.Subhead(s < Sections.Length ? Sections[s].title : "Other");
+                head.style.width = Length.Percent(100);
+                upgradeGrid.Add(head);
+            }
             var card = CreateUpgradeCard(upgrade);
             upgradeGrid.Add(card);
             upgradeCards[upgrade] = card;
         }
+        if (section == 0) AddLevelCards();   // Shop was the last section
     }
 
     private VisualElement CreateUpgradeCard(GuildUpgradeDef upgrade)
@@ -291,6 +345,51 @@ public class GuildUpgradePanel : MonoBehaviour, IBookPage
     }
 
     // ═════════════════════════════════════════════
+    // LEVELLED SHOP UPGRADES (Quick Counter / Shelves — ShopLevels)
+    // ═════════════════════════════════════════════
+
+    private void AddLevelCards()
+    {
+        foreach (var u in new[] { ShopUpgrade.Counter, ShopUpgrade.Shelves })
+        {
+            var card = upgradeCardTemplate.CloneTree();
+            card.style.width = Length.Percent(48.5f);
+            var icon = u == ShopUpgrade.Counter ? counterIcon : shelvesIcon;
+            if (icon != null) card.Q<VisualElement>("upgrade-icon").style.backgroundImage = new StyleBackground(icon);
+            card.Q<Label>("upgrade-name").text = u == ShopUpgrade.Counter ? "Quick Counter" : "Shelves";
+            card.Q<VisualElement>("lock-pill").style.display = DisplayStyle.None;
+            card.Q<VisualElement>("owned-pill").style.display = DisplayStyle.None;
+            // hold to repeat: one level on press, then a level every 70 ms (it stops itself when gold runs short)
+            card.Q<Button>("purchase-button").clickable = new Clickable(() => BuyLevel(u), 350, 70);
+            upgradeGrid.Add(card);
+            levelCards[u] = card;
+            RefreshLevelCard(u);
+        }
+    }
+
+    private void BuyLevel(ShopUpgrade u)
+    {
+        if (ProgressionManager.Instance.TryBuyShopLevel(u)) SfxManager.Instance?.Play(SfxId.UiTick);
+    }
+
+    private void RefreshLevelCard(ShopUpgrade u)
+    {
+        if (!levelCards.TryGetValue(u, out var card)) return;
+        var pm = ProgressionManager.Instance;
+        int lv = pm.GetShopLevel(u);
+        int cost = pm.ShopLevelCost(u);
+        card.Q<Label>("upgrade-description").text = u == ShopUpgrade.Counter
+            ? $"Lv {lv} · Serve {ShopLevels.ServeTime(BaseServe, lv):0.00} s → {ShopLevels.ServeTime(BaseServe, lv + 1):0.00} s"
+            : $"Lv {lv} · Walk-ins +{ShopLevels.WalkInBonus(lv) * 100f:0.#}% → +{ShopLevels.WalkInBonus(lv + 1) * 100f:0.#}%";
+        card.Q<Label>("purchase-label").text = AnimatedNumberUITK.Abbrev(cost);
+        card.Q<Button>("purchase-button").SetEnabled(Inventory.Instance != null && Inventory.Instance.CanAfford(cost));
+    }
+
+    private float BaseServe => counter != null ? counter.serveTime : 3f;
+
+    private void OnShopLevelChanged(ShopUpgrade u) => RefreshLevelCard(u);
+
+    // ═════════════════════════════════════════════
     // MATERIAL COST CHIPS — shared with TransportPanelController / WorkshopPanelController
     // ═════════════════════════════════════════════
 
@@ -305,8 +404,11 @@ public class GuildUpgradePanel : MonoBehaviour, IBookPage
 
     public static VisualElement MaterialChip(ItemDef item, int qty)
     {
-        var chip = new VisualElement { pickingMode = PickingMode.Ignore };
+        var chip = new VisualElement();   // pickable for the hover tip; clicks still bubble to a parent button
         chip.AddToClassList("mat-chip");
+        chip.RegisterCallback<PointerEnterEvent>(_ => ShowMatTip(chip, item.displayName));
+        chip.RegisterCallback<PointerLeaveEvent>(_ => HideMatTip());
+        chip.RegisterCallback<DetachFromPanelEvent>(_ => HideMatTip());
         var icon = new VisualElement { pickingMode = PickingMode.Ignore };
         icon.AddToClassList("mat-chip__icon");
         if (item.icon != null) icon.style.backgroundImage = new StyleBackground(item.icon);
@@ -315,6 +417,40 @@ public class GuildUpgradePanel : MonoBehaviour, IBookPage
         SetChipShort(chip, item, qty);
         return chip;
     }
+
+    // One shared name tip for every material chip, on the panel root so no card / scroll view clips it. Styled
+    // inline (nothing above the UIDocument root carries our USS), font copied from the chip's own label.
+    private static Label matTip;
+
+    private static void ShowMatTip(VisualElement chip, string text)
+    {
+        var root = chip.panel?.visualTree;
+        if (root == null) return;
+        if (matTip == null)
+        {
+            matTip = new Label { pickingMode = PickingMode.Ignore };
+            var st = matTip.style;
+            st.position = Position.Absolute;
+            st.translate = new Translate(Length.Percent(-50), Length.Percent(-100));
+            st.paddingLeft = st.paddingRight = 10; st.paddingTop = st.paddingBottom = 4;
+            st.borderLeftWidth = st.borderRightWidth = st.borderTopWidth = st.borderBottomWidth = 3;
+            var ink = new Color32(74, 50, 32, 255);   // the duty board / poster tips' ink on parchment
+            st.borderLeftColor = st.borderRightColor = st.borderTopColor = st.borderBottomColor = (Color)ink;
+            st.color = (Color)ink;
+            st.backgroundColor = (Color)new Color32(247, 238, 216, 255);
+            st.whiteSpace = WhiteSpace.NoWrap;
+            st.fontSize = 18;   // --font-size-caption
+        }
+        var label = chip.Q<Label>();
+        if (label != null) matTip.style.unityFontDefinition = label.resolvedStyle.unityFontDefinition;
+        matTip.text = text;
+        var r = chip.worldBound;
+        matTip.style.left = r.center.x;
+        matTip.style.top = r.yMin - 4f;
+        root.Add(matTip);   // (re)parent last: on top of everything
+    }
+
+    private static void HideMatTip() => matTip?.RemoveFromHierarchy();
 
     /// <summary>Red while stock (floors ignored, like the purchase) is below qty.</summary>
     public static void SetChipShort(VisualElement chip, ItemDef item, int qty) =>
@@ -334,5 +470,6 @@ public class GuildUpgradePanel : MonoBehaviour, IBookPage
     {
         foreach (var kvp in upgradeCards)
             UpdateCardState(kvp.Value, kvp.Key);
+        foreach (var u in levelCards.Keys) RefreshLevelCard(u);
     }
 }

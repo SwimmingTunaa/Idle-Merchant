@@ -68,6 +68,6 @@ public enum UpgradeType
     Smithy,           // Crafting station: armor (appended — values are serialized as ints)
     ArcaneWorkshop,   // Crafting station: charms/jewelry
     QueueRoom,        // +queue slots at the counter (ranked, global)
-    QuickCounter,     // −serve time at the counter (ranked, global)
-    Shelves,          // display shelves: customers browse faster, one more shelf prop per rank (ranked, global)
+    QuickCounter,     // unused since the levelled ladder (ShopLevels); kept: values are serialized ints
+    Shelves,          // unused since the levelled ladder (ShopLevels); kept: values are serialized ints
 }

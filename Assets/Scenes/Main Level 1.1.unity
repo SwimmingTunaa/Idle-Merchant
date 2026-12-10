@@ -10277,7 +10277,6 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::CounterService
   serveTime: 3
-  serveTimePerRank: 0.6
   serveBonus: 0.15
   exitPoint: {fileID: 455401622}
   goldSpawnPoint: {fileID: 0}
@@ -15763,9 +15762,9 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 38b2f09ace0c0468286e0e407c068a08, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::ProgressionActivator
-  trigger: 2
-  requiredValue: 2
-  requiredUpgrade: {fileID: 11400000, guid: 93dd8f12eded42f69593f659e10f66cf, type: 2}
+  trigger: 6
+  requiredValue: 50
+  requiredUpgrade: {fileID: 0}
   targetObject: {fileID: 528530194}
   displayName: 
   deactivateOnStart: 1
@@ -15782,9 +15781,9 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 38b2f09ace0c0468286e0e407c068a08, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::ProgressionActivator
-  trigger: 2
-  requiredValue: 2
-  requiredUpgrade: {fileID: 11400000, guid: ae2c73c85e7c486ba909b3ddbfbce2fd, type: 2}
+  trigger: 6
+  requiredValue: 25
+  requiredUpgrade: {fileID: 0}
   targetObject: {fileID: 1072390328}
   displayName: 
   deactivateOnStart: 1
@@ -15801,9 +15800,9 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 38b2f09ace0c0468286e0e407c068a08, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::ProgressionActivator
-  trigger: 2
-  requiredValue: 2
-  requiredUpgrade: {fileID: 11400000, guid: 5fb105ab247642d181f1a8d60e8a706b, type: 2}
+  trigger: 6
+  requiredValue: 1
+  requiredUpgrade: {fileID: 0}
   targetObject: {fileID: 827928353}
   displayName: 
   deactivateOnStart: 1
@@ -20085,7 +20084,6 @@ MonoBehaviour:
   cheapBudget: 1000
   spawnRatePerSaleItem: 0.5
   spawnRatePerLayer: 1
-  spawnRatePerShelfRank: 0.15
   minSpawnsPerMinute: 1
   maxSpawnsPerMinute: 60
   showDebugLogs: 0
@@ -54017,6 +54015,8 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::GuildUpgradePanel
   upgradeCardTemplate: {fileID: 9197481963319205126, guid: c53196aa7052f446b8231034cc3a3768, type: 3}
   milestoneCardTemplate: {fileID: 9197481963319205126, guid: f7dea8ac6fc5a4e54ad23aecd5869af8, type: 3}
+  counterIcon: {fileID: 21300000, guid: d3ab07408ca44dc68d9ad56a3ae2a890, type: 3}
+  shelvesIcon: {fileID: 6294546080427432265, guid: 8816f7aa0bae54c2995723b532f1ae17, type: 3}
   showDebugLogs: 1
 --- !u!1 &1908609817
 GameObject:
