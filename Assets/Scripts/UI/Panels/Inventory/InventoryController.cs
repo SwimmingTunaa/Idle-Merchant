@@ -457,6 +457,13 @@ public class InventoryController : MonoBehaviour, IBookPage
         if (forsaleStamp != null) forsaleStamp.style.display = isForSale ? DisplayStyle.Flex : DisplayStyle.None;
         if (itemValueLabel != null) itemValueLabel.text = $"{item.sellPrice}";
         if (reserveCountLabel != null) reserveCountLabel.text = $"{reserved}";
+        var craftLabel = detailPanel.Q<Label>("craft-reserve");   // pinned recipes' inputs, held back from sale on top of KEEP
+        if (craftLabel != null)
+        {
+            int craft = CraftingManager.Instance != null ? CraftingManager.Instance.ReservedFor(item) : 0;
+            craftLabel.style.display = craft > 0 ? DisplayStyle.Flex : DisplayStyle.None;
+            craftLabel.text = $"CRAFT {craft}";
+        }
         int ceiling = Inventory.Instance.GetCeiling(item);
         if (shipCountLabel != null) shipCountLabel.text = ceiling > 0 ? $"{ceiling}" : "—";
     }

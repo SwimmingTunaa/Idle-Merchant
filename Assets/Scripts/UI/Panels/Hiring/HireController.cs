@@ -556,7 +556,7 @@ public class HireController : BasePanelController
         }
     }
 
-    // Guild-wide units of a role (null slots skipped) — drives the ×1.25-per-owned price
+    // Guild-wide units of a role (null slots skipped) — drives the ×1.12-per-owned price
     private static int OwnedCount<T>(List<T> managers) where T : IUnitManager
     {
         int owned = 0;
@@ -980,7 +980,7 @@ public class HireController : BasePanelController
         tag.text = full ? "DEPTH FULL" : $"NEED {candidate.hireCost - gold:N0} MORE";
     }
 
-    // Current price (×1.25 per owned unit of the role) — candidate.hireCost holds only the trait-adjusted base
+    // Current price (×1.12 per owned unit of the role) — candidate.hireCost holds only the trait-adjusted base
     private int Price(in HiringCandidate c) =>
         candidateToPool.TryGetValue(c, out var pool) && pool != null ? pool.Price(c) : c.hireCost;
 

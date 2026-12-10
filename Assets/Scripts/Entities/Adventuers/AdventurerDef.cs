@@ -73,7 +73,7 @@ public class AdventurerDef : EntityDef
     public int basePromoteCost = 1500;
 
     [Tooltip("Exponential growth of the promote gold cost per rank (2.5 = ×2.5 each rank).")]
-    public float promoteCostGrowth = 2.5f;
+    public float promoteCostGrowth = 5f;   // was 2.5 until 2026-12-10: promotions cost seconds of income from mid-game on
 
     [Tooltip("Attack-interval reduction (faster attacks) applied on each promote / rank-up (0.10 = 10% faster).")]
     public float rankAttackSpeedMultiplier = 0.10f;

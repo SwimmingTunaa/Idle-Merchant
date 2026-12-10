@@ -64,7 +64,8 @@ public class SalesManager : PersistentSingleton<SalesManager>
             return 0;
 
         int totalStock = Inventory.Instance.Get(item.itemCategory, item);
-        int floor = Inventory.Instance.GetFloor(item);
+        // the floor, plus one job's ingredients per pinned crafting slot: crafting gets first call on its inputs
+        int floor = Inventory.Instance.GetFloor(item) + (CraftingManager.Instance != null ? CraftingManager.Instance.ReservedFor(item) : 0);
         return Mathf.Max(0, totalStock - floor);
     }
 
@@ -211,20 +212,24 @@ public class SalesManager : PersistentSingleton<SalesManager>
 
         if (_sellableBuffer.Count == 0) return false;
 
-        // Priciest affordable item in stock (Consider already filtered price <= budget and stock > 0), as many as
-        // budget and stock allow up to batchRange.y. batchRange.x is no longer a gate: failing below it sent
-        // adventurers (2 pieces, 600-3000 gold) home over anything dearer than a 1500 sword, so nothing above tier
-        // one ever had a walk-in buyer. A customer who can afford one of something buys what they can.
+        // Biggest basket (price × what they'd take: budget and stock, up to batchRange.y), ties to the deeper stock.
+        // Not the priciest unit: a 400-gold herbalist took one 300 Soul Shard over three 120 Molten Gel, and cheaper
+        // raws on the same list never sold while a dearer one was in stock (2026-12-10). batchRange.x is no longer a
+        // gate: failing below it sent adventurers (2 pieces, 600-3000 gold) home over anything dearer than a 1500
+        // sword, so nothing above tier one ever had a walk-in buyer. A customer who can afford one of something buys.
+        int cap = Mathf.Max(1, batchRange.y);
         ItemDef best = null;
-        int bestPrice = int.MinValue;
+        int qty = 0, bestBasket = int.MinValue, bestStock = 0;
         for (int i = 0; i < _sellableBuffer.Count; i++)
         {
             var item = _sellableBuffer[i];
-            if (item.sellPrice > bestPrice) { bestPrice = item.sellPrice; best = item; }
+            int stock = GetAvailableForSale(item);
+            int q = Mathf.Clamp(Mathf.Min(budget / item.sellPrice, stock), 1, cap);
+            int basket = q * item.sellPrice;
+            if (basket > bestBasket || (basket == bestBasket && stock > bestStock))
+            { best = item; qty = q; bestBasket = basket; bestStock = stock; }
         }
         if (best == null) return false;
-
-        int qty = Mathf.Clamp(Mathf.Min(budget / best.sellPrice, GetAvailableForSale(best)), 1, Mathf.Max(1, batchRange.y));
 
         desiredItem = best;
         desiredQty = qty;

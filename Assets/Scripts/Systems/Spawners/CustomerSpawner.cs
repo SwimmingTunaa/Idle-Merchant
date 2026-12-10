@@ -35,8 +35,6 @@ public class CustomerSpawner : Spawner
     [SerializeField] private float spawnRatePerLayer = 1f;
     [Tooltip("Minimum spawns/min regardless of other factors.")]
     [SerializeField] private float minSpawnsPerMinute = 1f;
-    [Tooltip("Maximum spawns/min cap.")]
-    [SerializeField] private float maxSpawnsPerMinute = 60f;
 
     [Header("Debug")]
     [SerializeField] private bool showDebugLogs = false;
@@ -155,7 +153,8 @@ public class CustomerSpawner : Spawner
             + spawnRatePerSaleItem * saleItems
             + spawnRatePerLayer    * layers;
 
-        spawnsPerMinute = Mathf.Clamp(newRate * (1f + ShopLevels.WalkInBonus(shelves)) * RateMultiplier, minSpawnsPerMinute, maxSpawnsPerMinute);
+        // no upper cap: maxAlive (the shop's headcount) bounds the crowd, so every Shelves level adds arrivals
+        spawnsPerMinute = Mathf.Max(minSpawnsPerMinute, newRate * (1f + ShopLevels.WalkInBonus(shelves)) * RateMultiplier);
 
         if (showDebugLogs)
             Debug.Log($"[CustomerSpawner] SpawnRate={spawnsPerMinute:F1}/min " +

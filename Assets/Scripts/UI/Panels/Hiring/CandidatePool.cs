@@ -25,7 +25,7 @@ public class CandidatePool
     private readonly System.Func<int> ownedCount; // guild-wide units of this role, for cost scaling
 
     private const int BASE_POOL_SIZE = 5;
-    private const float COST_SCALE_PER_OWNED = 1.25f;
+    private const float COST_SCALE_PER_OWNED = 1.12f;   // was 1.25: the 55th porter cost 205M (2026-12-10 pacing check); moving units between depths makes a per-depth price exploitable, so the count stays guild-wide
 
     public CandidatePool(
         HireRole role,
@@ -86,7 +86,7 @@ public class CandidatePool
         }
     }
 
-    /// <summary>Hire price right now: the candidate's trait-adjusted base × 1.25 per unit of this role owned.</summary>
+    /// <summary>Hire price right now: the candidate's trait-adjusted base × 1.12 per unit of this role owned.</summary>
     public int Price(in HiringCandidate c) =>
         Mathf.RoundToInt(c.hireCost * Mathf.Pow(COST_SCALE_PER_OWNED, ownedCount != null ? ownedCount() : 0));
 
@@ -165,7 +165,7 @@ public class CandidatePool
         candidates.AddRange(newCandidates);
     }
 
-    // Candidate.hireCost = this base × trait multipliers; the ×1.25-per-owned scaling is applied at read time (Price),
+    // Candidate.hireCost = this base × trait multipliers; the ×1.12-per-owned scaling is applied at read time (Price),
     // so prices stay right across a cold-boot restore and straight after a hire.
     // Class hires start from the catalog's premium price (Novice cost + skipped promotions) × 1.4.
     private int BaseCost() =>

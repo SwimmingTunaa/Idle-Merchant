@@ -42,7 +42,7 @@ public class ClassCatalog : ScriptableObject
         return null;
     }
 
-    /// <summary>Base hire price before the ×1.25-per-owned scaling: Novice cost, or (Novice cost + skipped promotions) × premium.</summary>
+    /// <summary>Base hire price before the ×1.12-per-owned scaling: Novice cost, or (Novice cost + skipped promotions) × premium.</summary>
     public int HireCost(AdventurerDef d)
     {
         if (d.rank <= 1) return d.hireCost;

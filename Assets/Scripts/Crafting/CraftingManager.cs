@@ -135,6 +135,22 @@ public class CraftingManager : MonoBehaviour
         TryStartSlots();
     }
 
+    /// <summary>One job's worth of this ingredient for every slot pinned to a recipe using it: held back from sale on top
+    /// of the floor (SalesManager.GetAvailableForSale), so customers can't empty a running recipe's inputs. Alloc-free.</summary>
+    public int ReservedFor(ItemDef item)
+    {
+        int n = 0;
+        for (int st = 0; st < slots.Length; st++)
+            for (int i = 0; i < slots[st].Count; i++)
+            {
+                var r = slots[st][i];
+                if (r == null) continue;
+                var ings = r.Ingredients;
+                for (int k = 0; k < ings.Count; k++) if (ings[k].Item == item) n += ings[k].Qty;
+            }
+        return n;
+    }
+
     // Stations in order, slots first to last — slot order is the priority. Alloc-free.
     private void TryStartSlots()
     {

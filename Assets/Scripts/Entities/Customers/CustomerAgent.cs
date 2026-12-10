@@ -77,6 +77,9 @@ public class CustomerAgent : EntityStateMachine<CustomerState>
         }
     }
    
+    [Tooltip("Speed multiplier while stepping up in line: the walk from slot to counter is dead time at the counter.")]
+    [SerializeField] private float queueStepSpeed = 2.5f;
+
     [Header("Debug")]
     [SerializeField] private bool showDebugColours = false;
     [SerializeField] private bool showDebugLogs = false;
@@ -166,7 +169,7 @@ public class CustomerAgent : EntityStateMachine<CustomerState>
     protected override void Update()
     {
         base.Update();
-        UpdateMovementSmooth();
+        UpdateMovementSmooth(State == CustomerState.Queueing && Stats != null ? Stats.MoveSpeed * queueStepSpeed : 0f);
         ApplyTint();
     }
 
@@ -183,7 +186,8 @@ public class CustomerAgent : EntityStateMachine<CustomerState>
     // Waiting to buy (queue full → browsing again, or standing in line) burns patience; at zero they walk out Impatient.
     private void TickPatience()
     {
-        if (!wantsToBuy || State == CustomerState.Buying) return;
+        // Leaving/Exited: already walked out — re-entering Leaving every tick re-stamped the walkout (duty board ×600)
+        if (!wantsToBuy || State == CustomerState.Buying || State == CustomerState.Leaving || State == CustomerState.Exited) return;
         patienceLeft -= TickDelta;
         if (patienceLeft > 0f) return;
         // Out of patience in line: a bigger spender steps ahead of a cheaper basket once, then waits half their patience again
@@ -421,7 +425,18 @@ public class CustomerAgent : EntityStateMachine<CustomerState>
                 break;
 
             case CustomerState.Queueing:
-          
+                // Their pick sold out while they waited: choose again in line, or leave from the line — finding out at
+                // the counter cost the counter a walk-up for nothing (4 in 10 visits in a max-guild sim)
+                if (desiredItem != null && SalesManager.Instance != null
+                    && (!SalesManager.Instance.CanSell(desiredItem) || SalesManager.Instance.GetAvailableForSale(desiredItem) <= 0))
+                {
+                    PickWantFromInventory();
+                    if (desiredItem == null)
+                    {
+                        QueueController.Instance?.Remove(this);
+                        ChangeState(CustomerState.Leaving);   // the failed pick stamped walkoutReason
+                    }
+                }
                 break;
 
             case CustomerState.Entering:

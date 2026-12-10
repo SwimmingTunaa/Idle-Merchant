@@ -901,6 +901,36 @@ public class GameDebugger : EditorWindow
             SaveManager.WipeSaveFiles();
             if (Application.isPlaying) RestartPlayMode();
         }
+
+        // Debug saves: any .json in <project>/DebugSaves. Load backs the current save up there first (_backup-…),
+        // so your own save is always one Load away.
+        EditorGUILayout.Space(10);
+        GUILayout.Label("Debug Saves (<project>/DebugSaves)", EditorStyles.boldLabel);
+        var files = System.IO.Directory.Exists(DebugSavesDir) ? System.IO.Directory.GetFiles(DebugSavesDir, "*.json") : new string[0];
+        System.Array.Sort(files);
+        if (files.Length == 0) GUILayout.Label("none");
+        foreach (var f in files)
+        {
+            GUILayout.BeginHorizontal();
+            GUILayout.Label(System.IO.Path.GetFileNameWithoutExtension(f));
+            if (GUILayout.Button("Load", GUILayout.Width(60))) LoadDebugSave(f);
+            GUILayout.EndHorizontal();
+        }
+    }
+
+    static string DebugSavesDir => System.IO.Path.GetFullPath(System.IO.Path.Combine(Application.dataPath, "../DebugSaves"));
+
+    static void LoadDebugSave(string file)
+    {
+        SaveManager.Instance?.SuspendSaving();   // the quit-save must not write over what we copy in
+        string save = SaveManager.SavePath;
+        if (System.IO.File.Exists(save))
+            System.IO.File.Copy(save, System.IO.Path.Combine(DebugSavesDir, $"_backup-{System.DateTime.Now:yyyyMMdd-HHmmss}.json"));
+        var json = Newtonsoft.Json.Linq.JObject.Parse(System.IO.File.ReadAllText(file));
+        json["meta"]["lastPlayedUtc"] = System.DateTime.UtcNow;   // no offline award for the time it sat on disk
+        System.IO.File.WriteAllText(save, json.ToString());
+        Debug.Log($"[GameDebugger] Loaded debug save {System.IO.Path.GetFileName(file)} (previous save backed up in DebugSaves)");
+        if (Application.isPlaying) RestartPlayMode();
     }
 
     static void RestartPlayMode()
