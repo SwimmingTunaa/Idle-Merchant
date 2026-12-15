@@ -380,9 +380,27 @@ public class GuildUpgradePanel : MonoBehaviour, IBookPage
         int cost = pm.ShopLevelCost(u);
         card.Q<Label>("upgrade-description").text = u == ShopUpgrade.Counter
             ? $"Lv {lv} · Serve {ShopLevels.ServeTime(BaseServe, lv):0.00} s → {ShopLevels.ServeTime(BaseServe, lv + 1):0.00} s"
-            : $"Lv {lv} · Walk-ins +{ShopLevels.WalkInBonus(lv) * 100f:0.#}% → +{ShopLevels.WalkInBonus(lv + 1) * 100f:0.#}%";
+            : $"Lv {lv} · Walk-ins x{1f + ShopLevels.WalkInBonus(lv):0.00} → x{1f + ShopLevels.WalkInBonus(lv + 1):0.00}";   // a multiplier, not %: Ithaca's % reads as a 2 at caption size
         card.Q<Label>("purchase-label").text = AnimatedNumberUITK.Abbrev(cost);
-        card.Q<Button>("purchase-button").SetEnabled(Inventory.Instance != null && Inventory.Instance.CanAfford(cost));
+        card.Q<Button>("purchase-button").SetEnabled(pm.CanBuyShopLevel(u));
+
+        // the band material from Lv 25: one chip, rebuilt when the band's item changes (its tip binds the item)
+        var mat = ShopLevels.Material(u, lv);
+        int qty = ShopLevels.MaterialQty(u, lv);
+        var root = card.Q("card-root");
+        var row = card.Q("mat-row");
+        if (row != null && (mat == null || row.userData as ItemDef != mat)) { row.RemoveFromHierarchy(); row = null; }
+        if (mat != null && row == null)
+        {
+            row = new VisualElement { name = "mat-row", pickingMode = PickingMode.Ignore, userData = mat };
+            row.AddToClassList("mat-row");
+            row.Add(MaterialChip(mat, qty));
+            root.Insert(2, row);
+        }
+        root.EnableInClassList("guild-card--mats", mat != null);
+        if (row == null) return;
+        row[0].Q<Label>().text = $"x{qty}";
+        SetChipShort(row[0], mat, qty);
     }
 
     private float BaseServe => counter != null ? counter.serveTime : 3f;

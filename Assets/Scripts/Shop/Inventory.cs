@@ -104,12 +104,17 @@ public class Inventory : PersistentSingleton<Inventory>
     public void SetCeiling(ItemDef item, int amount)
     {
         if (item == null) return;
-        amount = Mathf.Max(0, amount);
-        if (amount == 0) itemCeilings.Remove(item);
-        else itemCeilings[item] = amount;
+        itemCeilings[item] = Mathf.Max(0, amount);   // an explicit 0 (off) is kept, so it overrides the raw default
     }
 
-    public int GetCeiling(ItemDef item) => item != null && itemCeilings.TryGetValue(item, out int qty) ? qty : 0;
+    /// <summary>Raws ship above this unless the player set their own ceiling: the unsold piles (2026-12-10 raw-flow sim)
+    /// go with the caravan instead of growing forever. Crafted goods default to no ceiling.</summary>
+    public const int DefaultRawCeiling = 500;
+    private HashSet<ItemDef> raws;
+    private bool IsRaw(ItemDef item) => (raws ??= new HashSet<ItemDef>(Resources.LoadAll<ItemDef>("Items/RawMaterials"))).Contains(item);
+
+    public int GetCeiling(ItemDef item) =>
+        item == null ? 0 : itemCeilings.TryGetValue(item, out int qty) ? qty : IsRaw(item) ? DefaultRawCeiling : 0;
     public IReadOnlyDictionary<ItemDef, int> Ceilings => itemCeilings;
     public Dictionary<string, int> CeilingsToSave() => itemCeilings.Where(kv => kv.Key != null).ToDictionary(kv => kv.Key.name, kv => kv.Value);
 
@@ -118,7 +123,7 @@ public class Inventory : PersistentSingleton<Inventory>
         itemCeilings.Clear();
         if (ceilings == null) return;
         foreach (var kv in ceilings)
-            if (items.TryGetValue(kv.Key, out var item) && kv.Value > 0) itemCeilings[item] = kv.Value;
+            if (items.TryGetValue(kv.Key, out var item) && kv.Value >= 0) itemCeilings[item] = kv.Value;
     }
 
     public void LoadFloors(Dictionary<string, int> floors, Dictionary<string, ItemDef> items)

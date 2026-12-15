@@ -859,11 +859,8 @@ public class RosterPanelController : MonoBehaviour, IBookPage
         {
             promoteBtn.style.display = agent.CanPromote ? DisplayStyle.Flex : DisplayStyle.None;
             var promoteLabel = promoteBtn.Q<Label>("detail-promote-label");
-            var next = agent.NextClassDef;
             if (promoteLabel != null)
-                promoteLabel.text = agent.NeedsPathPick ? "Choose a class"
-                    : next != null ? $"Promote » {next.displayName} {agent.PromoteCost:N0}"   // Ithaca has no →
-                    : $"Promote {agent.PromoteCost:N0}";
+                promoteLabel.text = agent.NeedsPathPick ? "Choose a class" : $"Promote {agent.PromoteCost:N0}";
             var coin = promoteBtn.Q<VisualElement>("detail-promote-coin");
             if (coin != null) coin.style.display = agent.NeedsPathPick ? DisplayStyle.None : DisplayStyle.Flex;
             promoteBtn.SetEnabled(Inventory.Instance != null && Inventory.Instance.CanAfford(agent.PromoteCost));

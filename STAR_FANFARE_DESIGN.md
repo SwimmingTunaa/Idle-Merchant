@@ -86,3 +86,5 @@ random angle, distance 120–380 px, y squashed ×0.6, 0.9 s, scale 1.3→0.2, o
 3. Tracker `starRow` + `unseenStar` save.
 4. Depth rename pass.
 5. Play-test: claim the milestone that awards 2★ from the tracker and from the book; confirm world clicks still hit mobs during the fanfare; skip; quit mid-fanfare → tracker row is back on load; save backed up + `SuspendSaving()` as usual.
+
+> **2026-12-16:** the tracker star card (`starRow`, Seen button) and `unseenStar` were removed; the fanfare folds into the tracker and leaves nothing behind.

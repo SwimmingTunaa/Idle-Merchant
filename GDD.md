@@ -199,7 +199,7 @@ Adventurers progress on two nested tracks: **5 ranks** — Wood → Bronze → I
 Each **level-up** applies a small permanent stat bump (attack damage, attack speed). Each **promote** (rank-up) steps attack speed and swaps the adventurer to the **next tier of their class** — the tier def carries the damage / HP multipliers, range and skills (see Classes below). ✅ *Reconciled (classes phase 1): the old flat +20% damage / +25% HP per rank is gone; class tiers carry the power curve.*
 
 **Classes (phase 1, implemented — design in [CLASSES_DESIGN.md](CLASSES_DESIGN.md)):**
-Wood is the classless **Novice**. The first promotion (Wood V → Bronze) opens a **"Choose a path"** picker on the Roster's right page — four cards (job icon, name, role line, DMG/HP/RNG arrows vs that tier's Warrior); clicking a card spends the gold and makes the adventurer that line's Bronze class. Later promotions advance along the line and the button names the step ("Promote » Knight 3,750" — Ithaca has no →).
+Wood is the classless **Novice**. The first promotion (Wood V → Bronze) opens a **"Choose a path"** picker on the Roster's right page — four cards (job icon, name, role line, DMG/HP/RNG arrows vs that tier's Warrior); clicking a card spends the gold and makes the adventurer that line's Bronze class. Later promotions advance along the line; the button shows the price ("Promote 3,750").
 
 | Line | Bronze | Iron | Silver | Gold | Role |
 |---|---|---|---|---|---|

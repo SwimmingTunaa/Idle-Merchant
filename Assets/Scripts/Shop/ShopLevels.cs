@@ -24,6 +24,29 @@ public static class ShopLevels
 
     public static int Cost(int level) => Mathf.RoundToInt(BaseCost * Mathf.Pow(CostGrowth, level));
 
+    // From Lv 25 a level also costs one raw customers rarely take (2026-12-10 raw-flow sim: these piled up unsold):
+    // depth 3 at 25–49, depth 4 at 50–74, depth 5 from 75 on, worth BandShare of the level's gold. The shares put a
+    // band's material time near its gold time at a full guild's surplus; a thinly staffed depth makes it the wall.
+    public const int MaterialFromLevel = 25, MaterialBand = 25;
+    static readonly float[] BandShare = { 0.05f, 0.05f, 0.15f };
+    static readonly string[,] BandItem =   // [band, ShopUpgrade]
+        { { "Item_CrystalMote", "Item_CrystalMote" }, { "Item_Ectoplasm", "Item_Ectoplasm" }, { "Item_InfernalHide", "Item_DemonHorn" } };
+
+    static int Band(int level) => level < MaterialFromLevel ? -1 : Mathf.Min((level - MaterialFromLevel) / MaterialBand, 2);
+
+    /// <summary>The raw buying <paramref name="level"/> → level + 1 also costs, or null below Lv 25.</summary>
+    public static ItemDef Material(ShopUpgrade u, int level)
+    {
+        int b = Band(level);
+        return b < 0 ? null : Resources.Load<ItemDef>("Items/RawMaterials/" + BandItem[b, (int)u]);
+    }
+
+    public static int MaterialQty(ShopUpgrade u, int level)
+    {
+        var m = Material(u, level);
+        return m == null ? 0 : Mathf.Max(1, Mathf.RoundToInt(Cost(level) * BandShare[Band(level)] / m.sellPrice));
+    }
+
     public static float ServeTime(float baseServe, int level) => ServeFloor + (baseServe - ServeFloor) * Mathf.Pow(ServeDecay, level);
 
     public static float WalkInBonus(int level) => WalkInPerLevel * level;

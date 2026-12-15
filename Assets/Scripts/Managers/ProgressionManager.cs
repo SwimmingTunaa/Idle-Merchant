@@ -18,8 +18,6 @@ public class ProgressionManager : PersistentSingleton<ProgressionManager>
     [Tooltip("Current guild star rating (1-5)")]
     [SerializeField] private int currentStars = 1;
 
-    [Tooltip("Star whose fanfare trace still sits on the tracker (0 = none); cleared by its Seen button")]
-    public int unseenStar;
 
     [Header("Star Rewards")]
     [Tooltip("Rewards granted when each star is earned")]
@@ -85,9 +83,24 @@ public class ProgressionManager : PersistentSingleton<ProgressionManager>
     public int ShopLevelCost(ShopUpgrade u) => ShopLevels.Cost(GetShopLevel(u));
 
     /// <summary>Buy one level (the Guild page's hold-to-repeat button calls this each tick).</summary>
+    /// <summary>Gold, plus the level's band material from Lv 25 (ShopLevels.Material; floors ignored, like guild upgrades).</summary>
+    public bool CanBuyShopLevel(ShopUpgrade u)
+    {
+        var inv = Inventory.Instance;
+        if (inv == null || !inv.CanAfford(ShopLevelCost(u))) return false;
+        int lv = GetShopLevel(u);
+        var m = ShopLevels.Material(u, lv);
+        return m == null || inv.Get(m.itemCategory, m) >= ShopLevels.MaterialQty(u, lv);
+    }
+
     public bool TryBuyShopLevel(ShopUpgrade u)
     {
-        if (Inventory.Instance == null || !Inventory.Instance.TrySpendGold(ShopLevelCost(u))) return false;
+        if (!CanBuyShopLevel(u)) return false;
+        var inv = Inventory.Instance;
+        int lv = GetShopLevel(u);
+        var m = ShopLevels.Material(u, lv);
+        if (!inv.TrySpendGold(ShopLevelCost(u))) return false;
+        if (m != null) inv.TryRemove(inv.GetInventoryType(m.itemCategory), m, ShopLevels.MaterialQty(u, lv));   // checked above
         if (u == ShopUpgrade.Counter) counterLevel++; else shelvesLevel++;
         OnShopLevelChanged?.Invoke(u);
         return true;
@@ -954,7 +967,6 @@ private void GrantMilestoneReward(StarMilestoneDef milestone)
         craftedItemTypes = craftedItemDefs.Where(d => d != null).Select(d => d.name).ToList(),
         reachedMilestones = reachedMilestones.Where(m => m != null).Select(m => m.name).ToList(),
         claimedMilestones = claimedMilestones.Where(m => m != null).Select(m => m.name).ToList(),
-        unseenStar = unseenStar,
         counterLevel = counterLevel,
         shelvesLevel = shelvesLevel,
     };
@@ -972,7 +984,6 @@ private void GrantMilestoneReward(StarMilestoneDef milestone)
     {
         currentStars = p.stars;
         maxUnlockedLayer = p.maxUnlockedLayer;
-        unseenStar = p.unseenStar;
         totalGoldEarned = p.goldEarned;
         totalMobsKilled = p.mobsKilled;
         totalUnitsHired = p.unitsHired;
@@ -1125,7 +1136,6 @@ private void GrantMilestoneReward(StarMilestoneDef milestone)
     {
         maxUnlockedLayer = 1;
         currentStars = 1;
-        unseenStar = 0;
         ownedUpgrades.Clear();
         counterLevel = shelvesLevel = 0;
         reachedMilestones.Clear();

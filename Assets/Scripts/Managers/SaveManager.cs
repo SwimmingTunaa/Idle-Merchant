@@ -726,7 +726,6 @@ public class ProgressionSave
     public List<string> craftedItemTypes = new List<string>();   // ItemDef names (CraftedItemsSold tracking)
     public List<string> reachedMilestones = new List<string>();  // StarMilestoneDef names
     public List<string> claimedMilestones = new List<string>();
-    public int unseenStar;   // star fanfare trace still on the tracker (0 = none) — rebuilt on load, no replay
     public int[] killsByDepth;   // lifetime kills by depth index (guild-hall trophies); null in older saves
     public int counterLevel = -1, shelvesLevel = -1;   // Quick Counter / Shelves levels; -1 (missing) = convert old ranks
 }

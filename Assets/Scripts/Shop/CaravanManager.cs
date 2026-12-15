@@ -135,10 +135,13 @@ public class CaravanManager : MonoBehaviour
         var inv = Inventory.Instance;
         int lots = 0, gold = 0;
         // ponytail: the wagon only comes for a raw seal lot ≥ MinQty, so crafted-only overflow waits for one to bring it
-        foreach (var kv in new List<KeyValuePair<ItemDef, int>>(inv.Ceilings))
+        var items = new HashSet<ItemDef>(raws);   // raws carry a default ceiling (Inventory.DefaultRawCeiling)
+        items.UnionWith(inv.Ceilings.Keys);
+        foreach (var it in items)
         {
-            var it = kv.Key;
-            int qty = inv.Get(it.itemCategory, it) - Mathf.Max(kv.Value, inv.GetFloor(it));
+            int ceiling = inv.GetCeiling(it);
+            if (it == null || ceiling <= 0) continue;
+            int qty = inv.Get(it.itemCategory, it) - Mathf.Max(ceiling, inv.GetFloor(it));
             if (qty <= 0) continue;
             int pay = Mathf.FloorToInt(qty * it.sellPrice * ExportPrice);
             if (take && !inv.TryRemove(inv.GetInventoryType(it.itemCategory), it, qty)) continue;

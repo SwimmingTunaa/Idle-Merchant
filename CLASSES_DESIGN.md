@@ -116,7 +116,7 @@ Deviations / decisions:
 - **Mage splash = the existing AOE skill as a periodic aura** (`Mage Splash`: 25% of attack damage every 2 s within 2.5 m, Enemy layer only), not on-hit splash. `AOEDamageSkillDef` gained `attackDamageFraction` so it scales with tier. Adventurers now actually apply `startingSkills` (nothing did before).
 - **Archer → Rogue (before shipping).** Range turned out meaningless because a mob is almost always in reach, so the line became the Rogue (from the older ADVENTURER_CLASS_SYSTEM.md): Rogue / Assassin / Shadowblade / Nightstalker, melee range, 1.4× attack speed, damage multipliers ÷1.4 so DPS is unchanged. Same `ClassLine` value (3), same asset GUIDs (renamed). Crits + post-kill dash are phase 2.
 - **Picker arrows** compare each line to the same tier's Warrior (1 = less, 2 = about the same, 3 = clearly more) so they still read at Iron+ free picks; the "Splash" lives in the Mage role line.
-- **Promote label** uses "»" ("Promote » Knight 3,750") — the body font has no →.
+- **Promote label** is just the verb and the price ("Promote 3,750"); the class name was dropped 2026-12-16.
 - **Per-rank attack-speed step (×0.9) is kept**; only the flat damage/HP rank multipliers were replaced.
 - **HireRoster now draws without replacement** — the old re-roll-on-duplicate leaked the shallow Novice pool's share to the 4× deeper class tiers (measured 57/43 instead of 67/33 with two tiers).
 - Promoted units stay tracked under their hire def in `UnitManager.spawnedByType` (harmless: adventurer managers have no per-type limits).

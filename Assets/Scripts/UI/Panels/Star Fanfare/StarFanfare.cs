@@ -5,7 +5,7 @@ using UnityEngine.UIElements;
 /// <summary>
 /// Guild Star fanfare (StarFanfare.uxml, last child of main-root in MainUI.uxml) — a ~5 s ceremony on GameSignals.OnStarEarned:
 /// vignette, ribbon slam + sparks, a big star that flies into the pennant's slot (pop + flag wiggle), unlock cards stamped
-/// in, then a fold into the tracker's star card (MilestoneTracker.RevealStarRow). Nothing pauses; the host never picks,
+/// in, then a fold into the tracker. Nothing pauses; the host never picks,
 /// only the ribbon and stamped cards do (click = skip to the fold). Spec: STAR_FANFARE_DESIGN.md, mock: scratchpad/starmock.
 /// Every frame is computed from unscaled time in Update (the MilestoneTracker.Coin pattern), so time scale 3 looks identical.
 /// </summary>
@@ -28,7 +28,6 @@ public class StarFanfare : MonoBehaviour
     private const long FlagStepMs = 220;      // UIManager.WiggleOnce: 4 tilts ≈ 0.9 s
 
     private static readonly string[] Ordinals = { "First", "Second", "Third", "Fourth", "Fifth" };
-    private static readonly string[] Ordinal = { "1st", "2nd", "3rd", "4th", "5th" };
     /// <summary>Label on the star count (1★ Founded … 5★ Legendary); reused later by the hall crest.</summary>
     public static readonly string[] RankWords = { "Founded", "Known", "Established", "Renowned", "Legendary" };
     private static readonly Color[] SparkColors =
@@ -121,7 +120,6 @@ public class StarFanfare : MonoBehaviour
         if (star != 0) Finish();
         pendingStar = s;
         Playing = true;
-        if (ProgressionManager.Instance != null) ProgressionManager.Instance.unseenStar = s;   // quit mid-fanfare → card on load
     }
 
     // ═════════════════════════════════════════════
@@ -177,16 +175,6 @@ public class StarFanfare : MonoBehaviour
             list.Add(new Unlock { tag = "GUILD HALL", title = names, brief = names, iconClass = "sf-ic--hall" });
         }
         return list;
-    }
-
-    /// <summary>Tracker card: "★ 3rd Guild Star earned" + "Deep Caverns · Bronze classes · +80 seals".</summary>
-    public static string Headline(int s) => $"★ {Ordinal[Mathf.Clamp(s, 1, 5) - 1]} Guild Star earned";
-
-    public static string Summary(int s)
-    {
-        var parts = new List<string>();
-        foreach (var u in Unlocks(s)) parts.Add(u.brief);
-        return string.Join(" · ", parts);
     }
 
     // ═════════════════════════════════════════════
@@ -331,7 +319,6 @@ public class StarFanfare : MonoBehaviour
         {
             revealed = true;
             Playing = false;
-            FindAnyObjectByType<MilestoneTracker>()?.RevealStarRow();
         }
         if (t >= tf + DoneAfter && sparks.Count == 0) Finish();
         prevT = t;
