@@ -1,50 +1,139 @@
-/* Hiring board — cork notice board (spec: HIRING_BOARD_DESIGN.md). Poster internals: Poster.uss.
+/* Hiring board — the duty board's wood (DutyBoard.uss tiles), spec: HIRING_BOARD_DESIGN.md. Poster internals: Poster.uss.
    Also loaded by MainUI.uxml, so keep selectors scoped to the board. */
 
 #hire-panel {
     -unity-font-definition: var(--font-body);
 }
 
-/* 700x820 root; every child is absolutely placed in root coordinates (the mock's numbers) */
+/* 700x880 root; children absolutely placed in root coordinates */
 .hire-board {
     width: 700px;
-    height: 820px;
+    height: 880px;
     align-self: flex-start;
 }
 
-.board-frame {
+.hb-fill {
+    position: absolute;
+    left: 0;
+    top: 0;
+    right: 0;
+    bottom: 0;
+}
+
+/* Planks: the duty board's 32x16 tile at 4x; the backing board tinted darker, like the duty board's */
+.hb-planks {
+    background-image: url("project://database/Assets/Sprites/UI/DutyBoard/board_planks.png?fileID=2800000&guid=6b8a57ceb4d2446b98fe847d46d97888&type=3#board_planks");
+    background-repeat: repeat repeat;
+    background-size: 128px 64px;
+}
+
+.hb-planks--dark {
+    -unity-background-image-tint-color: rgb(120, 104, 110);
+}
+
+/* 9-slice rim + nails (centre clear), 20px at 4x; signs and buttons use the 3x one */
+.hb-frame {
+    background-image: url("project://database/Assets/Sprites/UI/DutyBoard/board_frame.png?fileID=2800000&guid=2908905cc4b324303a29a7468615b81f&type=3#board_frame");
+    -unity-slice-left: 5;
+    -unity-slice-right: 5;
+    -unity-slice-top: 5;
+    -unity-slice-bottom: 5;
+    -unity-slice-scale: 4px;
+}
+
+.hb-frame--small {
+    -unity-slice-scale: 3px;
+}
+
+/* Inner board: depth header, the poster between the arrows */
+.hb-inner {
+    position: absolute;
+    left: 36px;
+    top: 88px;
+    width: 628px;
+    height: 640px;
+}
+
+/* ── Depth header: which depth a hire goes to, and its room (count red when full) ── */
+.hb-depth {
     position: absolute;
     left: 20px;
+    right: 20px;
     top: 20px;
-    width: 660px;
-    height: 780px;
-    background-color: rgb(90, 58, 34);
-    border-width: 6px;
-    border-color: rgb(43, 26, 18);
+    height: 52px;
+    flex-direction: row;
+    align-items: center;
+    justify-content: space-between;
+    padding: 0 10px;
+    background-color: rgba(43, 20, 22, 0.35);
+    border-bottom-width: 4px;
+    border-color: rgb(43, 20, 22);
 }
 
-.cork {
-    position: absolute;
-    left: 50px;
-    top: 76px;
-    width: 600px;
-    height: 694px;
-    background-color: rgb(180, 136, 90);
-    border-width: 4px;
-    border-color: rgb(61, 38, 22);
+.hb-depth-title {
+    flex-direction: row;
+    align-items: center;
 }
 
+.hb-depth .hb-depth-name,
+.hb-depth .hb-depth-count {
+    font-size: 32px;
+    color: rgb(243, 227, 195);
+    -unity-text-outline-width: 1px;
+    -unity-text-outline-color: rgb(43, 20, 22);
+    margin: 0;
+    padding: 0;
+}
+
+.hb-depth .hb-depth-count {
+    -unity-font-definition: url("project://database/Assets/TextMesh%20Pro/Fonts/BrightLinger.ttf?fileID=12800000&guid=b42dfca3fffbe4c5e9a29a3cd1074f71&type=3#BrightLinger");
+    font-size: 30px;
+    color: rgb(224, 199, 156);
+    margin-left: 16px;
+}
+
+.hb-depth .hb-depth-count--full {
+    color: rgb(255, 138, 122);
+}
+
+.hb-depth-arrow,
+.hb-depth-arrow:hover,
+.hb-depth-arrow:active {
+    width: 44px;
+    height: 44px;
+    margin: 0;
+    padding: 0;
+    background-color: rgba(0, 0, 0, 0);
+    border-width: 0;
+    font-size: 44px;
+    color: rgb(243, 227, 195);
+    -unity-text-outline-width: 1px;
+    -unity-text-outline-color: rgb(43, 20, 22);
+    -unity-font-definition: var(--font-body);
+}
+
+.hb-depth-arrow:hover {
+    scale: 1.15 1.15;
+}
+
+.hb-depth-arrow:disabled {
+    opacity: 0.3;
+}
+
+/* the poster spot: between the arrows, under the depth header */
 .poster-layer {
     position: absolute;
-    left: 70px;
-    top: 96px;
-    width: 560px;
-    height: 654px;
+    left: 94px;
+    top: 86px;
+    width: 440px;
+    height: 520px;
 }
 
-/* Poster i (0 = front): left 60 + 4i, top 16 + 4i, tilt set inline by HireController */
+/* Every poster sits here; only the front one (and the one under it, revealed by a slide) shows */
 .poster-card {
     position: absolute;
+    left: 0;
+    top: 0;
     width: 440px;
     height: 520px;
     transition-property: translate, rotate, opacity, scale;
@@ -65,7 +154,7 @@
 }
 
 /* Next = slide the front poster off (HireController adds +12° inline, waits 0.28 s, then sends it to the back);
-   Previous = the back poster starts here (no transition) and slides in when the class drops next frame */
+   Previous / a filmstrip tab = the new front starts here (no transition) and slides in when the class drops next frame */
 .poster--pulled,
 .poster--arriving {
     translate: 160px 60px;
@@ -108,29 +197,18 @@
     scale: 1.15 1.15;
 }
 
-/* Left under the pile when a poster is hired; cleared on rebuild */
-.poster-scrap {
-    position: absolute;
-    top: 0;
-    width: 46px;
-    height: 34px;
-    background-image: url("project://database/Assets/Sprites/UI/Hire%20Menu/poster_scrap.png");
-    -unity-background-scale-mode: stretch-to-fill;
-}
-
-.poster-scrap .tack {
-    top: -8px;
-}
-
-/* ── Tabs: the TabView headers as wooden signs ── */
+/* ── Tabs: the TabView headers as plank signs splitting the board's width ── */
 #unit-type-tabs {
     position: absolute;
-    left: 60px;
-    top: 24px;
+    left: 36px;
+    right: 36px;
+    top: 22px;
 }
 
 #unit-type-tabs .unity-tab-view__header-container {
+    width: 100%;                  /* Unity 6 puts it in a scroll viewport, sized to its content otherwise */
     flex-direction: row;
+    align-items: flex-start;
     background-color: rgba(0, 0, 0, 0);
     border-width: 0;
 }
@@ -140,27 +218,48 @@
 }
 
 #unit-type-tabs .unity-tab__header {
-    background-color: rgb(74, 50, 34);
-    border-width: 4px;
-    border-color: rgb(43, 26, 18);
+    flex-grow: 1;
+    flex-basis: 0;
+    height: 56px;
+    margin: 6px 10px 0 0;
+    padding: 0;
+    justify-content: center;
+    align-items: center;
+    border-width: 0;
     border-radius: 0;
-    padding: 8px 22px;
-    margin: 0 14px 0 0;
+    background-color: rgba(0, 0, 0, 0);
+    background-image: url("project://database/Assets/Sprites/UI/DutyBoard/board_planks.png?fileID=2800000&guid=6b8a57ceb4d2446b98fe847d46d97888&type=3#board_planks");
+    background-repeat: repeat repeat;
+    background-size: 128px 64px;
+    -unity-background-image-tint-color: rgb(120, 104, 110);
 }
 
 #unit-type-tabs .unity-tab__header:checked {
-    background-color: rgb(107, 68, 38);
+    height: 62px;
+    margin-top: 0;
+    -unity-background-image-tint-color: rgb(255, 255, 255);
+}
+
+#unit-type-tabs .unity-tab__header:hover {
+    -unity-background-image-tint-color: rgb(150, 132, 136);
+}
+
+#unit-type-tabs .unity-tab__header:checked:hover {
+    -unity-background-image-tint-color: rgb(255, 255, 255);
 }
 
 #unit-type-tabs .unity-tab__header-label {
     -unity-font-definition: url("project://database/Assets/TextMesh%20Pro/Fonts/NotJamBlkltr13.ttf?fileID=12800000&guid=bf0206d6060cb4ed89e74ae40ea01e22&type=3#NotJamBlkltr13");
-    font-size: 30px;
-    color: rgb(184, 155, 122);
+    font-size: 26px;
+    color: rgb(201, 173, 138);
+    -unity-text-outline-width: 1px;
+    -unity-text-outline-color: rgb(43, 20, 22);
     margin: 0;
     padding: 0;
 }
 
 #unit-type-tabs .unity-tab__header:checked .unity-tab__header-label {
+    font-size: 28px;
     color: rgb(243, 227, 195);
 }
 
@@ -168,110 +267,185 @@
     display: none;
 }
 
-.nail {
-    position: absolute;
-    top: 4px;
-    width: 8px;
-    height: 8px;
-    background-color: rgb(156, 156, 156);
-    border-width: 2px;
-    border-color: rgb(43, 26, 18);
-    border-radius: 4px;
-}
-
-.nail--left { left: 4px; }
-.nail--right { right: 4px; }
-
-/* ── Prev / next arrows: wooden buttons on the cork either side of the pile ── */
+/* ── Prev / next: framed plank signs either side of the poster ── */
 .pile-arrow,
 .pile-arrow:hover,
 .pile-arrow:active {
     position: absolute;
-    top: 340px;
-    width: 44px;
-    height: 64px;
+    top: 292px;
+    width: 64px;
+    height: 108px;
     margin: 0;
     padding: 0;
-    background-color: rgb(107, 68, 38);
-    border-width: 4px;
-    border-color: rgb(43, 26, 18);
+    justify-content: center;
+    align-items: center;
+    border-width: 0;
     border-radius: 0;
-    font-size: 30px;
-    color: rgb(243, 227, 195);
-    -unity-font-definition: var(--font-body);
-    -unity-text-align: middle-center;
+    background-color: rgba(0, 0, 0, 0);
+    background-image: url("project://database/Assets/Sprites/UI/DutyBoard/board_planks.png?fileID=2800000&guid=6b8a57ceb4d2446b98fe847d46d97888&type=3#board_planks");
+    background-repeat: repeat repeat;
+    background-size: 128px 64px;
+    transition-property: translate, -unity-background-image-tint-color;
+    transition-duration: 0.08s;
 }
 
 .pile-arrow:hover {
-    background-color: rgb(125, 82, 48);
+    -unity-background-image-tint-color: rgb(255, 225, 200);
 }
 
-.pile-arrow--prev { left: 64px; }
-.pile-arrow--next { right: 64px; }
+.pile-arrow:active {
+    translate: 0 2px;
+}
 
-/* ── Pinned paper notes on the cork's bottom edge: depth slip + restock note ── */
-.note {
+.pile-arrow--prev { left: 22px; }
+.pile-arrow--next { right: 22px; }
+
+.pile-arrow .pile-arrow-glyph {
+    font-size: 84px;              /* Ithaca's arrows are small for their size: 84 = a ~32px arrowhead */
+    color: rgb(243, 227, 195);
+    -unity-text-outline-width: 2px;
+    -unity-text-outline-color: rgb(43, 20, 22);
+    -unity-text-align: middle-center;
+    margin: 0;
+    padding: 0;
+}
+
+/* ── Filmstrip: one parchment tab per candidate under the board; the shown one lifts with a tack ── */
+.hb-filmstrip {
     position: absolute;
-    top: 671px;
+    left: 36px;
+    top: 746px;
+    width: 628px;
+    height: 112px;
+    flex-direction: row;
+}
+
+.hb-tab {
+    flex-grow: 1;
+    flex-basis: 0;
+    height: 112px;
+    margin-right: 8px;
+    padding: 6px 4px 4px 4px;
     align-items: center;
     background-color: rgb(239, 227, 196);
     border-width: 3px;
     border-color: rgb(169, 140, 92);
+    transition-property: translate;
+    transition-duration: 0.12s;
 }
 
-.depth-box {
-    left: 125px;
-    width: 210px;
-    flex-direction: row;
+.hb-tab--last {
+    margin-right: 0;
+}
+
+.hb-tab:hover {
+    background-color: rgb(247, 238, 216);
+}
+
+.hb-tab--selected {
+    translate: 0 -8px;
+    border-color: rgb(74, 44, 24);
+}
+
+.hb-tab-rank {
+    position: absolute;
+    left: -10px;
+    top: -10px;
+    width: 40px;
+    height: 40px;
+    -unity-background-scale-mode: scale-to-fit;
+}
+
+/* rank fit vs the selected depth, misfits only (same bubble as the poster's) */
+.hb-tab-fit {
+    position: absolute;
+    right: -10px;
+    top: -10px;
+    width: 32px;
+    height: 32px;
+    border-width: 3px;
+    border-color: rgb(74, 50, 32);
+    border-radius: 16px;
+    background-color: rgb(247, 238, 216);
+    align-items: center;
     justify-content: center;
-    padding: 26px 10px 14px 10px;
-    rotate: -2deg;
 }
 
-.depth-arrow,
-.depth-arrow:hover,
-.depth-arrow:active {
-    background-color: rgba(0, 0, 0, 0);
-    border-width: 0;
-    margin: 0;
-    padding: 0 6px;
-    font-size: 26px;
-    color: rgb(107, 61, 30);
-    -unity-font-definition: var(--font-body);
+.hb-tab-fit-face {
+    width: 22px;
+    height: 22px;
+    -unity-background-scale-mode: scale-to-fit;
 }
 
-#layer-label {
-    -unity-font-definition: url("project://database/Assets/TextMesh%20Pro/Fonts/BrightLinger.ttf?fileID=12800000&guid=b42dfca3fffbe4c5e9a29a3cd1074f71&type=3#BrightLinger");
-    font-size: 28px;
+.hb-tab-portrait {
+    width: 58px;
+    height: 58px;
+    flex-shrink: 0;
+    -unity-background-scale-mode: scale-to-fit;
+}
+
+.hb-tab .hb-tab-name {
+    font-size: 20px;
     color: rgb(43, 26, 18);
-    margin: 0 6px;
+    margin: 0;
+    padding: 0;
+    max-width: 100%;
+    overflow: hidden;
+    white-space: nowrap;
+    text-overflow: ellipsis;
+}
+
+.hb-tab-cost-row {
+    flex-direction: row;
+    align-items: center;
+}
+
+.hb-tab .hb-tab-cost {
+    -unity-font-definition: url("project://database/Assets/TextMesh%20Pro/Fonts/BrightLinger.ttf?fileID=12800000&guid=b42dfca3fffbe4c5e9a29a3cd1074f71&type=3#BrightLinger");
+    font-size: 18px;
+    color: rgb(74, 50, 32);
+    margin: 0;
     padding: 0;
 }
 
+.hb-tab .hb-tab-cost--short {
+    color: rgb(168, 50, 42);
+}
+
+.hb-tab .coin {
+    width: 16px;
+    height: 16px;
+}
+
+/* ── Restock timer: a paper note hanging off the board's top-left corner ── */
 .restock-note {
-    left: 375px;
-    width: 200px;
-    padding: 26px 20px 18px 20px;
-    rotate: 2deg;
+    position: absolute;
+    left: -22px;
+    top: -24px;
+    width: 150px;
+    height: 48px;
+    flex-direction: row;
+    align-items: center;
+    justify-content: center;
+    background-color: rgb(239, 227, 196);
+    border-width: 3px;
+    border-color: rgb(169, 140, 92);
+    rotate: -6deg;
+}
+
+.restock-note .tack {
+    top: -12px;
 }
 
 .restock-note Label {
     font-size: 22px;
     color: rgb(74, 50, 32);
-    -unity-text-align: middle-center;
     margin: 0;
     padding: 0;
-}
-
-.note-line {
-    flex-direction: row;
-    align-items: flex-end;
-    flex-wrap: wrap;
-    justify-content: center;
 }
 
 .restock-note .note-time {
     -unity-font-definition: url("project://database/Assets/TextMesh%20Pro/Fonts/BrightLinger.ttf?fileID=12800000&guid=b42dfca3fffbe4c5e9a29a3cd1074f71&type=3#BrightLinger");
     font-size: 26px;
-    margin-left: 6px;
+    margin-left: 8px;
 }

@@ -10,7 +10,6 @@
             </ui:VisualElement>
             <ui:VisualElement class="mt-card-info">
                 <ui:Label name="card-name" text="Milestone" class="mt-card-name" />
-                <ui:Label name="card-flavour" text="" class="guild-ms-flavour" />
                 <ui:Label name="card-desc" text="" class="mt-card-desc" />
                 <ui:VisualElement class="progress-track mt-card-bar">
                     <ui:VisualElement name="progress-fill" class="progress-fill progress-fill--warning" />

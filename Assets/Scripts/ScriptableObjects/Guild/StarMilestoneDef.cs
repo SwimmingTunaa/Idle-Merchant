@@ -11,8 +11,6 @@ public class StarMilestoneDef : ScriptableObject
     [Header("UI Display")]
     public string displayName = "Milestone Name";
     public string description = "Earn 1000 gold";
-    [TextArea(2, 4)]
-    public string flavorText = "";
     public Sprite icon;
     
     [Header("Star Configuration")]

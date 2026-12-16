@@ -15,7 +15,7 @@
     padding: 0;
 }
 
-/* ── Header strip: name · class · cost ── */
+/* ── Header strip: name · class (the cost is on the Hire button and the filmstrip tab) ── */
 .poster-strip {
     flex-direction: row;
     align-items: center;
@@ -48,22 +48,6 @@
     min-width: 84px;              /* long porter names ("Lowley Porter") take room from the first name */
     flex-shrink: 0;
     margin-left: 10px;
-}
-
-.poster-cost-row {
-    flex-direction: row;
-    align-items: center;
-    flex-shrink: 0;
-    margin-left: 10px;
-}
-
-.poster .poster-cost {
-    -unity-font-definition: url("project://database/Assets/TextMesh%20Pro/Fonts/BrightLinger.ttf?fileID=12800000&guid=b42dfca3fffbe4c5e9a29a3cd1074f71&type=3#BrightLinger");
-    font-size: var(--font-size-body);
-}
-
-.poster .poster-cost--short {
-    color: rgb(168, 50, 42);
 }
 
 .coin {
@@ -100,7 +84,7 @@
     -unity-text-outline-width: 2px;
     -unity-text-outline-color: rgb(43, 26, 18);
     -unity-text-align: middle-center;
-    padding-top: 2px;
+    padding-bottom: 4px;          /* the shield fills rows 2-12 of the 16px badge: its centre sits above the image's */
 }
 
 /* ── Body (front poster only) ── */
@@ -142,17 +126,49 @@
     border-color: rgb(63, 111, 39);
 }
 
-.poster .poster-rank-warning {
+/* Rank-fit bubble on the portrait's bottom-right corner (bottom, so a long epithet banner never covers it) */
+.poster-fit {
     display: none;
     position: absolute;
-    left: 0;
-    right: 0;
-    bottom: 0;
+    left: 124px;
+    top: 124px;
+    width: 44px;
+    height: 44px;
+    align-items: center;
+    justify-content: center;
+    border-width: 3px;
+    border-color: rgb(74, 50, 32);
+    border-radius: 22px;
+    background-color: rgb(247, 238, 216);
+}
+
+.poster-fit-face {
+    width: 32px;
+    height: 32px;
+    -unity-background-scale-mode: scale-to-fit;
+}
+
+.poster .poster-fit-tip {
+    display: none;
+    position: absolute;
+    left: 50%;
+    bottom: 50px;
+    translate: -50% 0;
     font-size: var(--font-size-caption);
-    -unity-text-align: middle-center;
-    color: rgb(250, 240, 220);
-    background-color: rgba(150, 45, 38, 0.85);
-    padding: 2px 0;
+    padding: 4px 10px;
+    border-width: 3px;
+    border-color: rgb(74, 50, 32);
+    background-color: rgb(247, 238, 216);
+    color: rgb(168, 50, 42);
+    white-space: nowrap;
+}
+
+.poster .poster-fit--easy .poster-fit-tip {
+    color: rgb(74, 50, 32);
+}
+
+.poster .poster-fit:hover .poster-fit-tip {
+    display: flex;
 }
 
 /* Epithet banner — same build as the Roster detail page (.epithet*), sized to its text */
@@ -211,27 +227,34 @@
 
 .poster-big-row {
     flex-direction: row;
-    align-items: flex-end;
+    align-items: center;
     margin-top: 6px;
 }
 
 .poster .poster-big-label {
     font-size: 22px;
-    width: 84px;
-    padding-bottom: 6px;
+    width: 72px;
+    flex-shrink: 0;
 }
 
 .poster .poster-big {
     -unity-font-definition: url("project://database/Assets/TextMesh%20Pro/Fonts/BrightLinger.ttf?fileID=12800000&guid=b42dfca3fffbe4c5e9a29a3cd1074f71&type=3#BrightLinger");
     font-size: 40px;
-    margin-left: 8px;
+}
+
+/* number + its unit, centred together in the space after the label */
+.poster-big-group {
+    flex-grow: 1;
+    flex-direction: row;
+    align-items: flex-end;
+    justify-content: center;
 }
 
 .poster .poster-big-unit {
     font-size: var(--font-size-caption);
     color: rgb(107, 68, 38);
-    margin-left: 8px;
-    padding-bottom: 6px;
+    margin-left: 6px;
+    padding-bottom: 7px;          /* sits on the big number's baseline */
 }
 
 /* ── Trait chips ── */
@@ -279,6 +302,10 @@
 }
 
 .poster .poster-hire {
+    align-self: stretch;          /* the poster's full width */
+    flex-direction: row;
+    justify-content: center;
+    align-items: center;
     padding: 6px 22px 10px 22px;
 }
 

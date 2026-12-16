@@ -241,11 +241,6 @@ public class GuildUpgradePanel : MonoBehaviour, IBookPage
         MilestoneTracker.BindCard(row, milestone,
             (source, count, land) => coinShower != null && coinShower.LaunchCoins(source, count, land));
 
-        var flavour = row.Q<Label>("card-flavour");
-        bool hasFlavour = !string.IsNullOrEmpty(milestone.flavorText);
-        flavour.style.display = hasFlavour ? DisplayStyle.Flex : DisplayStyle.None;
-        if (hasFlavour) flavour.text = milestone.flavorText;
-
         return card;
     }
 

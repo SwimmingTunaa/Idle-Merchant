@@ -3,7 +3,7 @@ using UnityEngine.UIElements;
 
 /// <summary>
 /// Populates a hiring-board poster (Poster.uxml) from HiringCandidate data:
-/// header strip (rank gem, first name, class, cost), portrait + epithet banner, headline stats,
+/// header strip (rank gem, first name, class), portrait + epithet banner, headline stats,
 /// trait chips and the trait-multiplier stat bars. Hire button state is HireController's job.
 /// </summary>
 public static class CandidateUIMapper
@@ -31,7 +31,6 @@ public static class CandidateUIMapper
         // Strip
         root.Q<Label>("first-name").text = identity != null ? identity.firstName : def.displayName;
         root.Q<Label>("class-name").text = def.displayName;
-        root.Q<Label>("cost").text = candidate.hireCost.ToString("N0");
         var classIcon = root.Q("class-icon");
         classIcon.style.display = advDef != null && advDef.classIcon != null ? DisplayStyle.Flex : DisplayStyle.None;
         if (advDef != null && advDef.classIcon != null)

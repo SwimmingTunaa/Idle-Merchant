@@ -4,8 +4,9 @@ using System;
 using System.Collections;
 using System.Collections.Generic;
 
-// Hire panel controller - the hiring board: a cork notice board with one pinned poster (Poster.uxml) per candidate.
-// Posters sit in one pile; ▶ / tack = slide the front off to the back, ◀ = back poster slides in, Hire = tear off (HIRING_BOARD_DESIGN.md).
+// Hire panel controller - the hiring board, in the duty board's wood: one pinned poster (Poster.uxml) per candidate, all on one
+// spot (front shown), a filmstrip of tabs under the board picks one; ▶ / tack = slide the front off to the back, ◀ / a tab =
+// that poster slides in, Hire = tear off. The depth header over the poster says where a hire goes (HIRING_BOARD_DESIGN.md).
 // Candidates have a rank (intrinsic quality), players choose which layer to deploy them to.
 public class HireController : BasePanelController
 {
@@ -37,8 +38,8 @@ public class HireController : BasePanelController
     [Tooltip("Stamp hand slam (Book UI Stamp.png frames, same as the Crafting page); the HIRED badge shows on its impact frame.")]
     [SerializeField] private FrameAnim stampSlamAnim = new() { frameMs = 40, fadeMs = 150, end = UIFrameAnimator.EndBehaviour.HideAndReset };
 
-    // Board pile: poster i (0 = front) at left 60 + 4i, top 16 + 4i, persistent tilt in ±1.5°
-    private const float PileLeft = 60f, PileTop = 16f, PileStep = 4f, PosterTiltMax = 1.5f;
+    // Posters share one spot (HirePanel.uss .poster-card), each with a persistent tilt in ±1.5°
+    private const float PosterTiltMax = 1.5f;
     private const float SlideSeconds = 0.28f; // matches .poster-card in HirePanel.uss
     private const float TearSeconds = 0.35f; // matches .poster-card--torn in HirePanel.uss
     private const float SlamPerPosterWidth = 2.2f; // stamp overlay size vs poster width (face ≈ poster wide)
@@ -46,9 +47,8 @@ public class HireController : BasePanelController
 
     // UI Elements
     private VisualElement stackContainer;
-    private VisualElement scrapLayer;
+    private VisualElement filmstrip;
     private VisualElement slamOverlay;
-    private Label noticeLabel;
     private Label emptyTimerLabel;
     private int shownTimerSeconds = -1;
     private TabView tabView;
@@ -57,6 +57,7 @@ public class HireController : BasePanelController
     private Button layerPrevButton;
     private Button layerNextButton;
     private Label layerLabel;
+    private Label layerCountLabel;
     private int selectedLayer = 1;
 
     // Tabs
@@ -79,6 +80,7 @@ public class HireController : BasePanelController
 
     private readonly Dictionary<HiringCandidate, CandidatePool> candidateToPool = new();
     private readonly Dictionary<VisualElement, float> rotationByCard = new();
+    private readonly Dictionary<VisualElement, VisualElement> tabByCard = new();   // poster → its filmstrip tab
 
     private bool isHireAnimating;
     private bool isSliding;
@@ -393,25 +395,25 @@ public class HireController : BasePanelController
 
         // Query elements
         stackContainer = panel.Q<VisualElement>("poster-stack");
-        scrapLayer = panel.Q<VisualElement>("poster-scraps");
-        noticeLabel = panel.Q<Label>("notice-count");
+        filmstrip = panel.Q<VisualElement>("filmstrip");
         emptyTimerLabel = panel.Q<Label>("empty-timer");
         tabView = panel.Q<TabView>("unit-type-tabs");
 
-        // Two nails on each wooden tab sign
+        // Each tab sign gets the board's rim (under its label: the frame's centre is clear)
         foreach (var header in tabView.Query(className: "unity-tab__header").ToList())
-            foreach (var side in new[] { "nail--left", "nail--right" })
-            {
-                var nail = new VisualElement { pickingMode = PickingMode.Ignore };
-                nail.AddToClassList("nail");
-                nail.AddToClassList(side);
-                header.Add(nail);
-            }
+        {
+            var rim = new VisualElement { pickingMode = PickingMode.Ignore };
+            rim.AddToClassList("hb-frame");
+            rim.AddToClassList("hb-frame--small");
+            rim.AddToClassList("hb-fill");
+            header.Insert(0, rim);
+        }
 
         // Layer selector
         layerPrevButton = panel.Q<Button>("layer-prev-button");
         layerNextButton = panel.Q<Button>("layer-next-button");
         layerLabel = panel.Q<Label>("layer-label");
+        layerCountLabel = panel.Q<Label>("layer-count");
 
         if (candidateSlotAsset == null)
             Debug.LogError("[HirePanel] Candidate Slot Asset (Poster.uxml) not assigned on the Hiring Menu");
@@ -474,7 +476,8 @@ public class HireController : BasePanelController
         selectedLayer = Mathf.Clamp(selectedLayer, 1, maxLayer);
 
         if (layerLabel != null)
-            layerLabel.text = $"Depth {selectedLayer}";
+            layerLabel.text = RosterPanelController.GetLayerName(selectedLayer);
+        RefreshDepthCount();
 
         // Disable arrows at bounds
         if (layerPrevButton != null)
@@ -695,7 +698,8 @@ public class HireController : BasePanelController
     private void BuildStack()
     {
         stackContainer.Clear();
-        scrapLayer.Clear();
+        filmstrip.Clear();
+        tabByCard.Clear();
         rotationByCard.Clear();
         CurrentCards.Clear();
 
@@ -715,26 +719,90 @@ public class HireController : BasePanelController
             CurrentCards.Insert(0, card);
         }
 
+        // Filmstrip in dealt order; it never reorders (next / prev rotate the pile, which keeps the cycle)
+        for (int i = 0; i < CurrentCards.Count; i++)
+            filmstrip.Add(tabByCard[CurrentCards[i]] = BuildStripTab(CurrentCards[i]));
+
         UpdateStackVisuals();
-        UpdateCount();
     }
 
-    private void UpdateStackVisuals()
+    // One filmstrip tab: rank badge, portrait, name, cost (+ fit bubble) copied off its built poster; click = show it
+    private VisualElement BuildStripTab(VisualElement card)
     {
-        for (int i = 0; i < CurrentCards.Count; i++)
+        var tab = new VisualElement { userData = card };
+        tab.AddToClassList("hb-tab");
+
+        var portrait = new VisualElement { pickingMode = PickingMode.Ignore };
+        portrait.AddToClassList("hb-tab-portrait");
+        portrait.style.backgroundImage = card.Q("unit-icon").style.backgroundImage;
+        tab.Add(portrait);
+
+        var name = new Label(card.Q<Label>("first-name").text) { pickingMode = PickingMode.Ignore };
+        name.AddToClassList("hb-tab-name");
+        tab.Add(name);
+
+        var costRow = new VisualElement { pickingMode = PickingMode.Ignore };
+        costRow.AddToClassList("hb-tab-cost-row");
+        var cost = new Label { name = "tab-cost", pickingMode = PickingMode.Ignore };
+        cost.AddToClassList("hb-tab-cost");
+        var coin = new VisualElement { pickingMode = PickingMode.Ignore };
+        coin.AddToClassList("coin");
+        costRow.Add(cost);
+        costRow.Add(coin);
+        tab.Add(costRow);
+
+        var rank = new VisualElement { pickingMode = PickingMode.Ignore };
+        rank.AddToClassList("hb-tab-rank");
+        rank.style.backgroundImage = card.Q("rank-gem").style.backgroundImage;
+        tab.Add(rank);
+
+        var fit = new VisualElement { name = "tab-fit", pickingMode = PickingMode.Ignore };
+        fit.AddToClassList("hb-tab-fit");
+        var face = new VisualElement { name = "tab-fit-face", pickingMode = PickingMode.Ignore };
+        face.AddToClassList("hb-tab-fit-face");
+        fit.Add(face);
+        tab.Add(fit);
+
+        var tack = new VisualElement { name = "tab-tack", pickingMode = PickingMode.Ignore };
+        tack.AddToClassList("tack");
+        tab.Add(tack);
+
+        tab.RegisterCallback<ClickEvent>(_ => ShowCard(card));
+        return tab;
+    }
+
+    // Front + the one under it show (a slide reveals it), plus `alsoShow` (the poster an arriving one slides over);
+    // sibling order follows the pile so the visible ones stack right whatever order the pile was rotated in
+    private void UpdateStackVisuals(VisualElement alsoShow = null)
+    {
+        for (int i = CurrentCards.Count - 1; i >= 0; i--)
         {
             var card = CurrentCards[i];
             bool front = i == 0;
-            card.style.left = PileLeft + i * PileStep;
-            card.style.top = PileTop + i * PileStep;
+            bool shown = i < 2 || card == alsoShow;
+            card.BringToFront();
+            card.style.display = shown ? DisplayStyle.Flex : DisplayStyle.None;
             card.style.rotate = new Rotate(new Angle(rotationByCard[card], AngleUnit.Degree));
 
-            // Only the front poster is pickable and shows its body
+            // Only the front poster is pickable
             var pick = front ? PickingMode.Position : PickingMode.Ignore;
             card.pickingMode = pick;
             card.Q("poster").pickingMode = pick;
             card.Q("tack").pickingMode = pick;
-            card.Q("poster-body").style.display = front ? DisplayStyle.Flex : DisplayStyle.None;
+        }
+        if (alsoShow != null && CurrentCards.Count > 0)
+        {
+            alsoShow.BringToFront();
+            CurrentCards[0].BringToFront();
+        }
+
+        for (int i = 0; i < filmstrip.childCount; i++)
+        {
+            var tab = filmstrip[i];
+            bool sel = CurrentCards.Count > 0 && CurrentCards[0] == tab.userData;
+            tab.EnableInClassList("hb-tab--selected", sel);
+            tab.Q("tab-tack").style.display = sel ? DisplayStyle.Flex : DisplayStyle.None;
+            tab.EnableInClassList("hb-tab--last", i == filmstrip.childCount - 1);
         }
 
         UpdateHireButtonState();
@@ -775,24 +843,29 @@ public class HireController : BasePanelController
     private void OnPrevPoster()
     {
         if (isHireAnimating || isSliding || CurrentCards.Count < 2) return;
-        StartCoroutine(BringBackToFront());
+        StartCoroutine(SlideInFront(CurrentCards.Count - 1));
     }
 
-    private IEnumerator BringBackToFront()
+    // Filmstrip tab: that poster slides in the same way
+    private void ShowCard(VisualElement card)
+    {
+        if (isHireAnimating || isSliding || State != PanelState.Open) return;
+        int k = CurrentCards.IndexOf(card);
+        if (k > 0) StartCoroutine(SlideInFront(k));
+    }
+
+    // Rotates the pile so poster k is in front (keeps the cycle, so ▶ from it goes on to the next tab) and slides it in
+    // over the old front
+    private IEnumerator SlideInFront(int k)
     {
         isSliding = true;
-        int last = CurrentCards.Count - 1;
-        var c = CurrentRoster[last];
-        var card = CurrentCards[last];
-        CurrentRoster.RemoveAt(last);
-        CurrentCards.RemoveAt(last);
-        CurrentRoster.Insert(0, c);
-        CurrentCards.Insert(0, card);
-        card.BringToFront();
+        var leaving = CurrentCards[0];
+        for (int i = 0; i < k; i++) RotateLists();
+        var card = CurrentCards[0];
 
         card.AddToClassList("poster--arriving");
         SfxManager.Instance?.Play(SfxId.PaperSlide);
-        UpdateStackVisuals();
+        UpdateStackVisuals(leaving);
         float tilt = rotationByCard[card];
         card.style.rotate = new Rotate(new Angle(tilt + 12f, AngleUnit.Degree));
         for (int f = 0; f < 10 && card.resolvedStyle.opacity > 0.01f; f++) yield return null; // offset resolved
@@ -801,23 +874,25 @@ public class HireController : BasePanelController
         card.style.rotate = new Rotate(new Angle(tilt, AngleUnit.Degree));
         yield return new WaitForSecondsRealtime(SlideSeconds);
         SfxManager.Instance?.Play(SfxId.Pin); // settles on its tack
+        if (CurrentCards.Contains(card)) UpdateStackVisuals(); // the old front drops out unless it's next
         isSliding = false;
     }
 
     private void RotateTopToBottom()
     {
+        RotateLists();
+        UpdateStackVisuals();
+    }
+
+    // Front to the back of the pile (roster and posters in step)
+    private void RotateLists()
+    {
         var firstC = CurrentRoster[0];
         var firstCard = CurrentCards[0];
-
         CurrentRoster.RemoveAt(0);
         CurrentCards.RemoveAt(0);
-
         CurrentRoster.Add(firstC);
         CurrentCards.Add(firstCard);
-
-        firstCard.SendToBack();
-
-        UpdateStackVisuals();
     }
 
     // ═════════════════════════════════════════════
@@ -870,7 +945,7 @@ public class HireController : BasePanelController
     }
 
     // Stamp HIRED across the poster (BookStamp slam, badge on impact), hold, tear it off the board (USS
-    // transition), then leave a scrap under the pile
+    // transition), and drop its filmstrip tab
     private IEnumerator AnimateHire(VisualElement card, HiringCandidate c)
     {
         isHireAnimating = true;
@@ -909,41 +984,34 @@ public class HireController : BasePanelController
         CurrentCards.RemoveAt(0);
         rotationByCard.Remove(card);
         card.RemoveFromHierarchy();
-
-        // One scrap per hire since the board was built (BuildStack clears them), under the pile, alternating ±7°
-        int k = scrapLayer.childCount;
-        var scrap = new VisualElement { pickingMode = PickingMode.Ignore };
-        scrap.AddToClassList("poster-scrap");
-        scrap.style.left = 70 + k * 60;
-        scrap.style.rotate = new Rotate(new Angle(k % 2 == 0 ? 7f : -7f, AngleUnit.Degree));
-        var scrapTack = new VisualElement();
-        scrapTack.AddToClassList("tack");
-        scrap.Add(scrapTack);
-        scrapLayer.Add(scrap);
+        if (tabByCard.Remove(card, out var tab))
+            tab.RemoveFromHierarchy();
 
         isHireAnimating = false;
         UpdateStackVisuals();
-        UpdateCount();
     }
 
     // ═════════════════════════════════════════════
     // UI UPDATES
     // ═════════════════════════════════════════════
 
-    // Strip costs go red when unaffordable; the front poster's Hire button is btn-success, or btn-disabled
-    // "Hire for N" with a NEED N MORE / DEPTH FULL tag when gold or the target layer blocks it.
+    // Filmstrip costs go red when unaffordable and each tab wears its fit vs the selected depth; the front poster's Hire
+    // button is btn-success, or btn-disabled "Hire for N" with a NEED N MORE / DEPTH FULL tag when gold or the depth blocks it.
     private void UpdateHireButtonState()
     {
+        RefreshDepthCount();
         if (CurrentCards.Count == 0 || CurrentRoster.Count == 0)
             return;
 
         int gold = Inventory.Instance != null ? Inventory.Instance.Gold : 0;
         for (int i = 0; i < CurrentCards.Count; i++)
         {
+            if (!tabByCard.TryGetValue(CurrentCards[i], out var tab)) continue;
             int p = Price(CurrentRoster[i]);
-            var costLabel = CurrentCards[i].Q<Label>("cost");
+            var costLabel = tab.Q<Label>("tab-cost");
             costLabel.text = p.ToString("N0");
-            costLabel.EnableInClassList("poster-cost--short", p > gold);
+            costLabel.EnableInClassList("hb-tab-cost--short", p > gold);
+            ApplyFit(tab.Q("tab-fit"), tab.Q("tab-fit-face"), CurrentRoster[i], null);
         }
 
         var card = CurrentCards[0];
@@ -965,10 +1033,8 @@ public class HireController : BasePanelController
 
         bool canHire = canAfford && !full;
 
-        // Warn when the destination layer is deeper than the recruit's rank (allowed — they'll just struggle)
-        card.Q<Label>("rank-warning").style.display = currentTab == TabType.Adventurers
-            && Mathf.Max(candidate.startRank, candidate.entityDef.rank) < selectedLayer
-            ? DisplayStyle.Flex : DisplayStyle.None;
+        // Rank vs the destination depth (allowed either way — too deep struggles, too shallow learns little)
+        ApplyFit(card.Q("fit"), card.Q("fit-face"), candidate, card.Q<Label>("fit-tip"));
 
         hireButton.SetEnabled(canHire);
         hireButton.EnableInClassList("btn-success", canHire);
@@ -991,10 +1057,38 @@ public class HireController : BasePanelController
         return c;
     }
 
-    private void UpdateCount()
+    // Fit bubble for an adventurer vs the selected depth (RankFit, the Roster's faces); hidden on a fit and for porters
+    private void ApplyFit(VisualElement bubble, VisualElement face, in HiringCandidate c, Label tip)
     {
-        int n = CurrentRoster.Count;
-        noticeLabel.text = n == 0 ? "Board empty" : $"{n} notice{(n == 1 ? "" : "s")} pinned";
+        var rf = RankFit.Instance;
+        Sprite sprite = null;
+        var e = RankFit.Effect.Neutral;
+        if (currentTab == TabType.Adventurers && rf != null && c.entityDef != null)
+        {
+            e = rf.Evaluate(Mathf.Max(c.startRank, c.entityDef.rank) - selectedLayer);
+            var mood = RankFit.MoodOf(e);
+            if (mood != RankFit.Mood.Fit) sprite = rf.Face(mood);
+        }
+        bubble.style.display = sprite != null ? DisplayStyle.Flex : DisplayStyle.None;
+        if (sprite == null) return;
+        face.style.backgroundImage = new StyleBackground(sprite);
+        if (tip == null) return;
+        tip.text = RankFit.Describe(e);
+        bubble.EnableInClassList("poster-fit--easy", e.gap > 0);
+    }
+
+    // Depth header count: the selected depth's units of this tab's kind / its room, red when full
+    private void RefreshDepthCount()
+    {
+        if (layerCountLabel == null) return;
+        IUnitManager m = currentTab == TabType.Adventurers
+            ? adventurerManagers.Find(x => x != null && x.LayerIndex == selectedLayer)
+            : porterManagers.Find(x => x != null && x.LayerIndex == selectedLayer);
+        layerCountLabel.style.display = m != null ? DisplayStyle.Flex : DisplayStyle.None;
+        if (m == null) return;
+        int n = m.GetTotalCount();
+        layerCountLabel.text = $"{n}/{m.MaxUnits}";
+        layerCountLabel.EnableInClassList("hb-depth-count--full", n >= m.MaxUnits);
     }
 
     private void OnTabChanged(Tab _, Tab newTab)
@@ -1020,6 +1114,7 @@ public class HireController : BasePanelController
         {
             shownTimerSeconds = t;
             emptyTimerLabel.text = $"{t / 60}:{t % 60:00}";
+            RefreshDepthCount();   // a unit carried in or out while the board is up
         }
     }
 }

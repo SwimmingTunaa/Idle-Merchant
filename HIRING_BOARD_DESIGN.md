@@ -2,7 +2,7 @@
 
 Mock (approved 2026-10-29, version 40; **revision 2 "pile" approved 2026-10-30, version 43**): https://claude.ai/artifact/9KCK7tHYgFzhRWQd8GMCd7
 
-> **Revision 2 supersedes the cascade.** The section "Revision 2 — pile" at the end overrides anything above that it contradicts.
+> **Revision 3 (2026-12-16) supersedes the cork board and the pile's look**; Revision 2 still covers the slide / tear mechanics. **Revision 2 supersedes the cascade.** The section "Revision 2 — pile" at the end overrides anything above that it contradicts.
 Replaces the newspaper stack in `Scripts/UI/Panels/Hiring/` (`HirePanel.uxml/.uss`, `Candidate.uxml`, the stack code in
 `HireController`). Pools, rosters, hiring sign/badge/stopwatch, layer selector logic, `HireCandidate` routing, favours and
 save restore are untouched.
@@ -133,3 +133,14 @@ Play-testing showed the cascade confusing (five strips, two gestures). Posters n
 - **Stat bars are one colour**: cell k (covering 0.5+0.1k → +0.1) is filled `#6b4426` iff its upper edge ≤ m, else
   `#e2d2ad`. Drop the green / red / tan states; the 1.0 tick stays. Time-stat inversion stays.
 - Everything else (poster content, banner, gem, hire button + tags, tabs, badge, stopwatch, roster size 5) unchanged.
+
+## Revision 3 — wood board, depth header, filmstrip (2026-12-16)
+
+Mock: the Design canvas artifact "Hiring board: proposed vs today". Why: the depth slip at the bottom didn't read as "you're hiring *for* this depth", the stacked strips were a list nobody scanned, and the cork didn't match the duty board.
+
+- Board = the duty board's planks + 9-slice frame (backing tinted darker), 700×880. Adventurers / Porters = plank signs splitting the width; the shown one taller and lit.
+- Depth header across the top of the inner board: "◀ Abandoned Mines 3/5 ▶" — the depth name and that depth's head-count for the shown tab, red when full. Replaces the depth slip.
+- Rank fit: the Roster's RankFit face in a bubble on the portrait's bottom-right for misfits vs the selected depth (none on a fit), hover = its line. Replaces the red "Below this depth's rank" strip. Bottom-right, not the mock's top-right: the epithet banner runs along the portrait's top.
+- Filmstrip under the board: one tab per candidate (rank badge top-left, fit bubble top-right, portrait, name, cost red when short); click = that poster slides in; the shown one lifts with a tack. Tabs keep the dealt order; the pile rotates so ▶ from a tab goes to the next one.
+- Posters share one spot (no cascade); prev / next = framed plank signs either side. The poster loses the strip cost (the tab and the Hire button carry it); Damage / Health centred.
+- Restock note = "New in m:ss" hanging off the board's top-left corner. Gone: the notice count and the scraps left by hires.

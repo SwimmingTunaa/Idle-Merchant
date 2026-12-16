@@ -8,34 +8,38 @@
             <ui:Label name="first-name" text="Lyra" class="poster-name" />
             <ui:VisualElement name="class-icon" picking-mode="Ignore" class="poster-class-icon" />
             <ui:Label name="class-name" text="Mage" class="poster-class" />
-            <ui:VisualElement class="poster-cost-row">
-                <ui:Label name="cost" text="4,200" class="poster-cost" />
-                <ui:VisualElement class="coin" />
-            </ui:VisualElement>
         </ui:VisualElement>
         <ui:VisualElement name="poster-body" class="poster-body">
             <ui:VisualElement class="poster-portrait-row">
                 <ui:VisualElement name="portrait" class="poster-portrait">
                     <ui:VisualElement name="unit-icon" class="poster-sprite" />
                     <ui:VisualElement class="poster-grass" />
-                    <ui:Label name="rank-warning" text="Below this depth&apos;s rank" class="poster-rank-warning" />
                 </ui:VisualElement>
                 <ui:VisualElement class="poster-stats">
                     <ui:Label name="flavour" text="Picks a target and commits emotionally." class="poster-flavour" />
                     <ui:VisualElement class="poster-big-row">
                         <ui:Label name="big1-label" text="Damage" class="poster-big-label" />
-                        <ui:Label name="big1-value" text="132" class="poster-big" />
-                        <ui:Label name="big1-unit" text="/ s" class="poster-big-unit" />
+                        <ui:VisualElement class="poster-big-group">
+                            <ui:Label name="big1-value" text="132" class="poster-big" />
+                            <ui:Label name="big1-unit" text="/ s" class="poster-big-unit" />
+                        </ui:VisualElement>
                     </ui:VisualElement>
                     <ui:VisualElement class="poster-big-row">
                         <ui:Label name="big2-label" text="Health" class="poster-big-label" />
-                        <ui:Label name="big2-value" text="220" class="poster-big" />
+                        <ui:VisualElement class="poster-big-group">
+                            <ui:Label name="big2-value" text="220" class="poster-big" />
+                        </ui:VisualElement>
                     </ui:VisualElement>
                 </ui:VisualElement>
                 <ui:VisualElement name="epithet" picking-mode="Ignore" class="poster-epithet">
                     <ui:VisualElement class="epithet-shadow" />
                     <ui:VisualElement class="epithet-fill" />
                     <ui:Label name="epithet-label" text="the Fixated" class="poster-epithet-label" />
+                </ui:VisualElement>
+                <!-- rank fit vs the selected depth (misfits only), on the portrait's bottom-right corner; hover = its line -->
+                <ui:VisualElement name="fit" class="poster-fit">
+                    <ui:VisualElement name="fit-face" class="poster-fit-face" picking-mode="Ignore" />
+                    <ui:Label name="fit-tip" class="poster-fit-tip" picking-mode="Ignore" />
                 </ui:VisualElement>
             </ui:VisualElement>
             <ui:VisualElement name="trait-container" class="poster-traits" />

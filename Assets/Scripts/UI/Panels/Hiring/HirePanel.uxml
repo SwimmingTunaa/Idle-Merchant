@@ -1,32 +1,42 @@
 <ui:UXML xmlns:ui="UnityEngine.UIElements" xmlns:uie="UnityEditor.UIElements" editor-extension-mode="False">
     <Style src="project://database/Assets/Scripts/UI/Panels/Hiring/HirePanel.uss?fileID=7433441132597879392&amp;guid=624f2716701eb49f29adeb10fda31f63&amp;type=3" />
     <Style src="project://database/Assets/Scripts/UI/GlobalVariables.uss?fileID=7433441132597879392&amp;guid=a78c87095b9cb4d12a022ef277e19da6&amp;type=3" />
-    <!-- Hiring board: cork notice board, posters (Poster.uxml) in one pile in poster-stack. Spec: HIRING_BOARD_DESIGN.md (Revision 2). -->
+    <!-- Hiring board in the duty board's wood: plank-sign tabs, a depth header over the poster, the candidates as a
+         filmstrip of tabs under it. Posters (Poster.uxml) share one spot in poster-stack. Spec: HIRING_BOARD_DESIGN.md. -->
     <ui:VisualElement name="hire-panel" style="flex-grow: 0; flex-direction: row; justify-content: center; width: 100%; align-items: center; position: absolute; top: 2px; left: -1px;">
         <ui:VisualElement name="hire-board" class="hire-board">
-            <ui:VisualElement class="board-frame" picking-mode="Ignore" />
-            <ui:VisualElement class="cork" picking-mode="Ignore" />
-            <ui:VisualElement name="poster-scraps" class="poster-layer" picking-mode="Ignore" />
-            <ui:VisualElement name="poster-stack" class="poster-layer" picking-mode="Ignore" />
+            <ui:VisualElement class="hb-planks hb-planks--dark hb-fill" picking-mode="Ignore" />
+            <ui:VisualElement class="hb-frame hb-fill" picking-mode="Ignore" />
             <ui:TabView name="unit-type-tabs">
                 <ui:Tab label="Adventurers" name="adventurers-tab" />
                 <ui:Tab label="Porters" name="porters-tab" />
             </ui:TabView>
-            <ui:Button text="◀" name="pile-prev-button" class="pile-arrow pile-arrow--prev" />
-            <ui:Button text="▶" name="pile-next-button" class="pile-arrow pile-arrow--next" />
-            <ui:VisualElement name="layer-selector" class="note depth-box">
-                <ui:VisualElement class="tack" picking-mode="Ignore" />
-                <ui:Button text="◀" name="layer-prev-button" class="depth-arrow" />
-                <ui:Label text="Depth 1" name="layer-label" />
-                <ui:Button text="▶" name="layer-next-button" class="depth-arrow" />
-            </ui:VisualElement>
-            <ui:VisualElement name="restock-note" class="note restock-note" picking-mode="Ignore">
-                <ui:VisualElement class="tack" />
-                <ui:Label name="notice-count" text="5 notices pinned" />
-                <ui:VisualElement class="note-line">
-                    <ui:Label text="New notices in" />
-                    <ui:Label name="empty-timer" text="5:00" class="note-time" />
+            <ui:VisualElement name="hb-inner" class="hb-inner">
+                <ui:VisualElement class="hb-planks hb-fill" picking-mode="Ignore" />
+                <ui:VisualElement class="hb-frame hb-fill" picking-mode="Ignore" />
+                <ui:VisualElement name="layer-selector" class="hb-depth">
+                    <ui:Button text="◀" name="layer-prev-button" class="hb-depth-arrow" />
+                    <ui:VisualElement class="hb-depth-title" picking-mode="Ignore">
+                        <ui:Label text="Abandoned Mines" name="layer-label" class="hb-depth-name" />
+                        <ui:Label text="3/5" name="layer-count" class="hb-depth-count" />
+                    </ui:VisualElement>
+                    <ui:Button text="▶" name="layer-next-button" class="hb-depth-arrow" />
                 </ui:VisualElement>
+                <ui:Button name="pile-prev-button" class="pile-arrow pile-arrow--prev">
+                    <ui:VisualElement class="hb-frame hb-frame--small hb-fill" picking-mode="Ignore" />
+                    <ui:Label text="◀" class="pile-arrow-glyph" picking-mode="Ignore" />
+                </ui:Button>
+                <ui:Button name="pile-next-button" class="pile-arrow pile-arrow--next">
+                    <ui:VisualElement class="hb-frame hb-frame--small hb-fill" picking-mode="Ignore" />
+                    <ui:Label text="▶" class="pile-arrow-glyph" picking-mode="Ignore" />
+                </ui:Button>
+                <ui:VisualElement name="poster-stack" class="poster-layer" picking-mode="Ignore" />
+            </ui:VisualElement>
+            <ui:VisualElement name="filmstrip" class="hb-filmstrip" />
+            <ui:VisualElement name="restock-note" class="restock-note" picking-mode="Ignore">
+                <ui:VisualElement class="tack" />
+                <ui:Label text="New in" />
+                <ui:Label name="empty-timer" text="5:00" class="note-time" />
             </ui:VisualElement>
         </ui:VisualElement>
         <!-- Stamp hand overlay (Stamp.png frames on HireController.stampSlamAnim): panel-root level so it isn't clipped; aimed by BookStamp.AimAt -->
