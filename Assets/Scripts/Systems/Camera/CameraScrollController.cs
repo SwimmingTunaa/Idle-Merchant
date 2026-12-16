@@ -59,6 +59,7 @@ public class CameraScrollController : PersistentSingleton<CameraScrollController
     // Cached references
     private Camera cam;
     private Vector3 targetPosition;
+    private int pendingDepth;   // a star just unlocked it: pan there once the fanfare and panels are gone
 
     // Lock-on follow (Roster selection). While set, the camera tracks this transform each
     // frame; any manual scroll clears it so the player always regains control.
@@ -107,6 +108,7 @@ public class CameraScrollController : PersistentSingleton<CameraScrollController
     void OnEnable()
     {
         GameSignals.OnLayerUnlocked += HandleExpandVeritcalBounds;
+        GameSignals.OnStarEarned += HandleStarEarned;
         // Ensure Player action map is enabled
         if (inputActions != null)
         {
@@ -127,7 +129,8 @@ public class CameraScrollController : PersistentSingleton<CameraScrollController
         {
             Cursor.lockState = CursorLockMode.None;
         }
-        GameSignals.OnLayerUnlocked -= HandleExpandVeritcalBounds;   
+        GameSignals.OnLayerUnlocked -= HandleExpandVeritcalBounds;
+        GameSignals.OnStarEarned -= HandleStarEarned;   
     }
 
     void OnDestroy() => inputActions?.Dispose();   // generated actions assert a leak when finalized undisposed
@@ -135,6 +138,13 @@ public class CameraScrollController : PersistentSingleton<CameraScrollController
     void Update()
     {
         UpdateCameraFrustum();
+
+        if (pendingDepth > 0 && !StarFanfare.Playing && UIManager.Instance != null && !UIManager.Instance.IsBlockingWorldInput)
+        {
+            var m = AdventurerManager.ManagerForLayer(pendingDepth);
+            if (m != null && m.operationArea != null) JumpTo(m.operationArea.bounds.center);
+            pendingDepth = 0;
+        }
         CalculateEdgeZones();
         
         Vector2 inputVector = Vector2.zero;
@@ -253,6 +263,13 @@ public class CameraScrollController : PersistentSingleton<CameraScrollController
     public void ClearLock()
     {
         followTarget = null;
+    }
+
+    // Live only: a star claim raises OnStarEarned, a save load just replays OnLayerUnlocked.
+    // The star unlocks depth star + 1 (5★ unlocks "6", which doesn't exist).
+    private void HandleStarEarned(int star)
+    {
+        if (star + 1 <= deepestDepth) pendingDepth = star + 1;
     }
 
     public void HandleExpandVeritcalBounds(int layer)
