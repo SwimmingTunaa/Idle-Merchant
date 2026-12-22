@@ -393,7 +393,7 @@ public class WorkshopPanelController : BasePanelController
         foreach (var c in chips)
         {
             var item = c.ing.Item;
-            c.el.EnableInClassList("mat-chip--short", inv.Get(item.itemCategory, item) - inv.GetFloor(item) < c.ing.Qty);
+            c.el.EnableInClassList("mat-chip--short", inv.Get(item.itemCategory, item) - inv.Held(item) < c.ing.Qty);
         }
     }
 }

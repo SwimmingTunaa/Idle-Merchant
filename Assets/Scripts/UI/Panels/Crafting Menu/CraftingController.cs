@@ -356,7 +356,7 @@ public class CraftingController : MonoBehaviour, IBookPage
         // "have" = usable stock (above the item's keep floor), matching what CanCraft checks
         foreach (var row in ingRows)
         {
-            int usable = Mathf.Max(0, inv.Get(row.item.itemCategory, row.item) - inv.GetFloor(row.item));
+            int usable = Mathf.Max(0, inv.Get(row.item.itemCategory, row.item) - inv.Held(row.item));
             row.have.text = $"{usable}/{row.need}";
             row.have.EnableInClassList("craft-ing__have--short", usable < row.need);
         }

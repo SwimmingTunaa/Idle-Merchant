@@ -96,7 +96,7 @@ public class CaravanManager : MonoBehaviour
         long bestValue = 0;
         foreach (var it in raws)
         {
-            int spare = inv.Get(it.itemCategory, it) - inv.GetFloor(it);
+            int spare = inv.Get(it.itemCategory, it) - inv.Held(it);
             long value = (long)spare * it.sellPrice;
             if (spare > 0 && value > bestValue) (best, bestSpare, bestValue) = (it, spare, value);
         }
@@ -141,7 +141,7 @@ public class CaravanManager : MonoBehaviour
         {
             int ceiling = inv.GetCeiling(it);
             if (it == null || ceiling <= 0) continue;
-            int qty = inv.Get(it.itemCategory, it) - Mathf.Max(ceiling, inv.GetFloor(it));
+            int qty = inv.Get(it.itemCategory, it) - Mathf.Max(ceiling, inv.Held(it));
             if (qty <= 0) continue;
             int pay = Mathf.FloorToInt(qty * it.sellPrice * ExportPrice);
             if (take && !inv.TryRemove(inv.GetInventoryType(it.itemCategory), it, qty)) continue;

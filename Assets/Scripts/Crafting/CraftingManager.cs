@@ -180,7 +180,7 @@ public class CraftingManager : MonoBehaviour
     {
         foreach (var ingredient in recipe.Ingredients)
         {
-            int usable = inventory.Get(ingredient.Item.itemCategory, ingredient.Item) - inventory.GetFloor(ingredient.Item);
+            int usable = inventory.Get(ingredient.Item.itemCategory, ingredient.Item) - inventory.Held(ingredient.Item);
             if (usable < ingredient.Qty) return false;
         }
         return true;

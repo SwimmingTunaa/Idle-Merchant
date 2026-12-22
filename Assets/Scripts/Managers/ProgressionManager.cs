@@ -39,6 +39,8 @@ public class ProgressionManager : PersistentSingleton<ProgressionManager>
 
     // Owned upgrades tracking
     private HashSet<GuildUpgradeDef> ownedUpgrades = new HashSet<GuildUpgradeDef>();
+    // Guild page "Save up": the shop, crafting and the caravan hold these upgrades' materials back (Inventory.Held)
+    private readonly HashSet<GuildUpgradeDef> savingFor = new HashSet<GuildUpgradeDef>();
     // Track which upgrades are available for purchase (not yet owned)
     private HashSet<GuildUpgradeDef> availableUpgrades = new HashSet<GuildUpgradeDef>();
     // Reached = target hit (claimable); claimed ⊆ reached. Persisted by SaveManager (ToSave/LoadFrom).
@@ -747,6 +749,24 @@ private void GrantMilestoneReward(StarMilestoneDef milestone)
         return true;
     }
 
+    public bool IsSavingFor(GuildUpgradeDef upgrade) => savingFor.Contains(upgrade);
+
+    public void SetSavingFor(GuildUpgradeDef upgrade, bool on)
+    {
+        if (upgrade != null && (on ? savingFor.Add(upgrade) : savingFor.Remove(upgrade)))
+            GameSignals.RaiseCraftingConfigChanged();   // crafting / workshop states re-read what's usable
+    }
+
+    /// <summary>Units of the item held back for the upgrades being saved up for (on top of the player's KEEP floor).</summary>
+    public int SavedFor(ItemDef item)
+    {
+        int n = 0;
+        foreach (var u in savingFor)
+            foreach (var m in u.materials)
+                if (m.Item == item) n += m.Qty;
+        return n;
+    }
+
     public bool IsUpgradeAvailable(GuildUpgradeDef upgrade)
     {
         return availableUpgrades.Contains(upgrade) && !ownedUpgrades.Contains(upgrade);
@@ -783,6 +803,7 @@ private void GrantMilestoneReward(StarMilestoneDef milestone)
 
         // Add to owned
         ownedUpgrades.Add(upgrade);
+        savingFor.Remove(upgrade);
 
         // Fire event (CraftingManager, etc. can listen)
         OnUpgradePurchased?.Invoke(upgrade);
@@ -967,6 +988,7 @@ private void GrantMilestoneReward(StarMilestoneDef milestone)
         craftedItemTypes = craftedItemDefs.Where(d => d != null).Select(d => d.name).ToList(),
         reachedMilestones = reachedMilestones.Where(m => m != null).Select(m => m.name).ToList(),
         claimedMilestones = claimedMilestones.Where(m => m != null).Select(m => m.name).ToList(),
+        savingFor = savingFor.Where(u => u != null).Select(u => u.name).ToList(),
         counterLevel = counterLevel,
         shelvesLevel = shelvesLevel,
     };
@@ -1008,6 +1030,10 @@ private void GrantMilestoneReward(StarMilestoneDef milestone)
         claimedMilestones = new HashSet<StarMilestoneDef>(allMilestones.Where(m => p.claimedMilestones.Contains(m.name)));
         ownedUpgrades = new HashSet<GuildUpgradeDef>(
             Resources.LoadAll<GuildUpgradeDef>("Guild Upgrades").Where(u => ownedUpgradeNames.Contains(u.name)));
+        savingFor.Clear();
+        if (p.savingFor != null)
+            foreach (var u in Resources.LoadAll<GuildUpgradeDef>("Guild Upgrades"))
+                if (p.savingFor.Contains(u.name) && !ownedUpgrades.Contains(u)) savingFor.Add(u);
 
         availableUpgrades.Clear();
         foreach (var reward in starRewards)

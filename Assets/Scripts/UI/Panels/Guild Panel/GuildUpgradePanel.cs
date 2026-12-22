@@ -305,9 +305,21 @@ public class GuildUpgradePanel : MonoBehaviour, IBookPage
         card.Q<Label>("upgrade-name").text = upgrade.upgradeName;
         card.Q<Label>("upgrade-description").text = upgrade.description;
         card.Q<Label>("purchase-label").text = AnimatedNumberUITK.Abbrev(upgrade.goldCost);
-        card.Q<Button>("purchase-button").clicked += () => OnPurchaseClicked(upgrade);
+        var button = card.Q<Button>("purchase-button");
+        button.clicked += () => OnCardButton(card, upgrade);
         if (upgrade.materials.Count > 0)   // just above the bottom slot (UpgradeCard.uss .guild-card--mats)
-            card.Q("card-root").Insert(2, MaterialRow(upgrade.materials));
+        {
+            // the full cost (gold chip first) lives in the row; the one button is Save up / Saving while short, then Buy
+            var row = MaterialRow(upgrade.materials);
+            row.Insert(0, GoldChip(upgrade.goldCost));
+            card.Q("card-root").Insert(2, row);
+            button.RegisterCallback<PointerEnterEvent>(_ =>
+            {
+                if (button.ClassListContains("guild-card-save")) ShowMatTip(button, SaveUpTip);
+            });
+            button.RegisterCallback<PointerLeaveEvent>(_ => HideMatTip());
+            button.RegisterCallback<DetachFromPanelEvent>(_ => HideMatTip());
+        }
 
         UpdateCardState(card, upgrade);
         return card;
@@ -331,13 +343,22 @@ public class GuildUpgradePanel : MonoBehaviour, IBookPage
 
         var button = card.Q<Button>("purchase-button");
         button.style.display = owned || locked ? DisplayStyle.None : DisplayStyle.Flex;
-        button.SetEnabled(Inventory.Instance != null && pm.CanPurchaseUpgrade(upgrade));
+        bool saveMode = ShortOnMaterials(upgrade);
+        bool saving = saveMode && pm.IsSavingFor(upgrade);
+        button.SetEnabled(saveMode || (Inventory.Instance != null && pm.CanPurchaseUpgrade(upgrade)));
+        button.EnableInClassList("guild-card-save", saveMode);
+        button.EnableInClassList("btn-success", !saveMode);
+        button.EnableInClassList("btn-primary", saveMode && !saving);   // brown "Save up", gold "Saving": never the disabled grey
+        button.EnableInClassList("btn-gold", saving);
+        button.Q<Label>("purchase-label").text = !saveMode ? AnimatedNumberUITK.Abbrev(upgrade.goldCost) : saving ? "Saving" : "Save up";
+        button.Q(className: "btn-coin").style.display = saveMode ? DisplayStyle.None : DisplayStyle.Flex;
         var mats = card.Q("mat-row");
         if (mats == null) return;
         mats.style.display = owned ? DisplayStyle.None : DisplayStyle.Flex;   // a spent cost, like the hidden gold button
         card.Q("card-root").EnableInClassList("guild-card--mats", !owned);
+        mats[0].EnableInClassList("mat-chip--short", Inventory.Instance == null || !Inventory.Instance.CanAfford(upgrade.goldCost));
         for (int i = 0; i < upgrade.materials.Count; i++)
-            SetChipShort(mats[i], upgrade.materials[i].Item, upgrade.materials[i].Qty);
+            SetChipShort(mats[i + 1], upgrade.materials[i].Item, upgrade.materials[i].Qty);
     }
 
     // ═════════════════════════════════════════════
@@ -469,6 +490,37 @@ public class GuildUpgradePanel : MonoBehaviour, IBookPage
     /// <summary>Red while stock (floors ignored, like the purchase) is below qty.</summary>
     public static void SetChipShort(VisualElement chip, ItemDef item, int qty) =>
         chip.EnableInClassList("mat-chip--short", Inventory.Instance == null || Inventory.Instance.Get(item.itemCategory, item) < qty);
+
+    private const string SaveUpTip = "Keeps these materials out of the shop and crafting until you buy this";
+
+    private static bool ShortOnMaterials(GuildUpgradeDef upgrade)
+    {
+        foreach (var m in upgrade.materials)
+            if (Inventory.Instance == null || Inventory.Instance.Get(m.Item.itemCategory, m.Item) < m.Qty) return true;
+        return false;
+    }
+
+    // Short on materials: the button toggles Save up / Saving; once they're all in stock it buys
+    private void OnCardButton(VisualElement card, GuildUpgradeDef upgrade)
+    {
+        if (!ShortOnMaterials(upgrade)) { OnPurchaseClicked(upgrade); return; }
+        var pm = ProgressionManager.Instance;
+        pm.SetSavingFor(upgrade, !pm.IsSavingFor(upgrade));
+        SfxManager.Instance?.Play(SfxId.UiTick);
+        UpdateCardState(card, upgrade);
+    }
+
+    private static VisualElement GoldChip(int gold)
+    {
+        var chip = new VisualElement { pickingMode = PickingMode.Ignore };
+        chip.AddToClassList("mat-chip");
+        var icon = new VisualElement { pickingMode = PickingMode.Ignore };
+        icon.AddToClassList("mat-chip__icon");
+        icon.AddToClassList("mat-chip__icon--gold");
+        chip.Add(icon);
+        chip.Add(new Label(AnimatedNumberUITK.Abbrev(gold)) { pickingMode = PickingMode.Ignore });
+        return chip;
+    }
 
     private void OnPurchaseClicked(GuildUpgradeDef upgrade)
     {

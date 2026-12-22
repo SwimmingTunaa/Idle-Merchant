@@ -729,6 +729,7 @@ public class ProgressionSave
     public List<string> reachedMilestones = new List<string>();  // StarMilestoneDef names
     public List<string> claimedMilestones = new List<string>();
     public int[] killsByDepth;   // lifetime kills by depth index (guild-hall trophies); null in older saves
+    public List<string> savingFor;   // GuildUpgradeDef names the Guild page is saving materials for; null in older saves
     public int counterLevel = -1, shelvesLevel = -1;   // Quick Counter / Shelves levels; -1 (missing) = convert old ranks
 }
 

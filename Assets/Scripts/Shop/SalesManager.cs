@@ -65,7 +65,7 @@ public class SalesManager : PersistentSingleton<SalesManager>
 
         int totalStock = Inventory.Instance.Get(item.itemCategory, item);
         // the floor, plus one job's ingredients per pinned crafting slot: crafting gets first call on its inputs
-        int floor = Inventory.Instance.GetFloor(item) + (CraftingManager.Instance != null ? CraftingManager.Instance.ReservedFor(item) : 0);
+        int floor = Inventory.Instance.Held(item) + (CraftingManager.Instance != null ? CraftingManager.Instance.ReservedFor(item) : 0);
         return Mathf.Max(0, totalStock - floor);
     }
 
@@ -80,7 +80,7 @@ public class SalesManager : PersistentSingleton<SalesManager>
         if (item == null) return 0;
 
         int total = GetTotalStock(item);
-        int reserved = Inventory.Instance.GetFloor(item);
+        int reserved = Inventory.Instance.Held(item);
         int forSale = GetAvailableForSale(item);
 
         return Mathf.Max(0, total - reserved - forSale);

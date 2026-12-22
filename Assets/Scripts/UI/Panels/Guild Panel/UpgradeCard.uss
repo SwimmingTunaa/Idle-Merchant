@@ -96,3 +96,8 @@
 .guild-card--mats .guild-card-slot {
     margin-top: 0;
 }
+
+/* the gold chip that leads a card's cost row (GuildUpgradePanel.GoldChip) */
+.mat-chip__icon--gold {
+    background-image: url("project://database/Assets/Sprites/UI/Main%20UI/Copper%20Coin.png?fileID=2407117006326520345&guid=16798bfa02f8d44348f9fffdaf153786&type=3#Copper Coin_0");
+}

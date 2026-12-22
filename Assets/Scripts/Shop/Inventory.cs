@@ -97,6 +97,10 @@ public class Inventory : PersistentSingleton<Inventory>
         return itemFloors.TryGetValue(item, out int qty) ? qty : 0;
     }
 
+    /// <summary>What the shop, crafting and the caravan leave alone: the KEEP floor plus Guild page "Save up" holds.</summary>
+    public int Held(ItemDef item) =>
+        GetFloor(item) + (ProgressionManager.Instance != null ? ProgressionManager.Instance.SavedFor(item) : 0);
+
     public Dictionary<string, int> FloorsToSave() => itemFloors.Where(kv => kv.Key != null).ToDictionary(kv => kv.Key.name, kv => kv.Value);
 
     /// <summary>"Ship above N" — the floor's mirror. Whatever sits above it (and above the floor) goes on the caravan when it
