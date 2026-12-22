@@ -102,17 +102,17 @@ public class CursorUpgradePage : MonoBehaviour, IBookPage
         // Pickup Radius — live
         AddBuyableCard(list, "Pickup Radius", iconPickupRadius,
             stat: () => clicker.PickupRadiusMaxed
-                ? $"{clicker.LootPickupRadius:0.0} radius (max)"
-                : $"{clicker.LootPickupRadius:0.0} ➜ <color=#376C2D>{clicker.NextLootPickupRadius:0.0} radius</color>",
+                ? $"{clicker.LootPickupRadius:0.00} radius (max)"
+                : $"{clicker.LootPickupRadius:0.00} ➜ <color=#376C2D>{clicker.NextLootPickupRadius:0.00} radius</color>",
             cost: () => clicker.RadiusUpgradeCost,
             maxed: () => clicker.PickupRadiusMaxed,
             buy: () => clicker.TryBuyRadiusUpgrade());
 
         // Star-gated cards: lock pill until unlocked, then a live buy card
         AddBuyableCard(list, "Damage AOE", iconDamageAOE,
-            stat: () => clicker.AOEMaxed ? $"{clicker.EffectiveDamageRadius:0.0} radius (max)"
-                : clicker.AOELevel == 0 ? $"single ➜ <color=#376C2D>{clicker.NextDamageRadius:0.0} radius</color>"
-                : $"{clicker.EffectiveDamageRadius:0.0} ➜ <color=#376C2D>{clicker.NextDamageRadius:0.0} radius</color>",
+            stat: () => clicker.AOEMaxed ? $"{clicker.EffectiveDamageRadius:0.00} radius (max)"
+                : clicker.AOELevel == 0 ? $"single ➜ <color=#376C2D>{clicker.NextDamageRadius:0.00} radius</color>"
+                : $"{clicker.EffectiveDamageRadius:0.00} ➜ <color=#376C2D>{clicker.NextDamageRadius:0.00} radius</color>",
             cost: () => clicker.AOEUpgradeCost,
             maxed: () => clicker.AOEMaxed,
             buy: () => clicker.TryBuyAOEUpgrade(),
@@ -138,9 +138,9 @@ public class CursorUpgradePage : MonoBehaviour, IBookPage
 
     /// <summary>Automation ladder stat line: "off ➜ every 3.0s", "3.0s ➜ 2.9s", "every 1.0s (max)".</summary>
     private static string IntervalStat(int level, bool maxed, float interval, float next) =>
-        maxed ? $"every {interval:0.0}s (max)"
-        : level == 0 ? $"off ➜ <color=#376C2D>every {next:0.0}s</color>"
-        : $"{interval:0.0}s ➜ <color=#376C2D>{next:0.0}s</color>";
+        maxed ? $"every {interval:0.00}s (max)"
+        : level == 0 ? $"off ➜ <color=#376C2D>every {next:0.00}s</color>"
+        : $"{interval:0.00}s ➜ <color=#376C2D>{next:0.00}s</color>";
 
     /// <summary>Clone the template into the list and bind the shared bits (icon, name).</summary>
     private VisualElement NewCard(VisualElement list, string name, Sprite icon)
@@ -214,10 +214,10 @@ public class CursorUpgradePage : MonoBehaviour, IBookPage
         if (clicker == null) return;
 
         if (statDamage != null) statDamage.text = clicker.EffectiveClickDamage.ToString("0.#");
-        if (statRadius != null) statRadius.text = clicker.LootPickupRadius.ToString("0.0");
-        SetGatedStat(statAOE, clicker.AOEUnlocked, clicker.AOELevel, clicker.EffectiveDamageRadius.ToString("0.0"));
-        SetGatedStat(statAutoClick, clicker.AutoClickUnlocked, clicker.AutoClickLevel, $"{clicker.AutoClickInterval:0.0}s");
-        SetGatedStat(statAutoCollect, clicker.AutoCollectUnlocked, clicker.AutoCollectLevel, $"{clicker.AutoCollectInterval:0.0}s");
+        if (statRadius != null) statRadius.text = clicker.LootPickupRadius.ToString("0.00");
+        SetGatedStat(statAOE, clicker.AOEUnlocked, clicker.AOELevel, clicker.EffectiveDamageRadius.ToString("0.00"));
+        SetGatedStat(statAutoClick, clicker.AutoClickUnlocked, clicker.AutoClickLevel, $"{clicker.AutoClickInterval:0.00}s");
+        SetGatedStat(statAutoCollect, clicker.AutoCollectUnlocked, clicker.AutoCollectLevel, $"{clicker.AutoCollectInterval:0.00}s");
 
         foreach (var refresh in cardRefreshers) refresh();
     }

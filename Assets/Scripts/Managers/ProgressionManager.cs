@@ -78,11 +78,11 @@ public class ProgressionManager : PersistentSingleton<ProgressionManager>
     // Layer unlock is routed through GameSignals.OnLayerUnlocked
 
     // Quick Counter / Shelves levels (levelled, not ranked GuildUpgradeDefs — formulas in ShopLevels)
-    private int counterLevel, shelvesLevel;
+    private readonly int[] shopLevels = new int[3];   // by ShopUpgrade
 
-    public int GetShopLevel(ShopUpgrade u) => u == ShopUpgrade.Counter ? counterLevel : shelvesLevel;
+    public int GetShopLevel(ShopUpgrade u) => shopLevels[(int)u];
 
-    public int ShopLevelCost(ShopUpgrade u) => ShopLevels.Cost(GetShopLevel(u));
+    public int ShopLevelCost(ShopUpgrade u) => ShopLevels.Cost(u, GetShopLevel(u));
 
     /// <summary>Buy one level (the Guild page's hold-to-repeat button calls this each tick).</summary>
     /// <summary>Gold, plus the level's band material from Lv 25 (ShopLevels.Material; floors ignored, like guild upgrades).</summary>
@@ -103,7 +103,7 @@ public class ProgressionManager : PersistentSingleton<ProgressionManager>
         var m = ShopLevels.Material(u, lv);
         if (!inv.TrySpendGold(ShopLevelCost(u))) return false;
         if (m != null) inv.TryRemove(inv.GetInventoryType(m.itemCategory), m, ShopLevels.MaterialQty(u, lv));   // checked above
-        if (u == ShopUpgrade.Counter) counterLevel++; else shelvesLevel++;
+        shopLevels[(int)u]++;
         OnShopLevelChanged?.Invoke(u);
         return true;
     }
@@ -989,8 +989,9 @@ private void GrantMilestoneReward(StarMilestoneDef milestone)
         reachedMilestones = reachedMilestones.Where(m => m != null).Select(m => m.name).ToList(),
         claimedMilestones = claimedMilestones.Where(m => m != null).Select(m => m.name).ToList(),
         savingFor = savingFor.Where(u => u != null).Select(u => u.name).ToList(),
-        counterLevel = counterLevel,
-        shelvesLevel = shelvesLevel,
+        counterLevel = shopLevels[(int)ShopUpgrade.Counter],
+        shelvesLevel = shopLevels[(int)ShopUpgrade.Shelves],
+        porterBootsLevel = shopLevels[(int)ShopUpgrade.PorterBoots],
     };
 
     private static int RanksOwned(List<string> owned, string ladder) =>
@@ -1019,8 +1020,9 @@ private void GrantMilestoneReward(StarMilestoneDef milestone)
         totalContractsCompleted = p.contractsCompleted;
         totalAdventurersRankedUp = p.adventurersRankedUp;
         // -1 = a save from before the levelled ladders: convert its owned Quick Counter / Shelves I–III ranks
-        counterLevel = p.counterLevel >= 0 ? p.counterLevel : ShopLevels.CounterLevelForRanks(RanksOwned(ownedUpgradeNames, "Quick Counter"));
-        shelvesLevel = p.shelvesLevel >= 0 ? p.shelvesLevel : ShopLevels.ShelvesLevelForRanks(RanksOwned(ownedUpgradeNames, "Shelves"));
+        shopLevels[(int)ShopUpgrade.Counter] = p.counterLevel >= 0 ? p.counterLevel : ShopLevels.CounterLevelForRanks(RanksOwned(ownedUpgradeNames, "Quick Counter"));
+        shopLevels[(int)ShopUpgrade.Shelves] = p.shelvesLevel >= 0 ? p.shelvesLevel : ShopLevels.ShelvesLevelForRanks(RanksOwned(ownedUpgradeNames, "Shelves"));
+        shopLevels[(int)ShopUpgrade.PorterBoots] = p.porterBootsLevel;
 
         craftedItemDefs.Clear();
         var items = SaveManager.ItemsByName();
@@ -1163,7 +1165,7 @@ private void GrantMilestoneReward(StarMilestoneDef milestone)
         maxUnlockedLayer = 1;
         currentStars = 1;
         ownedUpgrades.Clear();
-        counterLevel = shelvesLevel = 0;
+        System.Array.Clear(shopLevels, 0, shopLevels.Length);
         reachedMilestones.Clear();
         claimedMilestones.Clear();
         totalGoldEarned = 0;

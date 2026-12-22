@@ -359,7 +359,7 @@ public class UIManager : PersistentSingleton<UIManager>
     {
         var pm = ProgressionManager.Instance;
         if (pm == null || Inventory.Instance == null) return false;
-        if (pm.CanBuyShopLevel(ShopUpgrade.Counter) || pm.CanBuyShopLevel(ShopUpgrade.Shelves)) return true;
+        foreach (ShopUpgrade s in System.Enum.GetValues(typeof(ShopUpgrade))) if (pm.CanBuyShopLevel(s)) return true;
         foreach (var u in guildUpgrades) if (pm.CanPurchaseUpgrade(u)) return true;
         return false;
     }

@@ -70,4 +70,5 @@ public enum UpgradeType
     QueueRoom,        // +queue slots at the counter (ranked, global)
     QuickCounter,     // unused since the levelled ladder (ShopLevels); kept: values are serialized ints
     Shelves,          // unused since the levelled ladder (ShopLevels); kept: values are serialized ints
+    PorterPacks,      // +1 porter carry per owned rank (ranked, global)
 }

@@ -731,6 +731,7 @@ public class ProgressionSave
     public int[] killsByDepth;   // lifetime kills by depth index (guild-hall trophies); null in older saves
     public List<string> savingFor;   // GuildUpgradeDef names the Guild page is saving materials for; null in older saves
     public int counterLevel = -1, shelvesLevel = -1;   // Quick Counter / Shelves levels; -1 (missing) = convert old ranks
+    public int porterBootsLevel;                       // Porter Boots level (0 in older saves)
 }
 
 public class ClickerSave

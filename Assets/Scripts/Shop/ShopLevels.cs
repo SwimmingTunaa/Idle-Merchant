@@ -1,6 +1,7 @@
 using UnityEngine;
 
-public enum ShopUpgrade { Counter, Shelves }
+// Serialized only through ProgressionSave's named fields, never as ints; Porter Boots is the Porters section's levelled card
+public enum ShopUpgrade { Counter, Shelves, PorterBoots }
 
 /// <summary>
 /// Quick Counter and Shelves are levelled ladders (no cap; the curves flatten past ~100), not ranked GuildUpgradeDefs.
@@ -22,7 +23,12 @@ public static class ShopLevels
     // Shelf props appear at these levels (one per wall panel; ProgressionActivator ShelvesLevel)
     public static readonly int[] ShelfPropLevels = { 1, 25, 50 };
 
-    public static int Cost(int level) => Mathf.RoundToInt(BaseCost * Mathf.Pow(CostGrowth, level));
+    // Porter Boots: +2% walk speed a level (carry is the ranked Porter Packs I–III upgrade, +1 each)
+    public const float BootsPerLevel = 0.02f;
+
+    // gold is an int: clamp so a very high level can't wrap negative (and read as affordable)
+    public static int Cost(ShopUpgrade u, int level) => Mathf.RoundToInt(Mathf.Min(2e9f, BaseCost * Mathf.Pow(CostGrowth, level)));
+    public static float BootsScale(int level) => 1f + BootsPerLevel * level;
 
     // From Lv 25 a level also costs one raw customers rarely take (2026-12-10 raw-flow sim: these piled up unsold):
     // depth 3 at 25–49, depth 4 at 50–74, depth 5 from 75 on, worth BandShare of the level's gold. The shares put a
@@ -30,7 +36,9 @@ public static class ShopLevels
     public const int MaterialFromLevel = 25, MaterialBand = 25;
     static readonly float[] BandShare = { 0.05f, 0.05f, 0.15f };
     static readonly string[,] BandItem =   // [band, ShopUpgrade]
-        { { "Item_CrystalMote", "Item_CrystalMote" }, { "Item_Ectoplasm", "Item_Ectoplasm" }, { "Item_InfernalHide", "Item_DemonHorn" } };
+        { { "Item_CrystalMote", "Item_CrystalMote", "Item_CrystalMote" },
+          { "Item_Ectoplasm", "Item_Ectoplasm", "Item_Ectoplasm" },
+          { "Item_InfernalHide", "Item_DemonHorn", "Item_InfernalHide" } };
 
     static int Band(int level) => level < MaterialFromLevel ? -1 : Mathf.Min((level - MaterialFromLevel) / MaterialBand, 2);
 
@@ -44,7 +52,7 @@ public static class ShopLevels
     public static int MaterialQty(ShopUpgrade u, int level)
     {
         var m = Material(u, level);
-        return m == null ? 0 : Mathf.Max(1, Mathf.RoundToInt(Cost(level) * BandShare[Band(level)] / m.sellPrice));
+        return m == null ? 0 : Mathf.Max(1, Mathf.RoundToInt(Cost(u, level) * BandShare[Band(level)] / m.sellPrice));
     }
 
     public static float ServeTime(float baseServe, int level) => ServeFloor + (baseServe - ServeFloor) * Mathf.Pow(ServeDecay, level);

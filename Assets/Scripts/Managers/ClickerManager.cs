@@ -48,22 +48,25 @@ public class ClickerManager : MonoBehaviour
     [Header("Automation")]
     [Tooltip("Auto Click level (0 = off). Every interval one random alive mob takes a click. Star gated.")]
     [SerializeField] private int autoClickLevel = 0;
-    [Tooltip("Auto Click max level. 21 = the level where the interval hits the 1.0s floor (3.0 − 0.1×20).")]
-    [SerializeField] private int maxAutoClickLevel = 21;
     [Tooltip("Guild stars required before Auto Click can be bought.")]
     [SerializeField] private int autoClickStarRequirement = 3;
 
     [Tooltip("Auto Collect level (0 = off). Every interval one random loot is vacuumed with the pickup radius. Star gated.")]
     [SerializeField] private int autoCollectLevel = 0;
-    [Tooltip("Auto Collect max level. 21 = the level where the interval hits the 1.0s floor (3.0 − 0.1×20).")]
-    [SerializeField] private int maxAutoCollectLevel = 21;
     [Tooltip("Guild stars required before Auto Collect can be bought.")]
     [SerializeField] private int autoCollectStarRequirement = 4;
 
-    [Tooltip("Seconds between automatic ticks at level 1; each further level subtracts autoIntervalStep, floored at 1.0s. Shared by Auto Click and Auto Collect.")]
-    [SerializeField] private float autoBaseInterval = 3f;
-    [Tooltip("Seconds shaved off the interval per level after 1 (3.0, 2.9, 2.8 … 1.0). Keep max levels in sync: (base − 1.0) / step + 1.")]
-    [SerializeField] private float autoIntervalStep = 0.1f;
+    // New field names on purpose: the scene still serializes the old 21-level ladder's fields (maxAutoClickLevel 21 …)
+    [Tooltip("Top level of both automation ladders.")]
+    [SerializeField] private int maxAutoLevels = 100;
+    [Tooltip("Auto Click seconds between ticks: x at level 1, easing toward y.")]
+    [SerializeField] private Vector2 autoClickIntervals = new Vector2(3f, 0.4f);
+    [Tooltip("Auto Collect seconds between vacuums: x at level 1, easing toward y (slower than clicks: one vacuum sweeps a whole radius).")]
+    [SerializeField] private Vector2 autoCollectIntervals = new Vector2(10f, 2f);
+    [Tooltip("Per-level decay toward the floor (0.97: ~half-way by level 25, ~95% by level 100).")]
+    [SerializeField] private float autoIntervalDecay = 0.97f;
+    [Tooltip("Cost of the next level = base × growth^level (Auto Click base 10k, Auto Collect 20k; 1.10 keeps level 99 under int gold).")]
+    [SerializeField] private float autoCostGrowth = 1.10f;
 
     [Tooltip("Duration of shockwave expansion for damage AOE (seconds)")]
     [SerializeField] private float shockwaveDuration = 0.2f;
@@ -186,19 +189,18 @@ public class ClickerManager : MonoBehaviour
         return true;
     }
 
-    // ── Automation ladders (star gated): level 1 = autoBaseInterval, −autoIntervalStep per further level, 1.0s design floor ──
-    private float AutoInterval(int level) => Mathf.Max(1f, autoBaseInterval - autoIntervalStep * (level - 1));
+    // ── Automation ladders (star gated): level 1 = range.x, easing toward range.y by autoIntervalDecay per level ──
+    private float AutoInterval(Vector2 range, int level) => range.y + (range.x - range.y) * Mathf.Pow(autoIntervalDecay, Mathf.Max(0, level - 1));
 
     public int AutoClickLevel => autoClickLevel;
-    public bool AutoClickMaxed => autoClickLevel >= maxAutoClickLevel;
+    public bool AutoClickMaxed => autoClickLevel >= maxAutoLevels;
     public int AutoClickStarRequirement => autoClickStarRequirement;
     public bool AutoClickUnlocked => HasStars(autoClickStarRequirement);
     /// <summary>Seconds between auto clicks at the current level (meaningless while level is 0 = off).</summary>
-    public float AutoClickInterval => AutoInterval(autoClickLevel);
-    public float NextAutoClickInterval => AutoInterval(autoClickLevel + 1);
+    public float AutoClickInterval => AutoInterval(autoClickIntervals, autoClickLevel);
+    public float NextAutoClickInterval => AutoInterval(autoClickIntervals, autoClickLevel + 1);
 
-    /// <summary>Gold cost of the next Auto Click level: 10000 * 1.35^level.</summary>
-    public int AutoClickUpgradeCost => Mathf.RoundToInt(10000f * Mathf.Pow(1.35f, autoClickLevel));
+    public int AutoClickUpgradeCost => Mathf.RoundToInt(10000f * Mathf.Pow(autoCostGrowth, autoClickLevel));
 
     /// <summary>Spends gold on the next Auto Click level. Requires the star gate; returns false if locked, maxed or unaffordable.</summary>
     public bool TryBuyAutoClickUpgrade()
@@ -212,15 +214,14 @@ public class ClickerManager : MonoBehaviour
     }
 
     public int AutoCollectLevel => autoCollectLevel;
-    public bool AutoCollectMaxed => autoCollectLevel >= maxAutoCollectLevel;
+    public bool AutoCollectMaxed => autoCollectLevel >= maxAutoLevels;
     public int AutoCollectStarRequirement => autoCollectStarRequirement;
     public bool AutoCollectUnlocked => HasStars(autoCollectStarRequirement);
     /// <summary>Seconds between auto collects at the current level (meaningless while level is 0 = off).</summary>
-    public float AutoCollectInterval => AutoInterval(autoCollectLevel);
-    public float NextAutoCollectInterval => AutoInterval(autoCollectLevel + 1);
+    public float AutoCollectInterval => AutoInterval(autoCollectIntervals, autoCollectLevel);
+    public float NextAutoCollectInterval => AutoInterval(autoCollectIntervals, autoCollectLevel + 1);
 
-    /// <summary>Gold cost of the next Auto Collect level: 20000 * 1.35^level.</summary>
-    public int AutoCollectUpgradeCost => Mathf.RoundToInt(20000f * Mathf.Pow(1.35f, autoCollectLevel));
+    public int AutoCollectUpgradeCost => Mathf.RoundToInt(20000f * Mathf.Pow(autoCostGrowth, autoCollectLevel));
 
     /// <summary>Spends gold on the next Auto Collect level. Requires the star gate; returns false if locked, maxed or unaffordable.</summary>
     public bool TryBuyAutoCollectUpgrade()

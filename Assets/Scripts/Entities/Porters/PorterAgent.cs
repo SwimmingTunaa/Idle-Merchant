@@ -99,11 +99,23 @@ public class PorterAgent : EntityStateMachine<PorterState>, ICarriable
         carryDisplay = GetComponent<PorterCarryDisplay>();
     }
 
+    static int Level(ShopUpgrade u) => ProgressionManager.Instance != null ? ProgressionManager.Instance.GetShopLevel(u) : 0;
+    static int PacksRanks() => ProgressionManager.Instance != null ? ProgressionManager.Instance.CountUpgrades(UpgradeType.PorterPacks) : 0;
+
+    void OnEnable() { ProgressionManager.OnShopLevelChanged += OnShopLevelChanged; ProgressionManager.OnUpgradePurchased += OnUpgradePurchased; }
+    void OnDisable() { ProgressionManager.OnShopLevelChanged -= OnShopLevelChanged; ProgressionManager.OnUpgradePurchased -= OnUpgradePurchased; }
+    void OnShopLevelChanged(ShopUpgrade u) { if (u == ShopUpgrade.PorterBoots) Stats?.MarkDirty(); }
+    void OnUpgradePurchased(GuildUpgradeDef u) { if (u != null && u.upgradeType == UpgradeType.PorterPacks) Stats?.MarkDirty(); }
+
     public override void Init(EntityDef entityDef, int layer, Spawner spawner, Collider2D playArea)
     {
         base.Init(entityDef, layer, spawner, playArea);
 
         porterDef = (PorterDef)entityDef;
+
+        // Porter Packs ranks + Boots level, read live; a purchase marks the cache stale
+        Stats.Mediator.AddModifier(new BasicStatModifier(StatType.CarryCapacity, 5100, -1f, v => v + PacksRanks()));
+        Stats.Mediator.AddModifier(new BasicStatModifier(StatType.MoveSpeed, 5101, -1f, v => v * ShopLevels.BootsScale(Level(ShopUpgrade.PorterBoots))));
 
         // Cache non-stat data only
         returnToSpawn = porterDef.returnToSpawn;

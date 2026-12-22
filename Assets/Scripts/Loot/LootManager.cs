@@ -122,9 +122,6 @@ public class LootManager : PersistentSingleton<LootManager>
         // Query nearby loot using spatial grid
         var nearbyLoot = spatialGridsByLayer[layer].QueryRadius(position, scanRange);
 
-        if (nearbyLoot.Count == 0)
-            return null;
-
         Loot closestLoot = null;
         float closestSqrDistance = float.MaxValue;
         float scanRangeSqr = scanRange * scanRange;
@@ -155,6 +152,16 @@ public class LootManager : PersistentSingleton<LootManager>
                 closestLoot = loot;
             }
         }
+
+        // Nothing in range: the nearest unreserved loot anywhere on the depth. Porters come back down at the ladder
+        // (one end of the floor), so a pure range scan left the far end's loot unseen until someone wandered over.
+        if (closestLoot == null && lootByLayer.TryGetValue(layer, out var all))
+            foreach (var loot in all)
+            {
+                if (loot == null || IsReserved(loot)) continue;
+                float sqrDistance = (position - loot.transform.position).sqrMagnitude;
+                if (sqrDistance < closestSqrDistance) (closestSqrDistance, closestLoot) = (sqrDistance, loot);
+            }
 
         // Reserve if found
         if (closestLoot != null)

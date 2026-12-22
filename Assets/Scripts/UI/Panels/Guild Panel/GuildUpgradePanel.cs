@@ -124,7 +124,7 @@ public class GuildUpgradePanel : MonoBehaviour, IBookPage
     {
         ("Shop",      new[] { UpgradeType.QueueRoom }),   // + the levelled Quick Counter / Shelves cards (BuildUpgradeCards)
         ("Workshops", new[] { UpgradeType.ForgingStation, UpgradeType.Smithy, UpgradeType.ArcaneWorkshop }),
-        ("Porters",   new[] { UpgradeType.PorterLodging, UpgradeType.Elevator, UpgradeType.Teleporter }),
+        ("Porters",   new[] { UpgradeType.PorterLodging, UpgradeType.PorterPacks, UpgradeType.Elevator, UpgradeType.Teleporter }),   // + the levelled Porter Boots card
     };
 
     private static int SectionOf(GuildUpgradeDef u)
@@ -281,7 +281,7 @@ public class GuildUpgradePanel : MonoBehaviour, IBookPage
             int s = SectionOf(upgrade);
             if (s != section)   // full-width header row in the wrapping grid
             {
-                if (section == 0) AddLevelCards();   // Shop: the levelled cards follow the Queue Room
+                AddLevelCards(section);   // a section's levelled cards close it
                 section = s;
                 var head = CraftingController.Subhead(s < Sections.Length ? Sections[s].title : "Other");
                 head.style.width = Length.Percent(100);
@@ -291,7 +291,7 @@ public class GuildUpgradePanel : MonoBehaviour, IBookPage
             upgradeGrid.Add(card);
             upgradeCards[upgrade] = card;
         }
-        if (section == 0) AddLevelCards();   // Shop was the last section
+        AddLevelCards(section);
     }
 
     private VisualElement CreateUpgradeCard(GuildUpgradeDef upgrade)
@@ -365,15 +365,28 @@ public class GuildUpgradePanel : MonoBehaviour, IBookPage
     // LEVELLED SHOP UPGRADES (Quick Counter / Shelves — ShopLevels)
     // ═════════════════════════════════════════════
 
-    private void AddLevelCards()
+    // levelled cards close their section: Shop (0) after the Queue Room, Porters (2) after the depth ladders
+    private void AddLevelCards(int section)
     {
-        foreach (var u in new[] { ShopUpgrade.Counter, ShopUpgrade.Shelves })
+        var ups = section == 0 ? new[] { ShopUpgrade.Counter, ShopUpgrade.Shelves }
+                : section == 2 ? new[] { ShopUpgrade.PorterBoots } : null;
+        if (ups == null) return;
+        foreach (var u in ups)
         {
             var card = upgradeCardTemplate.CloneTree();
             card.style.width = Length.Percent(48.5f);
-            var icon = u == ShopUpgrade.Counter ? counterIcon : shelvesIcon;
+            var icon = u switch
+            {
+                ShopUpgrade.Counter => counterIcon,
+                ShopUpgrade.Shelves => shelvesIcon,
+                _ => Resources.Load<Sprite>("Icons/upgrade-porter-boots"),
+            };
             if (icon != null) card.Q<VisualElement>("upgrade-icon").style.backgroundImage = new StyleBackground(icon);
-            card.Q<Label>("upgrade-name").text = u == ShopUpgrade.Counter ? "Quick Counter" : "Shelves";
+            card.Q<Label>("upgrade-name").text = u switch
+            {
+                ShopUpgrade.Counter => "Quick Counter", ShopUpgrade.Shelves => "Shelves",
+                _ => "Porter Boots",
+            };
             card.Q<VisualElement>("lock-pill").style.display = DisplayStyle.None;
             card.Q<VisualElement>("owned-pill").style.display = DisplayStyle.None;
             // hold to repeat: one level on press, then a level every 70 ms (it stops itself when gold runs short)
@@ -395,9 +408,12 @@ public class GuildUpgradePanel : MonoBehaviour, IBookPage
         var pm = ProgressionManager.Instance;
         int lv = pm.GetShopLevel(u);
         int cost = pm.ShopLevelCost(u);
-        card.Q<Label>("upgrade-description").text = u == ShopUpgrade.Counter
-            ? $"Lv {lv} · Serve {ShopLevels.ServeTime(BaseServe, lv):0.00} s → {ShopLevels.ServeTime(BaseServe, lv + 1):0.00} s"
-            : $"Lv {lv} · Walk-ins x{1f + ShopLevels.WalkInBonus(lv):0.00} → x{1f + ShopLevels.WalkInBonus(lv + 1):0.00}";   // a multiplier, not %: Ithaca's % reads as a 2 at caption size
+        card.Q<Label>("upgrade-description").text = u switch   // multipliers, not %: Ithaca's % reads as a 2 at caption size
+        {
+            ShopUpgrade.Counter => $"Lv {lv} · Serve {ShopLevels.ServeTime(BaseServe, lv):0.00} s → {ShopLevels.ServeTime(BaseServe, lv + 1):0.00} s",
+            ShopUpgrade.Shelves => $"Lv {lv} · Walk-ins x{1f + ShopLevels.WalkInBonus(lv):0.00} → x{1f + ShopLevels.WalkInBonus(lv + 1):0.00}",
+            _ => $"Lv {lv} · Speed x{ShopLevels.BootsScale(lv):0.00} → x{ShopLevels.BootsScale(lv + 1):0.00}",
+        };
         card.Q<Label>("purchase-label").text = AnimatedNumberUITK.Abbrev(cost);
         card.Q<Button>("purchase-button").SetEnabled(pm.CanBuyShopLevel(u));
 
