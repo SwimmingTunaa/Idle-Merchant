@@ -33,7 +33,9 @@ public class TutorialManager : MonoBehaviour
     private ClickerManager clicker;
     private TextMeshPro pointer;
     private Transform pointerTarget;
-    private UnityEngine.UIElements.VisualElement signCue, flagCue, contractCue;
+    private UnityEngine.UIElements.VisualElement signCue, flagCue, contractCue, wasdCue;
+    private bool continued;    // past the boot menu (the WASD cue waits for it)
+    private float moveHeld;    // seconds of camera-move input; 0.5 s retires the WASD cue
 
     // ═════════════════════════════════════════════
     // LIFECYCLE
@@ -46,6 +48,7 @@ public class TutorialManager : MonoBehaviour
         clicker = FindAnyObjectByType<ClickerManager>();
         stations = FindObjectsByType<WorkshopProp>(FindObjectsInactive.Include, FindObjectsSortMode.None);
         if (SaveManager.NewGame) PauseMenuController.AfterContinue(ColdOpen);
+        PauseMenuController.AfterContinue(() => continued = true);
     }
 
     void OnDestroy() { if (Instance == this) Instance = null; }
@@ -83,6 +86,7 @@ public class TutorialManager : MonoBehaviour
             done.Add("guild");
             done.Add("recipe");
             done.Add("contracts");
+            done.Add("wasd");
             ClickKills = ClickPickups = HintCount;
             return;
         }
@@ -137,6 +141,9 @@ public class TutorialManager : MonoBehaviour
 
     void Update()
     {
+        var cam = CameraScrollController.Instance;
+        if (!done.Contains("wasd") && cam != null && cam.KeyboardInput.sqrMagnitude > 0.01f && (moveHeld += Time.unscaledDeltaTime) > 0.5f)
+            done.Add("wasd");
         if ((poll += Time.unscaledDeltaTime) < PollEvery) return;
         poll = 0f;
         if (!done.Contains("recipe") && AnyPinned()) done.Add("recipe");
@@ -144,6 +151,7 @@ public class TutorialManager : MonoBehaviour
         UpdateSignCue();
         UpdateFlagCue();
         UpdateContractCue();
+        UpdateWasdCue();
     }
 
     // ═════════════════════════════════════════════
@@ -204,6 +212,29 @@ public class TutorialManager : MonoBehaviour
             if (contractCue == null) return;
         }
         contractCue.style.display = want ? UnityEngine.UIElements.DisplayStyle.Flex : UnityEngine.UIElements.DisplayStyle.None;
+    }
+
+    // WASD keycaps bobbing bottom-centre, 1★ only, until the camera has been moved by keyboard for half a second (playtest: panning wasn't found)
+    private void UpdateWasdCue()
+    {
+        var pm = ProgressionManager.Instance;
+        bool blocked = UIManager.Instance != null && UIManager.Instance.IsBlockingWorldInput;
+        bool want = ShowTips && continued && !done.Contains("wasd") && !blocked && pm != null && pm.GetCurrentStars() == 0;
+        if (wasdCue == null)
+        {
+            if (!want) return;
+            var ui = FindAnyObjectByType<UIManager>();
+            var root = ui != null ? ui.GetComponent<UnityEngine.UIElements.UIDocument>()?.rootVisualElement : null;
+            if (root == null) return;
+            wasdCue = new UnityEngine.UIElements.VisualElement { pickingMode = UnityEngine.UIElements.PickingMode.Ignore };
+            wasdCue.AddToClassList("tut-wasd");
+            var art = Resources.Load<Sprite>("Icons/wasd");
+            if (art != null) wasdCue.style.backgroundImage = new UnityEngine.UIElements.StyleBackground(art);
+            root.Add(wasdCue);
+            int step = 0;
+            wasdCue.schedule.Execute(() => wasdCue.style.translate = new UnityEngine.UIElements.Translate(Length.Percent(-50), -Mathf.Abs(Mathf.Sin(step++ * 0.25f)) * 6f)).Every(50);
+        }
+        wasdCue.style.display = want ? UnityEngine.UIElements.DisplayStyle.Flex : UnityEngine.UIElements.DisplayStyle.None;
     }
 
     private void UpdateSignCue()

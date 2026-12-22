@@ -24,6 +24,8 @@ public class DutyBoard : MonoBehaviour
 
     /// <summary>Pointer is over the board or its tab — the world clicker, hover and carry ignore it.</summary>
     public static bool PointerOver { get; private set; }
+    /// <summary>Share of the screen's width the board covers (0 hidden or slid shut); the camera's left bound gives it back.</summary>
+    public static float CoverFraction { get; private set; }
 
     private VisualElement sidebar, rail, depthsArea, handle, hudLeft, village;
     private Label queueVal, inShopVal, arrivalsVal, servedVal, serveVal;
@@ -76,8 +78,9 @@ public class DutyBoard : MonoBehaviour
         BuildVillage();
     }
 
-    void OnDisable() => PointerOver = false;
-    void OnDestroy() { PointerOver = false; sidebar?.RemoveFromHierarchy(); }
+    void OnDisable() => PointerOver = CoverFractionOff();
+    void OnDestroy() { PointerOver = CoverFractionOff(); sidebar?.RemoveFromHierarchy(); }
+    static bool CoverFractionOff() { CoverFraction = 0f; return false; }
 
     void LateUpdate()
     {
@@ -99,6 +102,8 @@ public class DutyBoard : MonoBehaviour
         sidebar.style.translate = new Translate(shift, 0f);
         if (hudLeft != null) hudLeft.style.translate = new Translate(shift, 0f);
         handleArrow.text = collapsed ? ">" : "<";
+        float panelW = panel != null ? panel.visualTree.layout.width : 0f;
+        CoverFraction = show && panelW > 0f ? Mathf.Clamp01((sidebar.layout.xMax + shift) / panelW) : 0f;   // layout (on the root, at leftPx) excludes the slide's translate
 
         PointerOver = false;
         if (show && alpha > 0.5f && panel != null && Mouse.current != null)

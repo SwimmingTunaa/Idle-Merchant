@@ -219,6 +219,9 @@ public class CameraScrollController : PersistentSingleton<CameraScrollController
         return scroll;
     }
 
+    /// <summary>The WASD / arrow move input this frame (the tutorial's WASD cue retires on it).</summary>
+    public Vector2 KeyboardInput => enableKeyboardScroll ? GetKeyboardInput() : Vector2.zero;
+
     private Vector2 GetKeyboardInput()
     {
         if (inputActions == null) return Vector2.zero;
@@ -232,7 +235,9 @@ public class CameraScrollController : PersistentSingleton<CameraScrollController
     private Vector3 ClampToBounds(Vector3 position)
     {
         // Calculate effective bounds considering camera frustum
-        float effectiveMinX = minX + cameraHalfWidth;
+        // the duty board covers the screen's left strip: let the camera go that much further left, so the world's
+        // left edge lands at the board's edge and nothing walks out of sight under it (playtest)
+        float effectiveMinX = minX + cameraHalfWidth - 2f * cameraHalfWidth * DutyBoard.CoverFraction;
         float effectiveMaxX = maxX - cameraHalfWidth;
         float effectiveMinY = minY + cameraHalfHeight;
         float effectiveMaxY = maxY - cameraHalfHeight;

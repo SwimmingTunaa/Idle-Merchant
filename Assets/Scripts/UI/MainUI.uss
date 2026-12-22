@@ -474,6 +474,16 @@
     left: -34px;
 }
 
+/* Tutorial: WASD keycaps bottom-centre (Resources/Icons/wasd.png 29×23 at 4×, Tools/draw_wasd_glyph.py; TutorialManager.UpdateWasdCue bobs it, translate −50% centres it) */
+.tut-wasd {
+    position: absolute;
+    left: 50%;
+    bottom: 96px;
+    width: 116px;
+    height: 92px;
+    -unity-background-scale-mode: scale-to-fit;
+}
+
 /* Tutorial: LMB glyph off the HUD contract card's right edge */
 .tut-cue.tut-cue--contract {
     top: 24px;
