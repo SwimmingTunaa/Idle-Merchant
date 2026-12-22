@@ -12,10 +12,6 @@ public class UITargetMarker : MonoBehaviour
     [SerializeField] private UIDocument uiDocument;
     [SerializeField] private string elementName = "CoinLabel";
     
-    [Header("Panel Settings")]
-    [Tooltip("Reference resolution from PanelSettings (must match your PanelSettings asset)")]
-    [SerializeField] private Vector2 referenceResolution = new Vector2(1920f, 1080f);
-
     public static Vector2 ScreenPosition { get; private set; }
 
     private VisualElement trackedElement;
@@ -84,9 +80,13 @@ public class UITargetMarker : MonoBehaviour
             return;
         }
         
+        // scale by the panel's actual size, not the reference resolution: PanelSettings is Expand, so on an
+        // ultrawide the panel is wider than 1920 and a fixed 1920 sent the coins off the right of the screen
+        Rect root = panel.visualTree.layout;
+        if (root.width <= 0 || root.height <= 0) return;
         Vector2 screenPosition = new Vector2(
-            (panelCenter.x / referenceResolution.x) * Screen.width,
-            (panelCenter.y / referenceResolution.y) * Screen.height
+            panelCenter.x / root.width * Screen.width,
+            panelCenter.y / root.height * Screen.height
         );
         
         screenPosition.y = Screen.height - screenPosition.y;
