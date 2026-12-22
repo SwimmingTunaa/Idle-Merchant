@@ -87,8 +87,11 @@ public class AdventurerAgent : EntityStateMachine<AdventurerState>, IEntity, ICa
     /// <summary>A Novice above Wood (pre-classes save, Recruitment Favor) owes a free one-time path pick — see ChoosePath.</summary>
     public bool NeedsPathPick => adventurerDef != null && adventurerDef.classLine == ClassLine.Novice && currentRank > 1;
 
-    /// <summary>Gold cost to promote out of the current rank (the free path pick costs nothing).</summary>
-    public int PromoteCost => adventurerDef == null || NeedsPathPick ? 0 : adventurerDef.PromoteCost(currentRank);
+    /// <summary>Gold cost to promote out of the current rank (the free path pick costs nothing), × 1.05 per adventurer in the
+    /// guild — the hiring price's ×1.12 rule, gentler (a 4★ guild's first promotion was 1.5k against a ~30k hire).</summary>
+    public int PromoteCost => adventurerDef == null || NeedsPathPick ? 0
+        : Mathf.RoundToInt(Mathf.Min(2e9f, adventurerDef.PromoteCost(currentRank) * Mathf.Pow(PromoteCostPerOwned, AdventurerManager.GuildCount)));
+    public const float PromoteCostPerOwned = 1.05f;
 
     /// <summary>The def the next promotion turns this unit into (null for a Novice until a line is picked, or at max rank).</summary>
     public AdventurerDef NextClassDef =>

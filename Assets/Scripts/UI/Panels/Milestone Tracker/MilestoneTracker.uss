@@ -178,6 +178,14 @@
     padding: 26px 26px 26px 26px;   /* inside the ruled border (inset 5 px × 4) */
 }
 
+/* bare "Guild Contracts" card (no contract in hand): the name centred beside the icon, like a button */
+.mt-card--bare .mt-card-row {
+    align-items: center;
+}
+.mt-card--bare .mt-card-name {
+    -unity-text-align: middle-center;
+}
+
 .mt-card-charter {
     position: absolute;
     left: 0;

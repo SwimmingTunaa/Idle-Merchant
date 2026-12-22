@@ -271,6 +271,20 @@ public class AdventurerManager : UnitManager<AdventurerAgent>
         return newA != null && newB != null;
     }
 
+    /// <summary>Adventurers across every depth (the hiring price's count), cached per frame — promote costs read it per row.</summary>
+    public static int GuildCount
+    {
+        get
+        {
+            if (guildCountFrame == Time.frameCount) return guildCount;
+            guildCountFrame = Time.frameCount;
+            guildCount = 0;
+            foreach (var m in FindObjectsByType<AdventurerManager>()) guildCount += m.GetTotalCount();
+            return guildCount;
+        }
+    }
+    private static int guildCount, guildCountFrame = -1;
+
     public static AdventurerManager ManagerFor(AdventurerAgent agent) => agent == null ? null : ManagerForLayer(agent.layerIndex);
 
     public static AdventurerManager ManagerForLayer(int layer)

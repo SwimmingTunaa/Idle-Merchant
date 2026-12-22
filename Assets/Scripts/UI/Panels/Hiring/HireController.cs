@@ -1072,7 +1072,7 @@ public class HireController : BasePanelController
         bubble.style.display = sprite != null ? DisplayStyle.Flex : DisplayStyle.None;
         if (sprite == null) return;
         face.style.backgroundImage = new StyleBackground(sprite);
-        if (tip == null) return;
+        if (tip == null) { HoverTip.Set(bubble, RankFit.Describe(e), e.gap > 0); return; }   // filmstrip tab
         tip.text = RankFit.Describe(e);
         bubble.EnableInClassList("poster-fit--easy", e.gap > 0);
     }

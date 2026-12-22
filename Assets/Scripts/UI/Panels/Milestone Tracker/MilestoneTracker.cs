@@ -312,6 +312,7 @@ public class MilestoneTracker : MonoBehaviour
             for (int i = 0; i < ContractManager.OfferSlots; i++) if (cm.GetOffer(i) != null) offers = true;
             row.style.display = offers ? DisplayStyle.Flex : DisplayStyle.None;
             row.RemoveFromClassList("mt-card--claimable");
+            row.AddToClassList("mt-card--bare");
             row.Q<Label>("card-name").text = "Guild Contracts";
             desc.style.display = bar.style.display = reward.style.display = DisplayStyle.None;
             return;
@@ -321,6 +322,7 @@ public class MilestoneTracker : MonoBehaviour
         bool claimable = a.complete || cm.CanFulfil;
         row.style.display = desc.style.display = bar.style.display = reward.style.display = DisplayStyle.Flex;
         row.EnableInClassList("mt-card--claimable", claimable);
+        row.RemoveFromClassList("mt-card--bare");
         row.Q<Label>("card-name").text = "Contract";
         desc.text = a.Title;
         row.Q<VisualElement>("progress-fill").style.width = Length.Percent(100f * progress / Mathf.Max(1, a.target));

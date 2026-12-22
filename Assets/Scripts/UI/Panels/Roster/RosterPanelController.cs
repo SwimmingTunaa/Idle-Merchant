@@ -781,6 +781,7 @@ public class RosterPanelController : MonoBehaviour, IBookPage
             var face = mood != RankFit.Mood.Fit && RankFit.Instance != null ? RankFit.Instance.Face(mood) : null;
             badge.style.backgroundImage = face != null ? new StyleBackground(face) : StyleKeyword.None;
             badge.style.display = face != null ? DisplayStyle.Flex : DisplayStyle.None;
+            if (face != null) HoverTip.Set(badge, RankFit.Describe(agent.Fit), agent.Fit.gap > 0);
         }
 
         float xpRatio = agent.XPForNextLevel >= float.MaxValue

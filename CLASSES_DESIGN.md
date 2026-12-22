@@ -52,7 +52,7 @@ This is the gate the pools already apply (`def.rank <= maxUnlockedLayer`).
 | Silver | 14,625 | 22,575 |
 | Gold | 38,062 | 55,387 |
 
-(Promotion cost today: 1,500 × 2.5^(rank−1) → 1,500 / 3,750 / 9,375 / 23,437.) Growing your own is always cheaper; buying saves the gold premium's worth of time.
+(Promotion cost today: 1,500 × 5^(rank−1) → 1,500 / 7,500 / 37,500 / 187,500, × 1.05 per adventurer in the guild (`AdventurerAgent.PromoteCost`; ×3.4 at 25 heroes). The hire premium below uses the unscaled steps.) Growing your own is always cheaper; buying saves the gold premium's worth of time.
 
 ## Power curve
 
