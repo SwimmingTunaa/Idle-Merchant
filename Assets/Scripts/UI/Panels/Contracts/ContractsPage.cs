@@ -34,6 +34,7 @@ public class ContractsPage : MonoBehaviour, IBookPage
 
     public void OnPageShown(VisualElement leftPage, VisualElement rightPage)
     {
+        TutorialManager.Instance?.Mark("contracts");   // the contract-card pointer has done its job
         var cm = ContractManager.Instance;
         if (cm == null || cardTemplate == null) return;
         coinShower = FindAnyObjectByType<MilestoneTracker>();
@@ -192,6 +193,8 @@ public class ContractsPage : MonoBehaviour, IBookPage
         // Compact ledger row (the page has no height left for two more cards): icon | name | ◀ pick ▶ | Post
         var row = new VisualElement(); row.AddToClassList("contracts-notice");
         var iconEl = new VisualElement { pickingMode = PickingMode.Ignore }; iconEl.AddToClassList("contracts-notice-icon");
+        var boost = new VisualElement { pickingMode = PickingMode.Ignore }; boost.AddToClassList("contracts-notice-boost");   // "more of this"
+        iconEl.Add(boost);
         var name = new Label(ad.displayName) { pickingMode = PickingMode.Ignore }; name.AddToClassList("contracts-notice-name");
         var prev = new Button { text = "<" }; prev.AddToClassList("btn-secondary"); prev.AddToClassList("contracts-picker-btn");
         var pick = new Label { pickingMode = PickingMode.Ignore }; pick.AddToClassList("contracts-picker-label");
@@ -204,10 +207,27 @@ public class ContractsPage : MonoBehaviour, IBookPage
         list.Add(row);
 
         bool crowd = ad.kind == EventKind.Advertise;
+
         var customers = new List<CustomerDef>();
         var items = new List<ItemDef>();
         int index = 0;
         int Count() => crowd ? customers.Count : items.Count;
+
+        // hover tip: what posting does, for the current pick (playtest: "what do notices do?")
+        var tip = new Label { pickingMode = PickingMode.Ignore }; tip.AddToClassList("contracts-notice-tip");
+        tip.style.display = DisplayStyle.None;
+        row.Add(tip);
+        int mins = Mathf.Max(1, Mathf.RoundToInt(ad.durationSeconds / 60f));
+        row.RegisterCallback<PointerEnterEvent>(_ =>
+        {
+            var running = em.ActiveOf(ad);
+            string what = running != null ? running.note
+                : Count() == 0 ? null : crowd ? customers[index].displayName : items[index].displayName;
+            tip.text = crowd ? $"{ad.rateMultiplier:0.#}x more {what ?? "of one kind of customer"} walk in for {mins} min"
+                             : $"Customers ask for {what ?? "one item"} first for {mins} min";
+            tip.style.display = DisplayStyle.Flex;   // a later sibling's tip draws over the row above; no BringToFront (it would reorder the list)
+        });
+        row.RegisterCallback<PointerLeaveEvent>(_ => tip.style.display = DisplayStyle.None);
         prev.clicked += () => { if (Count() > 0) { index = (index - 1 + Count()) % Count(); Refresh(); } };
         next.clicked += () => { if (Count() > 0) { index = (index + 1) % Count(); Refresh(); } };
         button.clicked += () =>

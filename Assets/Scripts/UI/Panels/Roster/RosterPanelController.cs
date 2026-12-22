@@ -321,9 +321,7 @@ public class RosterPanelController : MonoBehaviour, IBookPage
         {
             string desc = agent.Identity?.description;
             if (string.IsNullOrEmpty(desc)) desc = "Ready for work. Probably.";
-            // Class role line (its signature mechanic) leads the flavour text — runtime UITK has no tooltips
-            string role = agent.ClassDef != null ? agent.ClassDef.description : null;
-            descLabel.text = string.IsNullOrEmpty(role) ? desc : $"<b>{role}.</b> {desc}";
+            descLabel.text = desc;   // the class role line is the class icon's hover tip (below)
             descLabel.style.display = DisplayStyle.Flex;
             Debug.Log($"[RosterPanel] description label found. Identity={(agent.Identity != null ? "set" : "NULL")} desc=\"{desc}\"");
         }
@@ -362,6 +360,28 @@ public class RosterPanelController : MonoBehaviour, IBookPage
         if (layerLabel != null)
             layerLabel.text = GetLayerName(agent.layerIndex);
         CloseMoveDrop();
+
+        // Class role line (its signature mechanic): a tip under the class icon / name while hovered, like the fit face's
+        var classGroup = rightContent.Q("Class");
+        if (classGroup != null)
+        {
+            var tip = classGroup.Q<Label>("detail-class-tip");
+            if (tip == null)
+            {
+                tip = new Label { name = "detail-class-tip", pickingMode = PickingMode.Ignore };
+                tip.AddToClassList("detail-class-tip");
+                tip.style.display = DisplayStyle.None;
+                classGroup.Add(tip);
+                classGroup.RegisterCallback<PointerEnterEvent>(_ =>
+                {
+                    if (string.IsNullOrEmpty(tip.text)) return;
+                    tip.style.display = DisplayStyle.Flex;
+                    classGroup.BringToFront();
+                });
+                classGroup.RegisterCallback<PointerLeaveEvent>(_ => tip.style.display = DisplayStyle.None);
+            }
+            tip.text = agent.ClassDef != null ? agent.ClassDef.description : "";
+        }
 
         // Rank vs depth (RankFit): the fit face, with its line (outmatched below, too easy above) as a hover tooltip
         var rankWarning = rightContent.Q<Label>("detail-rank-warning");

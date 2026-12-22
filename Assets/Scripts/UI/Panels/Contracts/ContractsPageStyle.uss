@@ -169,6 +169,33 @@
     -unity-background-scale-mode: scale-to-fit;
 }
 
+/* hover tip over a notice row (ContractsPage.BindNotice), the Roster tips' look */
+.contracts-notice-tip {
+    position: absolute;
+    bottom: 100%;
+    left: 0;
+    max-width: 320px;
+    white-space: normal;
+    font-size: 16px;
+    color: var(--color-text-primary);
+    background-color: var(--color-bg-surface);
+    border-width: 2px;
+    border-color: var(--color-border-dark);
+    border-radius: 3px;
+    padding: 4px 6px;
+}
+
+/* "more of this": the promote up-arrow on the picked customer / item's corner */
+.contracts-notice-boost {
+    position: absolute;
+    right: -6px;
+    bottom: -4px;
+    width: 18px;
+    height: 18px;
+    background-image: url("/Assets/Sprites/Icons/up-arrow.png");
+    -unity-background-scale-mode: scale-to-fit;
+}
+
 .contracts-notice-name {
     width: 96px;
     font-size: 20px;

@@ -474,6 +474,13 @@
     left: -34px;
 }
 
+/* Tutorial: LMB glyph off the HUD contract card's right edge */
+.tut-cue.tut-cue--contract {
+    top: 24px;
+    left: auto;
+    right: -34px;
+}
+
 /* Tutorial: LMB glyph beside the hiring sign (TutorialManager.UpdateSignCue), bobbed by a scheduled translate */
 .tut-cue {
     position: absolute;

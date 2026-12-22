@@ -163,8 +163,9 @@ public class CounterService : MonoBehaviour
                 int tip = Mathf.Max(1, Mathf.RoundToInt(totalCost * serveBonus));
                 if (DamageNumberManager.Instance != null)
                 {
-                    DamageNumberManager.Instance.ShowGoldGain(tip, c.transform);
-                    DamageNumberManager.Instance.ShowText($"+{Mathf.RoundToInt(serveBonus * 100f)}%", c.transform, new Color(1f, 0.84f, 0.3f));
+                    // the tip in the crit gold style, its "+15% tip" tag big and gold just above it (playtest: the bonus didn't read)
+                    DamageNumberManager.Instance.ShowGoldGain(tip, c.transform, isCrit: true);
+                    DamageNumberManager.Instance.ShowText($"+{Mathf.RoundToInt(serveBonus * 100f)}% tip", c.transform, new Color(1f, 0.84f, 0.3f), 1.5f, 1.2f);
                 }
                 else Inventory.Instance.AddGold(tip);
                 if (clicker != null) clicker.Serves++;

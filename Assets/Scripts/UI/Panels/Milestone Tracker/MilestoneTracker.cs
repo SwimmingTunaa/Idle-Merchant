@@ -203,6 +203,7 @@ public class MilestoneTracker : MonoBehaviour
             RefreshCard(row, def);
             bool reached = pm.IsMilestoneReached(def);
             row.style.display = oneByOne && !reached && !firstOpen ? DisplayStyle.None : DisplayStyle.Flex;
+            if (!reached && firstOpen && oneByOne && row != attnRow) { attnRow = row; PauseMenuController.AfterContinue(() => Pulse(row)); }
             if (!reached) firstOpen = false;
             if (pm.IsMilestoneClaimed(def)) claimed++;
         }
@@ -227,6 +228,15 @@ public class MilestoneTracker : MonoBehaviour
         int claimable = pm.ClaimableCount;
         if (claimBadge != null) claimBadge.text = claimable.ToString();
         UIManager.SetBoardBadge(claimBadge, claimable > 0, claimable > 0);
+    }
+
+    // 1★: each newly revealed card pulses three times (after the boot menu, so it's seen)
+    private VisualElement attnRow;
+    private static void Pulse(VisualElement row)
+    {
+        if (!TutorialManager.TipsOn) return;
+        int n = 0;
+        row.schedule.Execute(() => row.ToggleInClassList("mt-card--attn")).Every(300).Until(() => n++ >= 6);
     }
 
     private void OnContractChanged(Contract _) => RefreshProgress();

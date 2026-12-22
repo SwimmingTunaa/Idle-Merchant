@@ -158,7 +158,7 @@ public class DamageNumberManager : MonoBehaviour
     /// <summary>
     /// Float an arbitrary text hint above an entity (e.g. a one-time UI nudge).
     /// </summary>
-    public void ShowText(string message, Transform entityTransform, Color? color = null)
+    public void ShowText(string message, Transform entityTransform, Color? color = null, float sizeScale = 1f, float raise = 0f)
     {
         if (damageNumberPrefab == null || entityTransform == null)
             return;
@@ -168,7 +168,7 @@ public class DamageNumberManager : MonoBehaviour
         if (col != null)
             offset = col.bounds.extents.y + 0.2f;
 
-        Vector3 spawnPos = entityTransform.position + Vector3.up * offset;
+        Vector3 spawnPos = entityTransform.position + Vector3.up * (offset + raise);
 
         GameObject numberObj = ObjectPoolManager.Instance.SpawnObject(
             damageNumberPrefab,
@@ -181,7 +181,7 @@ public class DamageNumberManager : MonoBehaviour
             return;
 
         if (numberObj.TryGetComponent(out DamageNumber damageNumber))
-            damageNumber.ShowText(message, spawnPos, color);
+            damageNumber.ShowText(message, spawnPos, color, sizeScale);
     }
 
     /// <summary>

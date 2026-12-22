@@ -192,6 +192,18 @@
     -unity-slice-scale: 4px;
 }
 
+.mt-card {
+    transition-property: scale, -unity-background-image-tint-color;
+    transition-duration: 0.25s;
+    transition-timing-function: ease-in-out;
+}
+
+/* 1★ tutorial pulse on a newly revealed card (MilestoneTracker.Pulse) */
+.mt-card--attn {
+    scale: 1.06 1.06;
+    -unity-background-image-tint-color: rgb(255, 236, 190);
+}
+
 .mt-card--claimable {
     -unity-background-image-tint-color: rgb(255, 222, 140);
 }

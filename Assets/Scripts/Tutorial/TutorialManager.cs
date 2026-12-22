@@ -33,7 +33,7 @@ public class TutorialManager : MonoBehaviour
     private ClickerManager clicker;
     private TextMeshPro pointer;
     private Transform pointerTarget;
-    private UnityEngine.UIElements.VisualElement signCue, flagCue;
+    private UnityEngine.UIElements.VisualElement signCue, flagCue, contractCue;
 
     // ═════════════════════════════════════════════
     // LIFECYCLE
@@ -82,6 +82,7 @@ public class TutorialManager : MonoBehaviour
             done.Add("board");
             done.Add("guild");
             done.Add("recipe");
+            done.Add("contracts");
             ClickKills = ClickPickups = HintCount;
             return;
         }
@@ -102,9 +103,7 @@ public class TutorialManager : MonoBehaviour
     /// <summary>Oldest loose drop on depth 1 while pickups are owed, else the mob nearest the camera while kills are.</summary>
     private Transform PickPointerTarget()
     {
-        if (ClickPickups < HintCount && LootManager.Instance != null)
-            foreach (var l in LootManager.Instance.GetLootOnLayer(1))
-                if (l != null && l.gameObject.activeInHierarchy && !l.IsReserved) return l.transform;
+        // kills first: the first 1★ card is "Defeat 15", the second "Collect 25"
         if (ClickKills < HintCount && MobManager.Instance != null)
         {
             Transform best = null; float bestD = float.MaxValue;
@@ -115,8 +114,11 @@ public class TutorialManager : MonoBehaviour
                 float d = (m.transform.position - eye).sqrMagnitude;
                 if (d < bestD) { bestD = d; best = m.transform; }
             }
-            return best;
+            if (best != null) return best;
         }
+        if (ClickPickups < HintCount && LootManager.Instance != null)
+            foreach (var l in LootManager.Instance.GetLootOnLayer(1))
+                if (l != null && l.gameObject.activeInHierarchy && !l.IsReserved) return l.transform;
         return null;
     }
 
@@ -141,6 +143,7 @@ public class TutorialManager : MonoBehaviour
         pointerTarget = PointerWanted ? PickPointerTarget() : RecipeCueWanted ? OwnedStation() : null;
         UpdateSignCue();
         UpdateFlagCue();
+        UpdateContractCue();
     }
 
     // ═════════════════════════════════════════════
@@ -188,6 +191,21 @@ public class TutorialManager : MonoBehaviour
     }
 
     // The LMB glyph beside the hiring sign's badge: from "Earn 2,500 gold" reached until the board is opened once.
+    // the HUD contract card, while "Complete a Guild contract" is the open 1★ card, until the Contracts page is opened once
+    private void UpdateContractCue()
+    {
+        var pm = ProgressionManager.Instance;
+        bool want = ShowTips && !done.Contains("contracts") && pm != null && pm.GetCurrentStars() == 0
+            && Reached(pm, "6_Milestone_1Star_HeavyLifting") && !Reached(pm, "7_Milestone_1Star_SignedAndSealed");
+        if (contractCue == null)
+        {
+            if (!want) return;
+            contractCue = MakeCue("contract-tracker", "tut-cue--contract");
+            if (contractCue == null) return;
+        }
+        contractCue.style.display = want ? UnityEngine.UIElements.DisplayStyle.Flex : UnityEngine.UIElements.DisplayStyle.None;
+    }
+
     private void UpdateSignCue()
     {
         var pm = ProgressionManager.Instance;

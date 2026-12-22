@@ -122,13 +122,13 @@ public class DamageNumber : MonoBehaviour
     /// <summary>
     /// Show an arbitrary text hint that floats up (e.g. a one-time UI nudge).
     /// </summary>
-    public void ShowText(string message, Vector3 worldPosition, Color? color = null)
+    public void ShowText(string message, Vector3 worldPosition, Color? color = null, float sizeScale = 1f)
     {
         life = lifetime;
         transform.position = worldPosition;
         velocity = new Vector3(0f, floatSpeed, 0f);
         textMesh.text = message;
-        textMesh.fontSize = normalFontSize;
+        textMesh.fontSize = normalFontSize * sizeScale;
         textMesh.enabled = true;
         baseColor = color ?? normalColor;
         textMesh.color = baseColor;

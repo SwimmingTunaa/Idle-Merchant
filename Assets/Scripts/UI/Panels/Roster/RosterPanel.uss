@@ -1017,6 +1017,23 @@
     align-items: center;
 }
 
+/* ── Class role tip (AdventurerDef.description): shown while the class icon / name is hovered ── */
+.detail-class-tip {
+    position: absolute;
+    top: 82px;                           /* under the class circle */
+    left: 4px;
+    width: 200px;
+    white-space: normal;
+    font-size: 16px;                     /* Body/SM, like the fit tip */
+    color: var(--color-text-primary);
+    -unity-text-align: upper-left;
+    background-color: var(--color-bg-surface);
+    border-width: 2px;
+    border-color: var(--color-border-dark);
+    border-radius: 3px;
+    padding: 4px 6px;
+}
+
 /* ── Rank-fit tooltip (RankFit.Describe): shown while the fit face is hovered ── */
 .detail-rank-warning {
     position: absolute;
