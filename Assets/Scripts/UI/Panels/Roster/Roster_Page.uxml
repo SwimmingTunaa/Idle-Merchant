@@ -104,7 +104,7 @@
         </ui:VisualElement>
         <ui:VisualElement name="right-content" style="flex-grow: 1; flex-basis: 0; overflow: hidden; flex-direction: column;">
             <ui:Label name="roster-placeholder" text="Select an adventurer" class="text-body" style="-unity-text-align: middle-center; flex-grow: 1; font-size: 32px; display: none;" />
-            <ui:VisualElement name="detail-container">
+            <ui:ScrollView name="detail-container" mode="Vertical" horizontal-scroller-visibility="Hidden" vertical-scroller-visibility="Hidden">
                 <ui:VisualElement name="detail-top" class="detail-top">
                     <ui:VisualElement name="sprite-container" class="sprite-container">
                         <ui:VisualElement name="deco-diamond-big 1" class="deco-diamond-big" style="background-image: url(&quot;project://database/Assets/Sprites/UI/Book%20UI/Content/Titles%20and%20Underlying/deco-diamond-big.png?fileID=2800000&amp;guid=dc67f5857d1cc48f49c6bf8c91eedf54&amp;type=3#deco-diamond-big&quot;);" />
@@ -199,7 +199,7 @@
                 <ui:VisualElement name="actions" class="frame-6">
                     <ui:Button name="detail-dismiss-btn" text="Dismiss" class="btn-danger" style="width: 126px;" />
                 </ui:VisualElement>
-            </ui:VisualElement>
+            </ui:ScrollView>
         </ui:VisualElement>
     </ui:VisualElement>
 </ui:UXML>
