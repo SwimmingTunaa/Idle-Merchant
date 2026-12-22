@@ -487,6 +487,10 @@
     padding: 0;
 }
 
+.ws-buy .ws-buy__label--saving {
+    color: rgb(255, 214, 72);    /* gold while saving, the Guild page's "Saving" */
+}
+
 .ws-buy__price {
     flex-direction: row;
     align-items: center;

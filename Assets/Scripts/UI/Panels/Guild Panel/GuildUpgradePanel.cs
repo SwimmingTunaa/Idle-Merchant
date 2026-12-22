@@ -541,7 +541,7 @@ public class GuildUpgradePanel : MonoBehaviour, IBookPage
     public static void SetChipShort(VisualElement chip, ItemDef item, int qty) =>
         chip.EnableInClassList("mat-chip--short", Inventory.Instance == null || Inventory.Instance.Get(item.itemCategory, item) < qty);
 
-    private const string SaveUpTip = "Keeps these materials out of the shop and crafting until you buy this";
+    public const string SaveUpTip = "Keeps these materials out of the shop and crafting until you buy this";
 
     private static bool ShortOnMaterials(GuildUpgradeDef upgrade)
     {

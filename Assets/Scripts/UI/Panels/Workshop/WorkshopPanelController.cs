@@ -31,6 +31,14 @@ public class WorkshopPanelController : BasePanelController
     private Button buyButton;
     private Label buyCost;
     private VisualElement buyMat;
+    private Label buyLabel;
+
+    private bool SlotShortOnRaw()
+    {
+        var cm = CraftingManager.Instance; var inv = Inventory.Instance;
+        var raw = cm.GetSlotMaterial(station);
+        return inv == null || inv.Get(raw.itemCategory, raw) < cm.GetSlotMaterialCost(station);
+    }
     private readonly Dictionary<int, OrderView> orders = new();
     private readonly List<PickRow> pickRows = new();
     private IVisualElementScheduledItem tick;
@@ -224,12 +232,21 @@ public class WorkshopPanelController : BasePanelController
         var cm = CraftingManager.Instance;
         buyButton = new Button(() =>
         {
+            // short on the slot's raw: the recess toggles Save up / Saving (the Guild page's rule); else it buys
+            if (SlotShortOnRaw())
+            {
+                var pm = ProgressionManager.Instance;
+                pm.SetSavingFor(station, !pm.IsSavingFor(station));   // raises OnCraftingConfigChanged → Refresh
+                SfxManager.Instance?.Play(SfxId.UiTick);
+                return;
+            }
             if (!CraftingManager.Instance.BuyStationSlot(station))
                 Debug.Log($"[WorkshopPanelController] Can't afford a {station} slot");
         });
         buyButton.AddToClassList("ws-recess");
         buyButton.AddToClassList("ws-buy");
-        buyButton.Add(Text("+ Slot", "ws-buy__label"));
+        buyLabel = Text("+ Slot", "ws-buy__label");
+        buyButton.Add(buyLabel);
         var price = new VisualElement { pickingMode = PickingMode.Ignore };
         price.AddToClassList("ws-buy__price");
         var coin = new VisualElement { pickingMode = PickingMode.Ignore };
@@ -377,7 +394,12 @@ public class WorkshopPanelController : BasePanelController
             buyCost.EnableInClassList("ws-short", inv.Gold < cost);
             var (raw, rawQty) = (cm.GetSlotMaterial(station), cm.GetSlotMaterialCost(station));
             GuildUpgradePanel.SetChipShort(buyMat, raw, rawQty);
-            buyButton.SetEnabled(inv.Gold >= cost && inv.Get(raw.itemCategory, raw) >= rawQty);
+            bool saveMode = SlotShortOnRaw();
+            bool saving = saveMode && ProgressionManager.Instance.IsSavingFor(station);
+            buyButton.SetEnabled(saveMode || inv.Gold >= cost);
+            buyLabel.text = !saveMode ? "+ Slot" : saving ? "Saving" : "Save up";
+            buyLabel.EnableInClassList("ws-buy__label--saving", saving);
+            HoverTip.Set(buyButton, saveMode ? GuildUpgradePanel.SaveUpTip : "", good: true);
         }
         RefreshPick();
     }

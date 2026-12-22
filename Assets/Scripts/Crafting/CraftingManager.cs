@@ -377,6 +377,7 @@ public class CraftingManager : MonoBehaviour
         if (!IsStationOwned(station) || inv.Get(raw.itemCategory, raw) < rawQty || !inv.TrySpendGold(GetSlotCost(station))) return false;
         inv.TryRemove(inv.GetInventoryType(raw.itemCategory), raw, rawQty);
         slots[(int)station].Add(null);
+        ProgressionManager.Instance?.SetSavingFor(station, false);   // bought: stop holding the raw back
         if (showDebugLogs) Debug.Log($"[CraftingManager] {station} now has {slots[(int)station].Count} slots");
         GameSignals.RaiseCraftingConfigChanged();
         return true;

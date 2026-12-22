@@ -42,6 +42,7 @@ public class ProgressionManager : PersistentSingleton<ProgressionManager>
     // Guild page "Save up": the shop, crafting and the caravan hold these upgrades' materials back (Inventory.Held)
     private readonly HashSet<GuildUpgradeDef> savingFor = new HashSet<GuildUpgradeDef>();
     private readonly HashSet<ShopUpgrade> savingLevels = new HashSet<ShopUpgrade>();   // levelled cards: holds the next level's band material, stays on level to level
+    private readonly HashSet<CraftingStation> savingSlots = new HashSet<CraftingStation>();   // Workshop "+ Slot": the next slot's raw, dropped once bought
     // Track which upgrades are available for purchase (not yet owned)
     private HashSet<GuildUpgradeDef> availableUpgrades = new HashSet<GuildUpgradeDef>();
     // Reached = target hit (claimable); claimed ⊆ reached. Persisted by SaveManager (ToSave/LoadFrom).
@@ -769,12 +770,20 @@ private void GrantMilestoneReward(StarMilestoneDef milestone)
     }
 
     public bool IsSavingFor(GuildUpgradeDef upgrade) => savingFor.Contains(upgrade);
-    private const string LevelSaveKey = "Lv:";   // levelled cards ride the savingFor list as "Lv:Counter" etc.
+    private const string LevelSaveKey = "Lv:", SlotSaveKey = "Slot:";   // levelled cards ride the savingFor list as "Lv:Counter" etc.
 
     public void SetSavingFor(GuildUpgradeDef upgrade, bool on)
     {
         if (upgrade != null && (on ? savingFor.Add(upgrade) : savingFor.Remove(upgrade)))
             GameSignals.RaiseCraftingConfigChanged();   // crafting / workshop states re-read what's usable
+    }
+
+    public bool IsSavingFor(CraftingStation s) => savingSlots.Contains(s);
+
+    public void SetSavingFor(CraftingStation s, bool on)
+    {
+        if (on ? savingSlots.Add(s) : savingSlots.Remove(s))
+            GameSignals.RaiseCraftingConfigChanged();
     }
 
     public bool IsSavingFor(ShopUpgrade u) => savingLevels.Contains(u);
@@ -792,6 +801,10 @@ private void GrantMilestoneReward(StarMilestoneDef milestone)
         foreach (var u in savingFor)
             foreach (var m in u.materials)
                 if (m.Item == item) n += m.Qty;
+        var cm = CraftingManager.Instance;
+        if (cm != null)
+            foreach (var st in savingSlots)
+                if (cm.GetSlotMaterial(st) == item) n += cm.GetSlotMaterialCost(st);
         foreach (var u in savingLevels)
             if (ShopLevels.Material(u, GetShopLevel(u)) == item) n += ShopLevels.MaterialQty(u, GetShopLevel(u));
         return n;
@@ -1018,7 +1031,7 @@ private void GrantMilestoneReward(StarMilestoneDef milestone)
         craftedItemTypes = craftedItemDefs.Where(d => d != null).Select(d => d.name).ToList(),
         reachedMilestones = reachedMilestones.Where(m => m != null).Select(m => m.name).ToList(),
         claimedMilestones = claimedMilestones.Where(m => m != null).Select(m => m.name).ToList(),
-        savingFor = savingFor.Where(u => u != null).Select(u => u.name).Concat(savingLevels.Select(u => LevelSaveKey + u)).ToList(),
+        savingFor = savingFor.Where(u => u != null).Select(u => u.name).Concat(savingLevels.Select(u => LevelSaveKey + u)).Concat(savingSlots.Select(st => SlotSaveKey + st)).ToList(),
         counterLevel = shopLevels[(int)ShopUpgrade.Counter],
         shelvesLevel = shopLevels[(int)ShopUpgrade.Shelves],
         porterBootsLevel = shopLevels[(int)ShopUpgrade.PorterBoots],
@@ -1069,12 +1082,14 @@ private void GrantMilestoneReward(StarMilestoneDef milestone)
             Resources.LoadAll<GuildUpgradeDef>("Guild Upgrades").Where(u => ownedUpgradeNames.Contains(u.name)));
         savingFor.Clear();
         savingLevels.Clear();
+        savingSlots.Clear();
         if (p.savingFor != null)
         {
             foreach (var u in Resources.LoadAll<GuildUpgradeDef>("Guild Upgrades"))
                 if (p.savingFor.Contains(u.name) && !ownedUpgrades.Contains(u)) savingFor.Add(u);
             foreach (var key in p.savingFor)
                 if (key.StartsWith(LevelSaveKey) && System.Enum.TryParse(key.Substring(LevelSaveKey.Length), out ShopUpgrade su)) savingLevels.Add(su);
+                else if (key.StartsWith(SlotSaveKey) && System.Enum.TryParse(key.Substring(SlotSaveKey.Length), out CraftingStation st)) savingSlots.Add(st);
         }
 
         availableUpgrades.Clear();
@@ -1207,6 +1222,7 @@ private void GrantMilestoneReward(StarMilestoneDef milestone)
         ownedUpgrades.Clear();
         System.Array.Clear(shopLevels, 0, shopLevels.Length);
         savingLevels.Clear();
+        savingSlots.Clear();
         starBaseline.Clear();
         reachedMilestones.Clear();
         claimedMilestones.Clear();
