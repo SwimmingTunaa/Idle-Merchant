@@ -390,16 +390,39 @@ public class GuildUpgradePanel : MonoBehaviour, IBookPage
             card.Q<VisualElement>("lock-pill").style.display = DisplayStyle.None;
             card.Q<VisualElement>("owned-pill").style.display = DisplayStyle.None;
             // hold to repeat: one level on press, then a level every 70 ms (it stops itself when gold runs short)
-            card.Q<Button>("purchase-button").clickable = new Clickable(() => BuyLevel(u), 350, 70);
+            var button = card.Q<Button>("purchase-button");
+            button.clickable = new Clickable(() => OnLevelButton(u), 350, 70);
+            button.RegisterCallback<PointerEnterEvent>(_ => { if (button.ClassListContains("guild-card-save")) ShowMatTip(button, SaveUpTip); });
+            button.RegisterCallback<PointerLeaveEvent>(_ => HideMatTip());
+            button.RegisterCallback<DetachFromPanelEvent>(_ => HideMatTip());
             upgradeGrid.Add(card);
             levelCards[u] = card;
             RefreshLevelCard(u);
         }
     }
 
-    private void BuyLevel(ShopUpgrade u)
+    // Short on the band material: Save up / Saving toggle (once per press — the hold-repeat would flip it back); else buy
+    private float levelToggleAt = -1f;
+    private void OnLevelButton(ShopUpgrade u)
     {
-        if (ProgressionManager.Instance.TryBuyShopLevel(u)) SfxManager.Instance?.Play(SfxId.UiTick);
+        var pm = ProgressionManager.Instance;
+        if (!LevelShortOnMaterial(u))
+        {
+            if (pm.TryBuyShopLevel(u)) SfxManager.Instance?.Play(SfxId.UiTick);
+            return;
+        }
+        if (Time.unscaledTime - levelToggleAt < 0.5f) return;
+        levelToggleAt = Time.unscaledTime;
+        pm.SetSavingFor(u, !pm.IsSavingFor(u));
+        SfxManager.Instance?.Play(SfxId.UiTick);
+        RefreshLevelCard(u);
+    }
+
+    private static bool LevelShortOnMaterial(ShopUpgrade u)
+    {
+        var pm = ProgressionManager.Instance;
+        var m = ShopLevels.Material(u, pm.GetShopLevel(u));
+        return m != null && (Inventory.Instance == null || Inventory.Instance.Get(m.itemCategory, m) < ShopLevels.MaterialQty(u, pm.GetShopLevel(u)));
     }
 
     private void RefreshLevelCard(ShopUpgrade u)
@@ -414,8 +437,16 @@ public class GuildUpgradePanel : MonoBehaviour, IBookPage
             ShopUpgrade.Shelves => $"Lv {lv} · Walk-ins x{1f + ShopLevels.WalkInBonus(lv):0.00} → x{1f + ShopLevels.WalkInBonus(lv + 1):0.00}",
             _ => $"Lv {lv} · Speed x{ShopLevels.BootsScale(lv):0.00} → x{ShopLevels.BootsScale(lv + 1):0.00}",
         };
-        card.Q<Label>("purchase-label").text = AnimatedNumberUITK.Abbrev(cost);
-        card.Q<Button>("purchase-button").SetEnabled(pm.CanBuyShopLevel(u));
+        var button = card.Q<Button>("purchase-button");
+        bool saveMode = LevelShortOnMaterial(u);
+        bool saving = saveMode && pm.IsSavingFor(u);
+        button.SetEnabled(saveMode || pm.CanBuyShopLevel(u));
+        button.EnableInClassList("guild-card-save", saveMode);
+        button.EnableInClassList("btn-success", !saveMode);
+        button.EnableInClassList("btn-primary", saveMode && !saving);
+        button.EnableInClassList("btn-gold", saving);
+        card.Q<Label>("purchase-label").text = !saveMode ? AnimatedNumberUITK.Abbrev(cost) : saving ? "Saving" : "Save up";
+        button.Q(className: "btn-coin").style.display = saveMode ? DisplayStyle.None : DisplayStyle.Flex;
 
         // the band material from Lv 25: one chip, rebuilt when the band's item changes (its tip binds the item)
         var mat = ShopLevels.Material(u, lv);
@@ -427,13 +458,16 @@ public class GuildUpgradePanel : MonoBehaviour, IBookPage
         {
             row = new VisualElement { name = "mat-row", pickingMode = PickingMode.Ignore, userData = mat };
             row.AddToClassList("mat-row");
+            row.Add(GoldChip(cost));   // full cost in the row (gold first), like the ranked cards: the button may read Save up
             row.Add(MaterialChip(mat, qty));
             root.Insert(2, row);
         }
         root.EnableInClassList("guild-card--mats", mat != null);
         if (row == null) return;
-        row[0].Q<Label>().text = $"x{qty}";
-        SetChipShort(row[0], mat, qty);
+        row[0].Q<Label>().text = AnimatedNumberUITK.Abbrev(cost);
+        row[0].EnableInClassList("mat-chip--short", Inventory.Instance == null || !Inventory.Instance.CanAfford(cost));
+        row[1].Q<Label>().text = $"x{qty}";
+        SetChipShort(row[1], mat, qty);
     }
 
     private float BaseServe => counter != null ? counter.serveTime : 3f;

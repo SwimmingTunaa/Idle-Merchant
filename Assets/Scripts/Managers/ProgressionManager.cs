@@ -41,6 +41,7 @@ public class ProgressionManager : PersistentSingleton<ProgressionManager>
     private HashSet<GuildUpgradeDef> ownedUpgrades = new HashSet<GuildUpgradeDef>();
     // Guild page "Save up": the shop, crafting and the caravan hold these upgrades' materials back (Inventory.Held)
     private readonly HashSet<GuildUpgradeDef> savingFor = new HashSet<GuildUpgradeDef>();
+    private readonly HashSet<ShopUpgrade> savingLevels = new HashSet<ShopUpgrade>();   // levelled cards: holds the next level's band material, stays on level to level
     // Track which upgrades are available for purchase (not yet owned)
     private HashSet<GuildUpgradeDef> availableUpgrades = new HashSet<GuildUpgradeDef>();
     // Reached = target hit (claimable); claimed ⊆ reached. Persisted by SaveManager (ToSave/LoadFrom).
@@ -750,11 +751,20 @@ private void GrantMilestoneReward(StarMilestoneDef milestone)
     }
 
     public bool IsSavingFor(GuildUpgradeDef upgrade) => savingFor.Contains(upgrade);
+    private const string LevelSaveKey = "Lv:";   // levelled cards ride the savingFor list as "Lv:Counter" etc.
 
     public void SetSavingFor(GuildUpgradeDef upgrade, bool on)
     {
         if (upgrade != null && (on ? savingFor.Add(upgrade) : savingFor.Remove(upgrade)))
             GameSignals.RaiseCraftingConfigChanged();   // crafting / workshop states re-read what's usable
+    }
+
+    public bool IsSavingFor(ShopUpgrade u) => savingLevels.Contains(u);
+
+    public void SetSavingFor(ShopUpgrade u, bool on)
+    {
+        if (on ? savingLevels.Add(u) : savingLevels.Remove(u))
+            GameSignals.RaiseCraftingConfigChanged();
     }
 
     /// <summary>Units of the item held back for the upgrades being saved up for (on top of the player's KEEP floor).</summary>
@@ -764,6 +774,8 @@ private void GrantMilestoneReward(StarMilestoneDef milestone)
         foreach (var u in savingFor)
             foreach (var m in u.materials)
                 if (m.Item == item) n += m.Qty;
+        foreach (var u in savingLevels)
+            if (ShopLevels.Material(u, GetShopLevel(u)) == item) n += ShopLevels.MaterialQty(u, GetShopLevel(u));
         return n;
     }
 
@@ -988,7 +1000,7 @@ private void GrantMilestoneReward(StarMilestoneDef milestone)
         craftedItemTypes = craftedItemDefs.Where(d => d != null).Select(d => d.name).ToList(),
         reachedMilestones = reachedMilestones.Where(m => m != null).Select(m => m.name).ToList(),
         claimedMilestones = claimedMilestones.Where(m => m != null).Select(m => m.name).ToList(),
-        savingFor = savingFor.Where(u => u != null).Select(u => u.name).ToList(),
+        savingFor = savingFor.Where(u => u != null).Select(u => u.name).Concat(savingLevels.Select(u => LevelSaveKey + u)).ToList(),
         counterLevel = shopLevels[(int)ShopUpgrade.Counter],
         shelvesLevel = shopLevels[(int)ShopUpgrade.Shelves],
         porterBootsLevel = shopLevels[(int)ShopUpgrade.PorterBoots],
@@ -1033,9 +1045,14 @@ private void GrantMilestoneReward(StarMilestoneDef milestone)
         ownedUpgrades = new HashSet<GuildUpgradeDef>(
             Resources.LoadAll<GuildUpgradeDef>("Guild Upgrades").Where(u => ownedUpgradeNames.Contains(u.name)));
         savingFor.Clear();
+        savingLevels.Clear();
         if (p.savingFor != null)
+        {
             foreach (var u in Resources.LoadAll<GuildUpgradeDef>("Guild Upgrades"))
                 if (p.savingFor.Contains(u.name) && !ownedUpgrades.Contains(u)) savingFor.Add(u);
+            foreach (var key in p.savingFor)
+                if (key.StartsWith(LevelSaveKey) && System.Enum.TryParse(key.Substring(LevelSaveKey.Length), out ShopUpgrade su)) savingLevels.Add(su);
+        }
 
         availableUpgrades.Clear();
         foreach (var reward in starRewards)
@@ -1166,6 +1183,7 @@ private void GrantMilestoneReward(StarMilestoneDef milestone)
         currentStars = 1;
         ownedUpgrades.Clear();
         System.Array.Clear(shopLevels, 0, shopLevels.Length);
+        savingLevels.Clear();
         reachedMilestones.Clear();
         claimedMilestones.Clear();
         totalGoldEarned = 0;
