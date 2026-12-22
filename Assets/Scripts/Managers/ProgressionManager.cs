@@ -62,6 +62,9 @@ public class ProgressionManager : PersistentSingleton<ProgressionManager>
     private int totalHandServes = 0;   // click-to-serve only (CustomersServedByHand milestones)
     private int totalContractsCompleted = 0;
     private int totalAdventurersRankedUp = 0;
+    // Running counts restart at each star: the lifetime totals when the current star was earned. Missing (a new guild,
+    // or an older save's current star) = 0, i.e. lifetime — so nobody's open cards jump back to zero on update.
+    private readonly Dictionary<MilestoneType, int> starBaseline = new Dictionary<MilestoneType, int>();
     // Item types the player has crafted — a sale of one counts toward CraftedItemsSold
     private readonly HashSet<ItemDef> craftedItemDefs = new HashSet<ItemDef>();
 
@@ -473,6 +476,8 @@ private void GrantMilestoneReward(StarMilestoneDef milestone)
         }
 
         currentStars = star;
+        foreach (MilestoneType t in System.Enum.GetValues(typeof(MilestoneType)))
+            if (CountsFromStar(t)) starBaseline[t] = RawValue(t, null);   // the next star's running counts start here
 
         // Unlock corresponding layer (0★ = Layer 1, 1★ = Layer 2, etc.)
         int layerToUnlock = star + 1;
@@ -598,8 +603,21 @@ private void GrantMilestoneReward(StarMilestoneDef milestone)
     public int GetMilestoneCurrentValue(StarMilestoneDef milestone)
     {
         if (milestone == null) return 0;
+        var t = milestone.milestoneType;
+        int raw = RawValue(t, milestone);
+        return CountsFromStar(t) && starBaseline.TryGetValue(t, out int b) ? Mathf.Max(0, raw - b) : raw;
+    }
 
-        return milestone.milestoneType switch
+    /// <summary>Running counts (gold, kills, loot, crafting, sales, promotions) count from the star the guild is on; what the
+    /// guild owns or has done (upgrades, depths, hires, unique items, contracts) stays absolute — a hire count from the star
+    /// could block one behind full depths.</summary>
+    private static bool CountsFromStar(MilestoneType t) => t is MilestoneType.GoldEarned or MilestoneType.MobsKilled
+        or MilestoneType.LootCollected or MilestoneType.ItemsCrafted or MilestoneType.CraftedItemsSold
+        or MilestoneType.CustomersServed or MilestoneType.AdventurerRankedUp or MilestoneType.UnitsPromoted;
+
+    private int RawValue(MilestoneType type, StarMilestoneDef milestone)
+    {
+        return type switch
         {
             MilestoneType.GoldEarned => totalGoldEarned,
             MilestoneType.MobsKilled => totalMobsKilled,
@@ -612,7 +630,7 @@ private void GrantMilestoneReward(StarMilestoneDef milestone)
             MilestoneType.CustomersServed => totalCustomersServed,
             MilestoneType.CustomersServedByHand => totalHandServes,
             MilestoneType.ContractsCompleted => totalContractsCompleted,
-            MilestoneType.UpgradePurchased => ownedUpgrades.Contains(milestone.requiredUpgrade) ? 1 : 0,
+            MilestoneType.UpgradePurchased => milestone != null && ownedUpgrades.Contains(milestone.requiredUpgrade) ? 1 : 0,
             // Only adventurers promote (rank up), so "units promoted" is the same counter
             MilestoneType.AdventurerRankedUp or MilestoneType.UnitsPromoted => totalAdventurersRankedUp,
             MilestoneType.AllLayersActive => CountStaffedLayers(),
@@ -1004,6 +1022,7 @@ private void GrantMilestoneReward(StarMilestoneDef milestone)
         counterLevel = shopLevels[(int)ShopUpgrade.Counter],
         shelvesLevel = shopLevels[(int)ShopUpgrade.Shelves],
         porterBootsLevel = shopLevels[(int)ShopUpgrade.PorterBoots],
+        starBaseline = starBaseline.ToDictionary(kv => kv.Key.ToString(), kv => kv.Value),
     };
 
     private static int RanksOwned(List<string> owned, string ladder) =>
@@ -1030,6 +1049,10 @@ private void GrantMilestoneReward(StarMilestoneDef milestone)
         totalCustomersServed = p.customersServed;
         totalHandServes = p.handServes;
         totalContractsCompleted = p.contractsCompleted;
+        starBaseline.Clear();
+        if (p.starBaseline != null)
+            foreach (var kv in p.starBaseline)
+                if (System.Enum.TryParse(kv.Key, out MilestoneType t)) starBaseline[t] = kv.Value;
         totalAdventurersRankedUp = p.adventurersRankedUp;
         // -1 = a save from before the levelled ladders: convert its owned Quick Counter / Shelves I–III ranks
         shopLevels[(int)ShopUpgrade.Counter] = p.counterLevel >= 0 ? p.counterLevel : ShopLevels.CounterLevelForRanks(RanksOwned(ownedUpgradeNames, "Quick Counter"));
@@ -1184,6 +1207,7 @@ private void GrantMilestoneReward(StarMilestoneDef milestone)
         ownedUpgrades.Clear();
         System.Array.Clear(shopLevels, 0, shopLevels.Length);
         savingLevels.Clear();
+        starBaseline.Clear();
         reachedMilestones.Clear();
         claimedMilestones.Clear();
         totalGoldEarned = 0;

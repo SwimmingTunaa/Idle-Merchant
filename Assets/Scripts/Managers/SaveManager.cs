@@ -732,6 +732,7 @@ public class ProgressionSave
     public List<string> savingFor;   // GuildUpgradeDef names the Guild page is saving materials for, plus "Lv:<ShopUpgrade>" for levelled cards; null in older saves
     public int counterLevel = -1, shelvesLevel = -1;   // Quick Counter / Shelves levels; -1 (missing) = convert old ranks
     public int porterBootsLevel;                       // Porter Boots level (0 in older saves)
+    public Dictionary<string, int> starBaseline;       // MilestoneType name → lifetime total when the current star was earned; null in older saves (= lifetime counting for that star)
 }
 
 public class ClickerSave
