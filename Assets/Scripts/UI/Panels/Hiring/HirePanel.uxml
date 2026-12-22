@@ -3,7 +3,7 @@
     <Style src="project://database/Assets/Scripts/UI/GlobalVariables.uss?fileID=7433441132597879392&amp;guid=a78c87095b9cb4d12a022ef277e19da6&amp;type=3" />
     <!-- Hiring board in the duty board's wood: plank-sign tabs, a depth header over the poster, the candidates as a
          filmstrip of tabs under it. Posters (Poster.uxml) share one spot in poster-stack. Spec: HIRING_BOARD_DESIGN.md. -->
-    <ui:VisualElement name="hire-panel" style="flex-grow: 0; flex-direction: row; justify-content: center; width: 100%; align-items: center; position: absolute; top: 2px; left: -1px;">
+    <ui:VisualElement name="hire-panel" style="flex-grow: 0; flex-direction: row; justify-content: center; width: 100%; align-items: center; position: absolute; top: -70px; left: -1px;">
         <ui:VisualElement name="hire-board" class="hire-board">
             <ui:VisualElement class="hb-planks hb-planks--dark hb-fill" picking-mode="Ignore" />
             <ui:VisualElement class="hb-frame hb-fill" picking-mode="Ignore" />

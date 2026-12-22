@@ -40,8 +40,8 @@
 
 .menu-board {
     width: 576px;
-    height: 440px;
-    margin-top: 84px;
+    height: 400px;
+    margin-top: 40px;   /* the column (board + Continue + 3 signs) must fit 1080: 40 + 400 + 32 + 172 + 3 × 120 = 1004 */
 }
 
 .menu-logo {
@@ -72,7 +72,7 @@
 }
 
 .menu-list {
-    margin-top: 56px;
+    margin-top: 32px;
     width: 100%;
     align-items: center;
 }
@@ -81,7 +81,7 @@
 .menu-sign {
     width: 360px;
     height: 84px;
-    margin: 0 0 56px 0;
+    margin: 0 0 36px 0;
     padding: 0;
     border-width: 0;
     border-radius: 0;
@@ -125,7 +125,7 @@
 .menu-notice {
     width: 456px;
     height: 176px;
-    margin-bottom: 56px;
+    margin-bottom: 36px;
     padding: 0 36px;
     align-items: center;
     justify-content: center;
@@ -192,7 +192,7 @@
 .menu-chain {
     position: absolute;
     top: 0;
-    bottom: 86px;
+    bottom: 66px;   /* the last sign's 36 px margin + 30 inside it */
     width: 15px;
     background-image: url("project://database/Assets/Sprites/UI/DutyBoard/chain.png?fileID=2800000&guid=eac4a06d2e8cd40f2bbe1bc313beca38&type=3#chain");
     background-repeat: no-repeat repeat;
