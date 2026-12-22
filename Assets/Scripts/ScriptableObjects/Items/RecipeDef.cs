@@ -27,7 +27,7 @@ public class RecipeDef : ScriptableObject
 
     [Header("Crafting")]
     [Min(0.01f)][SerializeField] private float craftSeconds = 5f;
-    [Tooltip("Station that runs this recipe: Forging = blades, Smithy = armor, Arcane Workshop = charms/jewelry")]
+    [Tooltip("Station that runs this recipe: Forging = blades, Smithy = armor (shown as the Armourer), Arcane Workshop = charms/jewelry")]
     [SerializeField] private CraftingStation station;
 
     public IReadOnlyList<Ingredient> Ingredients => ingredients;

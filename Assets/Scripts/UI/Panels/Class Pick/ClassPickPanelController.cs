@@ -34,7 +34,7 @@ public class ClassPickPanelController : BasePanelController
     private bool goldDirty;
 
     private VisualElement cards, confirmCoin;
-    private Label sub, confirmLabel, confirmCost;
+    private Label confirmLabel, confirmCost;
     private Button confirm;
     private readonly List<(ClassLine line, VisualElement card)> cardViews = new();
 
@@ -73,7 +73,6 @@ public class ClassPickPanelController : BasePanelController
         if (panel.parent != null) panel.parent.pickingMode = PickingMode.Ignore;   // full-screen TemplateContainer
 
         cards = panel.Q("cp-cards");
-        sub = panel.Q<Label>("cp-sub");
         confirm = panel.Q<Button>("cp-confirm");
         confirmLabel = panel.Q<Label>("cp-confirm-label");
         confirmCoin = panel.Q("cp-confirm-coin");
@@ -118,10 +117,6 @@ public class ClassPickPanelController : BasePanelController
     {
         free = agent.NeedsPathPick;
         tier = free ? agent.CurrentRank : agent.CurrentRank + 1;
-        string name = !string.IsNullOrEmpty(agent.Identity?.firstName) ? agent.Identity.firstName : agent.gameObject.name;
-        sub.text = free
-            ? $"A free pick for a {AdventurerRank.Name(tier)} veteran"
-            : $"{name} is ready for their first promotion";
 
         picked = ClassLine.Novice;
         cards.Clear();

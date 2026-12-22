@@ -5,7 +5,7 @@ using UnityEngine.UIElements;
 /// Settings page — category list on the left, that category's controls on the right.
 /// Implements IBookPage; lives inside BookPanelController as tab 4 (the book's `settingsPage` field).
 /// Audio = SfxManager volumes (Master / Effects / Music, each a labelled slider + percent readout; the Effects
-/// slider ticks as it moves so the level is audible); Tips = the pointer switch (TutorialManager.ShowTips) and a reset.
+/// slider ticks as it moves so the level is audible); Graphics = Fullscreen toggle + Max FPS (DisplaySettings); Tips = the pointer switch (TutorialManager.ShowTips) and a reset.
 /// Styled by the .settings-* rules in BookPanel.uss.
 /// </summary>
 public class SettingsPageController : MonoBehaviour, IBookPage
@@ -44,7 +44,7 @@ public class SettingsPageController : MonoBehaviour, IBookPage
     // CATEGORIES
     // ═════════════════════════════════════════════
 
-    private static readonly string[] Categories = { "Audio", "Tips" };
+    private static readonly string[] Categories = { "Audio", "Graphics", "Tips" };
 
     private void BuildCategoryList()
     {
@@ -70,7 +70,7 @@ public class SettingsPageController : MonoBehaviour, IBookPage
         content = new VisualElement();
         content.AddToClassList("settings-content");
         rightPage.Add(content);
-        if (category == "Audio") BuildAudio(); else BuildTips();
+        if (category == "Audio") BuildAudio(); else if (category == "Graphics") BuildGraphics(); else BuildTips();
 
         if (categoryList == null) return;
         foreach (var child in categoryList.Children())
@@ -105,6 +105,37 @@ public class SettingsPageController : MonoBehaviour, IBookPage
     }
 
     private static string Percent(float v) => $"{Mathf.RoundToInt(v * 100f)}%";
+
+    // Borderless fullscreen (default) or a window; Max FPS = 30 / 60 / VSync (the background rate is fixed)
+    private void BuildGraphics()
+    {
+        var toggle = new Toggle("Fullscreen") { value = DisplaySettings.Fullscreen };
+        toggle.AddToClassList("settings-toggle");
+        toggle.style.marginBottom = 14;
+        toggle.RegisterValueChangedCallback(e => { DisplaySettings.SetFullscreen(e.newValue); SfxManager.Instance?.Play(SfxId.UiTick); });
+        content.Add(toggle);
+
+        var row = new VisualElement();
+        row.AddToClassList("settings-row");
+        var name = new Label("Max FPS");
+        name.AddToClassList("settings-row-label");
+        row.Add(name);
+        foreach (int fps in DisplaySettings.FpsOptions)
+        {
+            var b = new Button { text = fps < 0 ? "VSync" : fps.ToString(), userData = fps };
+            b.AddToClassList("settings-category-button");
+            b.AddToClassList("settings-choice");
+            b.clicked += () =>
+            {
+                DisplaySettings.MaxFps = fps;
+                SfxManager.Instance?.Play(SfxId.UiTick);
+                foreach (var c in row.Children()) c.EnableInClassList("settings-category-button--active", c.userData is int v && v == fps);
+            };
+            b.EnableInClassList("settings-category-button--active", fps == DisplaySettings.MaxFps);
+            row.Add(b);
+        }
+        content.Add(row);
+    }
 
     // Tutorial pointers; Reset brings them back
     private void BuildTips()

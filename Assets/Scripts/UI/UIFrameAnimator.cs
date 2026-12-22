@@ -115,6 +115,7 @@ public static class UIFrameAnimator
             // Schedule end-of-animation cleanup
             var endTask = target.schedule.Execute(() =>
             {
+                play.Pause();   // a late frame tick would otherwise land after the reset (dither left the badge on its blank last frame)
                 Active.Remove(target);
                 EndTasks.Remove(target);
                 if (target.panel == null) { onComplete?.Invoke(); return; }

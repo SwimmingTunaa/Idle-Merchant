@@ -7,9 +7,9 @@ using UnityEngine.SceneManagement;
 using UnityEngine.UIElements;
 
 /// <summary>
-/// Main menu: the guild book's closed cover over the paused, live guild (Pause_Panel.uxml). Opens on cold boot and
+/// Main menu: shop signs hanging on chains over the paused, live guild (Pause_Panel.uxml). Opens on cold boot and
 /// on Esc mid-game (UIManager.OnCancelPressed, same "Pause_Panel" id as the old pause board). Open = pause, HUD fades,
-/// camera eases in, cover slides in from the left; Continue reverses it and resumes time at the end. The first
+/// camera eases in and up (sky over the hall), signs drop in from the top; Continue reverses it and resumes time at the end. The first
 /// Continue of a session releases the welcome-back panel (<see cref="AfterContinue"/>).
 /// </summary>
 public class PauseMenuController : BasePanelController
@@ -19,17 +19,19 @@ public class PauseMenuController : BasePanelController
     [Header("Menu")]
     [Tooltip("Camera zoom while the menu is up (1.06 = 6% closer)")]
     [SerializeField] private float menuZoom = 1.06f;
+    [Tooltip("World units the camera rises while the menu is up (sky over the hall instead of the depths)")]
+    [SerializeField] private float menuRaise = 4.5f;
 
-    private const float OpenTime = 0.7f, CloseTime = 1.25f;
+    private const float OpenTime = 1.3f, CloseTime = 1.25f;
+    private const float DropStart = 0.15f, FallTime = 0.45f;
     private const int SettingsTab = 4;
 
-    private VisualElement book, shade, mainList, confirmList, continueButton;
-    private Label continueSub;
+    private VisualElement signs, shade, mainList, confirmList, continueButton;
     private VisualElement[] hud;
     private GameManager gameManager;
     private Camera cam;
     private float baseOrtho;
-    private AdventurerManager[] advManagers;
+    private Vector3 camBase;
     private bool instant;
     // Adventurers and porters are hidden behind the menu (the guild hall stays, workers keep working)
     private readonly HashSet<Renderer> hiddenRenderers = new HashSet<Renderer>();
@@ -67,11 +69,10 @@ public class PauseMenuController : BasePanelController
         base.Start();
         gameManager = GameManager.Instance;
         cam = Camera.main;
-        advManagers = FindObjectsByType<AdventurerManager>(FindObjectsInactive.Include);
 
         if (!continued && panel != null)
         {
-            instant = true;   // boot: the game appears already behind the cover
+            instant = true;   // boot: the game appears already behind the menu
             UIManager.Instance.OpenPanel(this);
         }
     }
@@ -86,7 +87,6 @@ public class PauseMenuController : BasePanelController
     void Update()
     {
         if (State == PanelState.Closed || State == PanelState.Closing) return;
-        RefreshContinueLine();
         // Every frame, not once per unit: the boot menu opens before the save restore spawns the roster, and a
         // unit's sprite parts are built after it spawns
         HideUnits(FindObjectsByType<AdventurerAgent>());
@@ -127,7 +127,6 @@ public class PauseMenuController : BasePanelController
         gameManager.PauseGame();
         ShowConfirm(false);
         continueButton.style.display = HasGuild ? DisplayStyle.Flex : DisplayStyle.None;
-        RefreshContinueLine();
         StartCoroutine(OpenAnimation());
         return true;
     }
@@ -138,12 +137,12 @@ public class PauseMenuController : BasePanelController
             return false;
 
         State = PanelState.Closing;
-        ShowUnits();   // the guild fills back up as the cover leaves
+        ShowUnits();   // the guild fills back up as the signs leave
         StartCoroutine(CloseAnimation());   // time resumes when the camera has settled
         return true;
     }
 
-    // Settings opens the book over the cover; the cover hides until the book closes
+    // Settings opens the book over the menu; the signs hide until the book closes
     public override void OnLoseFocus() => panel.style.display = DisplayStyle.None;
     public override void OnFocus() => panel.style.display = DisplayStyle.Flex;
 
@@ -155,13 +154,16 @@ public class PauseMenuController : BasePanelController
         panel.style.display = DisplayStyle.Flex;
         panel.style.opacity = 1f;
         if (cam != null && baseOrtho <= 0f) baseOrtho = cam.orthographicSize;
+        // the camera sits still while paused (CameraScrollController lerps by Time.deltaTime), so the raise is ours
+        if (cam != null) camBase = cam.transform.position;
 
-        if (!instant)
-            for (float e = 0f; e < OpenTime; e += GetDeltaTime())
-            {
-                Pose(Seg(e, 0.15f, 0.55f), Seg(e, 0f, OpenTime), Seg(e, 0f, 0.3f));
-                yield return null;
-            }
+        // the signs always drop; on boot the camera and HUD are already in place (the game appears behind the menu).
+        // Steps capped at 1/30 s so a boot hitch can't skip the fall
+        for (float e = 0f; e < OpenTime; e += Mathf.Min(GetDeltaTime(), 1f / 30f))
+        {
+            Pose(Drop(e), instant ? 1f : Seg(e, 0f, 0.7f), instant ? 1f : Seg(e, 0f, 0.3f));
+            yield return null;
+        }
         instant = false;
         Pose(1f, 1f, 1f);
 
@@ -171,7 +173,7 @@ public class PauseMenuController : BasePanelController
 
     protected override IEnumerator CloseAnimation()
     {
-        // book slides off → camera eases into the game view → HUD fades in → time resumes
+        // signs pull up → camera eases into the game view → HUD fades in → time resumes
         for (float e = 0f; e < CloseTime; e += GetDeltaTime())
         {
             Pose(1f - Seg(e, 0f, 0.55f), 1f - Seg(e, 0.25f, 0.9f), 1f - Seg(e, 0.9f, 0.35f));
@@ -194,17 +196,29 @@ public class PauseMenuController : BasePanelController
         }
     }
 
+    /// <summary>Heavy fall: accelerates down (t²), lands, then the chains stretch past rest and spring back,
+    /// dying out. Above 1 = below the resting spot.</summary>
+    private static float Drop(float e)
+    {
+        float t = (e - DropStart) / FallTime;
+        if (t < 1f) return t <= 0f ? 0f : t * t;
+        float u = e - DropStart - FallTime;
+        return 1f + 0.03f * Mathf.Exp(-7f * u) * Mathf.Sin(u * Mathf.PI * 2f * 3.2f);
+    }
+
     private static float Seg(float e, float start, float duration) =>
         Mathf.SmoothStep(0f, 1f, Mathf.Clamp01((e - start) / duration));
 
-    /// <summary>1 = menu fully up: cover in place, camera zoomed, HUD hidden.</summary>
+    /// <summary>1 = menu fully up: signs hanging, camera zoomed and raised, HUD hidden.</summary>
     private void Pose(float cover, float zoom, float hudHidden)
     {
-        book.style.translate = new Translate(Length.Percent(-140f * (1f - cover)), 0f);
-        book.style.rotate = new Rotate(Angle.Degrees(-6f * (1f - cover)));
+        signs.style.translate = new Translate(0f, Length.Percent(-110f * (1f - cover)));
         shade.style.opacity = cover;
         if (cam != null && baseOrtho > 0f)
+        {
             cam.orthographicSize = baseOrtho / Mathf.Lerp(1f, menuZoom, zoom);
+            cam.transform.position = camBase + Vector3.up * (menuRaise * zoom);
+        }
         foreach (var el in hud)
             if (el != null) el.style.opacity = 1f - hudHidden;
     }
@@ -224,13 +238,19 @@ public class PauseMenuController : BasePanelController
             return;
         }
 
-        book = panel.Q("menu-book");
+        signs = panel.Q("menu-signs");
+        foreach (var l in panel.Query<Label>(className: "menu-sign-text").ToList())   // list first: we insert as we go
+        {
+            var shadow = new Label(l.text) { pickingMode = PickingMode.Ignore };
+            shadow.AddToClassList("menu-sign-text");
+            shadow.AddToClassList("menu-sign-shadow");
+            l.parent.Insert(l.parent.IndexOf(l), shadow);
+        }
         shade = panel.Q("menu-shade");
         shade.generateVisualContent += DrawShade;
         mainList = panel.Q("menu-main");
         confirmList = panel.Q("menu-confirm");
         continueButton = panel.Q("continue-button");
-        continueSub = panel.Q<Label>("continue-sub");
         hud = new[] { root.Q("TopNavigation"), root.Q("MilestoneTracker"), root.Q("hud-left") };
 
         panel.Q<Button>("continue-button").clicked += Continue;
@@ -245,7 +265,7 @@ public class PauseMenuController : BasePanelController
         if (panel.parent != null) panel.parent.style.display = DisplayStyle.None;
     }
 
-    // Warm dark wash on the left (cover in shadow, guild lit on the right): vertex-coloured quads, alpha .75 → .4 → 0
+    // Warm dark wash on the left (signs in shadow, guild lit on the right): vertex-coloured quads, alpha .75 → .4 → 0
     private static readonly (float x, float a)[] ShadeStops = { (0f, 0.75f), (0.4f, 0.4f), (0.62f, 0f) };
 
     private static void DrawShade(MeshGenerationContext ctx)
@@ -279,7 +299,7 @@ public class PauseMenuController : BasePanelController
     private void OnNewGuildClicked()
     {
         if (HasGuild) ShowConfirm(true);
-        else Continue();   // first launch: the fresh guild is already behind the cover
+        else Continue();   // first launch: the fresh guild is already behind the menu
     }
 
     private void ShowConfirm(bool on)
@@ -288,14 +308,6 @@ public class PauseMenuController : BasePanelController
         confirmList.style.display = on ? DisplayStyle.Flex : DisplayStyle.None;
     }
 
-    private void RefreshContinueLine()
-    {
-        int units = 0;
-        foreach (var m in advManagers)
-            if (m != null) units += m.GetTotalCount();
-        int gold = Inventory.Instance != null ? Inventory.Instance.Gold : 0;
-        continueSub.text = $"{AnimatedNumberUITK.Abbrev(gold)} gold · {units} adventurer{(units == 1 ? "" : "s")}";
-    }
 
     /// <summary>
     /// Wipes the save and reboots the scene from scratch: everything in DontDestroyOnLoad (the singletons and the

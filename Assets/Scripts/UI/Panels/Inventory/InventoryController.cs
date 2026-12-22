@@ -44,10 +44,10 @@ public class InventoryController : MonoBehaviour, IBookPage
     private VisualElement forsaleStamp;
     private VisualElement stampAnim;
     private Label itemValueLabel;
-    private Label reserveCountLabel;
+    private TextField reserveCountField;          // KEEP floor — typeable, may sit above today's stock
     private VisualElement reserveUpButton;
     private VisualElement reserveDownButton;
-    private Label shipCountLabel;                 // "ship above N" ceiling — the caravan hauls the excess off (0 = off)
+    private TextField shipCountField;             // "ship above N" ceiling — the caravan hauls the excess off (0 = off, shown —)
     private VisualElement shipUpButton, shipDownButton;
     private int holdReps;
     private IVisualElementScheduledItem reserveHoldRepeat;
@@ -92,10 +92,12 @@ public class InventoryController : MonoBehaviour, IBookPage
         // Stampanim lives at page-root level (sibling of right-content) so it overlays the whole page.
         stampAnim = (rightPage.parent ?? rightPage).Q<VisualElement>("Stampanim");
         itemValueLabel = rightPage.Q<Label>("item-value");
-        reserveCountLabel = rightPage.Q<Label>("reserve-count");
+        reserveCountField = rightPage.Q<TextField>("reserve-count");
+        HookCountField(reserveCountField, false);
         reserveUpButton = rightPage.Q<VisualElement>("reserve-up");
         reserveDownButton = rightPage.Q<VisualElement>("reserve-down");
-        shipCountLabel = rightPage.Q<Label>("ship-count");
+        shipCountField = rightPage.Q<TextField>("ship-count");
+        HookCountField(shipCountField, true);
         shipUpButton = rightPage.Q<VisualElement>("ship-up");
         shipDownButton = rightPage.Q<VisualElement>("ship-down");
         if (shipUpButton != null)
@@ -190,8 +192,9 @@ public class InventoryController : MonoBehaviour, IBookPage
         StopReserveHold();
         forsaleStamp?.Stop();
         stampAnim?.Stop();
-        forsaleBadge = null; forsaleLabel = null; forsaleStamp = null; stampAnim = null; itemValueLabel = null; reserveCountLabel = null;
-        reserveUpButton = null; reserveDownButton = null; shipCountLabel = null; shipUpButton = null; shipDownButton = null;
+        UIManager.Typing = false;   // a field hidden with focus never sends FocusOut
+        forsaleBadge = null; forsaleLabel = null; forsaleStamp = null; stampAnim = null; itemValueLabel = null; reserveCountField = null;
+        reserveUpButton = null; reserveDownButton = null; shipCountField = null; shipUpButton = null; shipDownButton = null;
         itemSlots.Clear();
         selectedItem = null;
     }
@@ -325,8 +328,8 @@ public class InventoryController : MonoBehaviour, IBookPage
         if (forsaleLabel != null) { forsaleLabel.text = "Not For Sale"; forsaleLabel.style.display = DisplayStyle.Flex; }
         if (forsaleStamp != null) forsaleStamp.style.display = DisplayStyle.None;
         if (itemValueLabel != null) itemValueLabel.text = "—";
-        if (reserveCountLabel != null) reserveCountLabel.text = "0";
-        if (shipCountLabel != null) shipCountLabel.text = "—";
+        ShowCount(reserveCountField, 0);
+        ShowCount(shipCountField, 0);
         foreach (var kvp in itemSlots) kvp.Value.RemoveFromClassList("item-slot-selected");
     }
 
@@ -456,16 +459,8 @@ public class InventoryController : MonoBehaviour, IBookPage
         if (forsaleLabel != null) forsaleLabel.style.display = isForSale ? DisplayStyle.None : DisplayStyle.Flex;
         if (forsaleStamp != null) forsaleStamp.style.display = isForSale ? DisplayStyle.Flex : DisplayStyle.None;
         if (itemValueLabel != null) itemValueLabel.text = $"{item.sellPrice}";
-        if (reserveCountLabel != null) reserveCountLabel.text = $"{reserved}";
-        var craftLabel = detailPanel.Q<Label>("craft-reserve");   // pinned recipes' inputs, held back from sale on top of KEEP
-        if (craftLabel != null)
-        {
-            int craft = CraftingManager.Instance != null ? CraftingManager.Instance.ReservedFor(item) : 0;
-            craftLabel.style.display = craft > 0 ? DisplayStyle.Flex : DisplayStyle.None;
-            craftLabel.text = $"CRAFT {craft}";
-        }
-        int ceiling = Inventory.Instance.GetCeiling(item);
-        if (shipCountLabel != null) shipCountLabel.text = ceiling > 0 ? $"{ceiling}" : "—";
+        ShowCount(reserveCountField, reserved);
+        ShowCount(shipCountField, Inventory.Instance.GetCeiling(item));
     }
 
     // ═════════════════════════════════════════════
@@ -541,11 +536,43 @@ public class InventoryController : MonoBehaviour, IBookPage
         if (selectedItem == null) return;
         var inv = Inventory.Instance;
         int current = ship ? inv.GetCeiling(selectedItem) : inv.GetFloor(selectedItem);
-        // a ceiling may sit above today's stock ("ship once it passes 200"); a floor can't exceed it
-        int next = ship ? Mathf.Max(0, current + delta) : Mathf.Clamp(current + delta, 0, SalesManager.Instance.GetTotalStock(selectedItem));
-        if (next == current) return;
-        if (ship) inv.SetCeiling(selectedItem, next); else inv.SetFloor(selectedItem, next);
+        Set(Mathf.Max(0, current + delta), ship);   // both may sit above today's stock ("keep 100 once I have them")
+    }
+
+    private void Set(int value, bool ship)
+    {
+        if (selectedItem == null) return;
+        var inv = Inventory.Instance;
+        value = Mathf.Clamp(value, 0, MaxCount);
+        if (value == (ship ? inv.GetCeiling(selectedItem) : inv.GetFloor(selectedItem))) { UpdateDetailPanel(selectedItem); return; }
+        if (ship) inv.SetCeiling(selectedItem, value); else inv.SetFloor(selectedItem, value);
         IncrementalUpdateItem(selectedItem);
+    }
+
+    // Typed counts commit on Enter / click-away (is-delayed); anything but digits is dropped, empty = 0 (off).
+    // While a field has focus, UIManager.Typing keeps the number keys from changing game speed.
+    private const int MaxCount = 999999;
+
+    private void HookCountField(TextField field, bool ship)
+    {
+        if (field == null || field.userData != null) return;   // the page's elements outlive OnPageHidden: hook once
+        field.userData = true;
+        field.RegisterValueChangedCallback(e =>
+        {
+            var digits = new string(System.Linq.Enumerable.ToArray(System.Linq.Enumerable.Where(e.newValue ?? "", char.IsDigit)));
+            Set(digits.Length == 0 ? 0 : int.Parse(digits), ship);
+            if (selectedItem != null) ShowCount(field, ship ? Inventory.Instance.GetCeiling(selectedItem) : Inventory.Instance.GetFloor(selectedItem), true);   // tidy "007" → "7"
+        });
+        field.RegisterCallback<FocusInEvent>(_ => UIManager.Typing = true);
+        field.RegisterCallback<FocusOutEvent>(_ => UIManager.Typing = false);
+    }
+
+    // never rewrites a field mid-typing; a ceiling of 0 reads "—" (off)
+    private static void ShowCount(TextField field, int value, bool force = false)
+    {
+        if (field == null || (!force && field.focusController?.focusedElement == field)) return;
+        bool dash = value == 0 && field.name == "ship-count";
+        field.SetValueWithoutNotify(dash ? "—" : value.ToString());
     }
 
     // Big stamp-slam overlay (Stampanim) — plays the Stamp sheet across the right page when

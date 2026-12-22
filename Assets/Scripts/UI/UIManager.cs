@@ -32,6 +32,9 @@ public class UIBinding
 
 public class UIManager : PersistentSingleton<UIManager>
 {
+    /// <summary>A text field has keyboard focus (Inventory KEEP / SHIP ABOVE): number-key hotkeys stand down.</summary>
+    public static bool Typing;
+
 
     [SerializeField] private UIDocument uiDocument;
 
@@ -98,6 +101,7 @@ public class UIManager : PersistentSingleton<UIManager>
 
         SetUpClickUpgradeButton();
         SetUpUnitsBadge();
+        SetUpGuildBadge();
         RefreshGuildName();
         goldRateLabel = uiDocument != null ? uiDocument.rootVisualElement?.Q<Label>("gold-rate-label") : null;
         goldRateLabel?.schedule.Execute(RefreshGoldRate).Every(1000);
@@ -328,6 +332,36 @@ public class UIManager : PersistentSingleton<UIManager>
             star.EnableInClassList("star-filled", i <= currentStars);
             star.EnableInClassList("star-empty", i > currentStars);
         }
+    }
+
+    // ═════════════════════════════════════════════
+    // GUILD FLAG — coin badge + wiggle while any Guild page upgrade / shop level is buyable
+    // ═════════════════════════════════════════════
+
+    /// <summary>Any Guild page buy button would be enabled (refreshed once a second; the tutorial's flag pointer reads it).</summary>
+    public bool GuildUpgradeAffordable { get; private set; }
+    private GuildUpgradeDef[] guildUpgrades;
+
+    private void SetUpGuildBadge()
+    {
+        var badge = uiDocument != null ? uiDocument.rootVisualElement?.Q("guild-badge") : null;
+        if (badge == null) return;
+        guildUpgrades = Resources.LoadAll<GuildUpgradeDef>("Guild Upgrades");
+        // ponytail: 1 s poll — gold, materials and stars all gate it; ~30 cheap checks
+        badge.schedule.Execute(() =>
+        {
+            GuildUpgradeAffordable = AnyGuildUpgradeAffordable();
+            SetBoardBadge(badge, GuildUpgradeAffordable, GuildUpgradeAffordable);
+        }).Every(1000);
+    }
+
+    private bool AnyGuildUpgradeAffordable()
+    {
+        var pm = ProgressionManager.Instance;
+        if (pm == null || Inventory.Instance == null) return false;
+        if (pm.CanBuyShopLevel(ShopUpgrade.Counter) || pm.CanBuyShopLevel(ShopUpgrade.Shelves)) return true;
+        foreach (var u in guildUpgrades) if (pm.CanPurchaseUpgrade(u)) return true;
+        return false;
     }
 
     // ═════════════════════════════════════════════

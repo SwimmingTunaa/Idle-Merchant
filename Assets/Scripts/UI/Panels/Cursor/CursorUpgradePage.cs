@@ -116,7 +116,6 @@ public class CursorUpgradePage : MonoBehaviour, IBookPage
             cost: () => clicker.AOEUpgradeCost,
             maxed: () => clicker.AOEMaxed,
             buy: () => clicker.TryBuyAOEUpgrade(),
-            substat: "clicks damage nearby mobs",
             starRequirement: clicker.AOEStarRequirement,
             unlocked: () => clicker.AOEUnlocked);
 
@@ -125,7 +124,6 @@ public class CursorUpgradePage : MonoBehaviour, IBookPage
             cost: () => clicker.AutoClickUpgradeCost,
             maxed: () => clicker.AutoClickMaxed,
             buy: () => clicker.TryBuyAutoClickUpgrade(),
-            substat: "auto-clicks a random mob",
             starRequirement: clicker.AutoClickStarRequirement,
             unlocked: () => clicker.AutoClickUnlocked);
 
@@ -134,7 +132,6 @@ public class CursorUpgradePage : MonoBehaviour, IBookPage
             cost: () => clicker.AutoCollectUpgradeCost,
             maxed: () => clicker.AutoCollectMaxed,
             buy: () => clicker.TryBuyAutoCollectUpgrade(),
-            substat: "auto-collects nearby loot",
             starRequirement: clicker.AutoCollectStarRequirement,
             unlocked: () => clicker.AutoCollectUnlocked);
     }
@@ -167,15 +164,12 @@ public class CursorUpgradePage : MonoBehaviour, IBookPage
     }
 
     /// <summary>Card with a stat line and a buy button. Pass unlocked (+ starRequirement) for a star-gated
-    /// card that shows a lock pill until the gate opens; substat null hides the substat line.</summary>
+    /// card that shows a lock pill until the gate opens.</summary>
     private void AddBuyableCard(VisualElement list, string name, Sprite icon,
         System.Func<string> stat, System.Func<int> cost, System.Func<bool> maxed, System.Func<bool> buy,
-        string substat = null, int starRequirement = 0, System.Func<bool> unlocked = null)
+        int starRequirement = 0, System.Func<bool> unlocked = null)
     {
         var card = NewCard(list, name, icon);
-        var substatLabel = card.Q<Label>("card-substat");
-        if (substat != null) substatLabel.text = substat;
-        else substatLabel.style.display = DisplayStyle.None;
         card.Q<Label>("card-lock-label").text = $"Unlocks at {starRequirement}";
 
         var root = card.Q<VisualElement>("card-root");

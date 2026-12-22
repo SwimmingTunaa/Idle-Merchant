@@ -11,7 +11,6 @@
             <ui:Button name="cp-close" class="cp-close">
                 <ui:Label text="X" picking-mode="Ignore" class="cp-close__x" />
             </ui:Button>
-            <ui:Label name="cp-sub" text="Olwen is ready for their first promotion" class="cp-sub" />
             <ui:VisualElement name="cp-cards" class="cp-cards" />
             <ui:Button name="cp-confirm" class="btn-disabled cp-confirm">
                 <ui:Label name="cp-confirm-label" text="Pick a class" picking-mode="Ignore" class="btn-label" />

@@ -6,7 +6,8 @@ using UnityEngine;
 
 /// <summary>
 /// The tutorial (TUTORIAL_DESIGN.md): world pointers on the 1★ milestone chain (click cues over mobs / drops, the
-/// LMB glyph by the hiring sign). Polled twice a second; counts ride <c>SaveData.tutorial</c>, an older save without the
+/// LMB glyph by the hiring sign; once a crafting station is owned and nothing is pinned yet, the pointer over the station
+/// and a glyph on the Workshop panel's first empty slot). Polled twice a second; counts ride <c>SaveData.tutorial</c>, an older save without the
 /// chunk has nothing to learn. Scene singleton under System/.
 /// </summary>
 public class TutorialManager : MonoBehaviour
@@ -25,13 +26,14 @@ public class TutorialManager : MonoBehaviour
     public int ClickKills, ClickPickups;
     public bool BoardOpened => done.Contains("board");
 
-    private readonly HashSet<string> done = new();   // saved: "board" = the hiring board was opened once
+    private readonly HashSet<string> done = new();   // saved: "board" = the hiring board was opened once, "recipe" = a recipe was pinned
+    private WorkshopProp[] stations;
     private float poll;
 
     private ClickerManager clicker;
     private TextMeshPro pointer;
     private Transform pointerTarget;
-    private UnityEngine.UIElements.VisualElement signCue;
+    private UnityEngine.UIElements.VisualElement signCue, flagCue;
 
     // ═════════════════════════════════════════════
     // LIFECYCLE
@@ -42,6 +44,7 @@ public class TutorialManager : MonoBehaviour
     void Start()
     {
         clicker = FindAnyObjectByType<ClickerManager>();
+        stations = FindObjectsByType<WorkshopProp>(FindObjectsInactive.Include, FindObjectsSortMode.None);
         if (SaveManager.NewGame) PauseMenuController.AfterContinue(ColdOpen);
     }
 
@@ -77,6 +80,8 @@ public class TutorialManager : MonoBehaviour
         if (s == null)
         {
             done.Add("board");
+            done.Add("guild");
+            done.Add("recipe");
             ClickKills = ClickPickups = HintCount;
             return;
         }
@@ -132,8 +137,54 @@ public class TutorialManager : MonoBehaviour
     {
         if ((poll += Time.unscaledDeltaTime) < PollEvery) return;
         poll = 0f;
-        pointerTarget = PointerWanted ? PickPointerTarget() : null;
+        if (!done.Contains("recipe") && AnyPinned()) done.Add("recipe");
+        pointerTarget = PointerWanted ? PickPointerTarget() : RecipeCueWanted ? OwnedStation() : null;
         UpdateSignCue();
+        UpdateFlagCue();
+    }
+
+    // ═════════════════════════════════════════════
+    // CRAFTING: click the station, then an empty slot
+    // ═════════════════════════════════════════════
+
+    /// <summary>A station is owned and no recipe has ever been pinned: the world pointer goes over the station and the
+    /// Workshop panel puts a glyph on its first empty slot (<see cref="AddCue"/>). Ends for good once one is pinned.</summary>
+    public bool RecipeCueWanted => ShowTips && !done.Contains("recipe") && OwnedStation() != null && !AnyPinned();
+
+    private static bool AnyPinned()
+    {
+        var cm = CraftingManager.Instance;
+        if (cm == null) return false;
+        foreach (CraftingStation s in Enum.GetValues(typeof(CraftingStation)))
+            foreach (var r in cm.GetSlots(s)) if (r != null) return true;
+        return false;
+    }
+
+    // the owned station's click box (the pointer sits on its top edge), else null
+    private Transform OwnedStation()
+    {
+        var cm = CraftingManager.Instance;
+        if (cm == null || stations == null) return null;
+        foreach (var p in stations)
+            if (p != null && cm.IsStationOwned(p.Station))
+            {
+                var box = p.GetComponentInChildren<BoxCollider2D>(true);
+                return box != null ? box.transform : p.transform;
+            }
+        return null;
+    }
+
+    // The LMB glyph beside the guild flag: while a Guild page upgrade is affordable, until the Guild page is opened once.
+    private void UpdateFlagCue()
+    {
+        bool want = ShowTips && !done.Contains("guild") && UIManager.Instance != null && UIManager.Instance.GuildUpgradeAffordable;
+        if (flagCue == null)
+        {
+            if (!want) return;
+            flagCue = MakeCue("guild-button", "tut-cue--flag");
+            if (flagCue == null) return;
+        }
+        flagCue.style.display = want ? UnityEngine.UIElements.DisplayStyle.Flex : UnityEngine.UIElements.DisplayStyle.None;
     }
 
     // The LMB glyph beside the hiring sign's badge: from "Earn 2,500 gold" reached until the board is opened once.
@@ -144,16 +195,8 @@ public class TutorialManager : MonoBehaviour
         if (signCue == null)
         {
             if (!want) return;
-            var ui = FindAnyObjectByType<UIManager>();
-            var button = ui != null ? ui.GetComponent<UnityEngine.UIElements.UIDocument>()?.rootVisualElement?.Q("hiring-board-button") : null;
-            if (button == null) return;
-            signCue = new UnityEngine.UIElements.VisualElement { name = "tut-sign-cue", pickingMode = UnityEngine.UIElements.PickingMode.Ignore };
-            signCue.AddToClassList("tut-cue");
-            var lmb = Resources.Load<Sprite>("Sprite Assets/LMB");
-            if (lmb != null) signCue.style.backgroundImage = new UnityEngine.UIElements.StyleBackground(lmb);
-            button.Add(signCue);
-            int step = 0;
-            signCue.schedule.Execute(() => signCue.style.translate = new UnityEngine.UIElements.Translate(0f, -Mathf.Abs(Mathf.Sin(step++ * 0.25f)) * 6f)).Every(50);
+            signCue = MakeCue("hiring-board-button", null);
+            if (signCue == null) return;
         }
         signCue.style.display = want ? UnityEngine.UIElements.DisplayStyle.Flex : UnityEngine.UIElements.DisplayStyle.None;
     }
@@ -161,6 +204,28 @@ public class TutorialManager : MonoBehaviour
     // ═════════════════════════════════════════════
     // HELPERS
     // ═════════════════════════════════════════════
+
+    /// <summary>A bobbing LMB glyph added to a top-bar button (null if the button isn't there yet).</summary>
+    private UnityEngine.UIElements.VisualElement MakeCue(string buttonName, string extraClass)
+    {
+        var ui = FindAnyObjectByType<UIManager>();
+        var button = ui != null ? ui.GetComponent<UnityEngine.UIElements.UIDocument>()?.rootVisualElement?.Q(buttonName) : null;
+        return button != null ? AddCue(button, extraClass) : null;
+    }
+
+    /// <summary>A bobbing LMB glyph (.tut-cue, MainUI.uss) added to any element; extraClass places it.</summary>
+    public static UnityEngine.UIElements.VisualElement AddCue(UnityEngine.UIElements.VisualElement host, string extraClass)
+    {
+        var cue = new UnityEngine.UIElements.VisualElement { pickingMode = UnityEngine.UIElements.PickingMode.Ignore };
+        cue.AddToClassList("tut-cue");
+        if (extraClass != null) cue.AddToClassList(extraClass);
+        var lmb = Resources.Load<Sprite>("Sprite Assets/LMB");
+        if (lmb != null) cue.style.backgroundImage = new UnityEngine.UIElements.StyleBackground(lmb);
+        host.Add(cue);
+        int step = 0;
+        cue.schedule.Execute(() => cue.style.translate = new UnityEngine.UIElements.Translate(0f, -Mathf.Abs(Mathf.Sin(step++ * 0.25f)) * 6f)).Every(50);
+        return cue;
+    }
 
     private static bool Reached(ProgressionManager pm, string milestone)
     {

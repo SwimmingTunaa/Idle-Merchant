@@ -98,7 +98,23 @@
 #reserve-count,
 #ship-count { color: var(--color-text-secondary); }
 #reserve-count,
-#ship-count { flex-grow: 1; -unity-text-align: middle-right; margin-right: 10px; }   /* number sits by the arrows, whatever the caption's width */
+#ship-count { flex-grow: 1; -unity-text-align: middle-right; margin: 0 10px 0 8px; padding: 0; }   /* number sits by the arrows, whatever the caption's width */
+/* KEEP / SHIP ABOVE counts are typeable (TextField, commits on Enter or click-away): the input drawn as plain number,
+   a faint wash while focused */
+.count-field .unity-base-text-field__input {
+    background-color: rgba(0, 0, 0, 0);
+    border-width: 0;
+    padding: 0 4px;
+    margin: 0;
+    -unity-text-align: middle-right;
+    cursor: text;
+}
+.count-field:focus .unity-base-text-field__input { background-color: rgba(255, 255, 255, 0.4); }
+.count-field TextElement {
+    font-size: 40px;
+    -unity-font-definition: var(--font-body);
+    color: var(--color-text-secondary);
+}
 #reserve-stepper,
 #ship-stepper { background-color: var(--primary-200); }
 #reserve-up,

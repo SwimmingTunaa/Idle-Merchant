@@ -4,32 +4,35 @@ using UnityEngine.UIElements;
 
 /// <summary>
 /// Workshop panel (WorkshopPanel.uxml, instanced in MainUI.uxml) — opened by clicking a station prop in the guild.
-/// Stone wall + timber beam, the prop's big hero frames at 3× as the hero (cold frame while unowned), a row of iron-plate
-/// slots and a "+ Slot" buy button. Clicking a slot drops a themed "Assign recipe" list of the station's recipes
-/// (+ "Clear slot"); a click anywhere else closes it. Mock: scratchpad/crafting-mock/crafting.html (.wpanel).
+/// The station's wall (stone / timber / plum, per-station USS class) with the prop's hero frames lit in the middle of its
+/// left side (tinted glow behind; cold frame while unowned) and a wooden board of work orders on the right: one parchment per slot (icon in its progress ring, stock,
+/// ingredient chips red when short, a SHORT / FULL stamp when stopped), a dark recess per empty slot and a "+ Slot"
+/// recess with its gold + material cost. A slot click opens the recipe picker (a smaller board over a shade; + Clear
+/// slot). Mock: claude.ai artifact "Forging station panel".
 /// </summary>
 public class WorkshopPanelController : BasePanelController
 {
     public override string PanelID => "WorkshopPanel";
 
     private const int TickMs = 100;
-    private const float HeroScale = 3f;
     private const float HeroFps = 6f;
+    private const float HeroMaxW = 400f, HeroMaxH = 480f;   // the stage left of the board
 
-    private class SlotView { public StatusFrame frame; public VisualElement plate; }
-    private class DropRow { public RecipeDef recipe; public StatusFrame frame; public Label state; }
+    private class Chip { public RecipeDef.Ingredient ing; public VisualElement el; }
+    private class OrderView { public StatusFrame frame; public Label stock, stamp; public readonly List<Chip> chips = new(); }
+    private class PickRow { public readonly List<Chip> chips = new(); }
 
     private WorkshopProp prop;
     private CraftingStation station;
-    private int openSlot = -1;
+    private int pickSlot = -1;
 
-    private VisualElement card, hero, heroProp, slotRow, drop;
-    private Label title, lockedMsg;
+    private VisualElement card, hero, heroProp, glow, slotList, shade, pick, pickList;
+    private Label title, titleShadow, lockedMsg, pickTitle;
     private Button buyButton;
     private Label buyCost;
     private VisualElement buyMat;
-    private readonly List<SlotView> slotViews = new();
-    private readonly List<DropRow> dropRows = new();
+    private readonly Dictionary<int, OrderView> orders = new();
+    private readonly List<PickRow> pickRows = new();
     private IVisualElementScheduledItem tick;
 
     void Awake()
@@ -70,19 +73,22 @@ public class WorkshopPanelController : BasePanelController
         card = panel.Q("wp-card");
         hero = panel.Q("wp-hero");
         heroProp = panel.Q("wp-hero-prop");
-        slotRow = panel.Q("wp-slots");
-        drop = panel.Q("wp-drop");
+        glow = panel.Q("wp-glow");
+        slotList = panel.Q("wp-slots");
+        shade = panel.Q("wp-shade");
+        pick = panel.Q("wp-pick");
+        pickList = panel.Q("wp-pick-list");
         title = panel.Q<Label>("wp-title");
+        titleShadow = panel.Q<Label>("wp-title-shadow");
         lockedMsg = panel.Q<Label>("wp-locked");
+        pickTitle = panel.Q<Label>("wp-pick-title");
         panel.Q<Button>("wp-close").clicked += () => UIManager.Instance.ClosePanel(this);
 
-        // Any press outside the open dropdown (and not on a slot, which toggles it itself) closes it
+        // Any press outside the open picker closes it (the shade covers the board, so slots can't be hit under it)
         panel.RegisterCallback<PointerDownEvent>(e =>
         {
-            if (openSlot < 0 || e.target is not VisualElement t) return;
-            if (drop.Contains(t)) return;
-            foreach (var v in slotViews) if (v.plate.Contains(t)) return;
-            CloseDrop();
+            if (pickSlot < 0 || e.target is not VisualElement t || pick.Contains(t)) return;
+            ClosePick();
         }, TrickleDown.TrickleDown);
 
         tick = panel.schedule.Execute(Tick).Every(TickMs);
@@ -101,7 +107,7 @@ public class WorkshopPanelController : BasePanelController
     {
         GameSignals.OnCraftingConfigChanged -= Rebuild;
         ProgressionManager.OnUpgradePurchased -= OnUpgradePurchased;
-        CloseDrop();
+        ClosePick();
         tick.Pause();
     }
 
@@ -122,242 +128,272 @@ public class WorkshopPanelController : BasePanelController
     {
         var cm = CraftingManager.Instance;
         if (cm == null || prop == null) return;
-        CloseDrop();
+        ClosePick();
         bool owned = cm.IsStationOwned(station);
-        title.text = CraftingController.StationName(station);
+        title.text = titleShadow.text = CraftingController.StationName(station);
+        foreach (CraftingStation s in System.Enum.GetValues(typeof(CraftingStation)))   // per-station wall + glow (USS)
+            card.EnableInClassList("ws-card--" + s.ToString().ToLowerInvariant(), s == station);
 
         SizeHero();
         hero.style.backgroundImage = new StyleBackground(prop.HeroFrames[0]);
+        glow.style.display = owned ? DisplayStyle.Flex : DisplayStyle.None;
 
-        slotRow.Clear();
-        slotViews.Clear();
+        slotList.Clear();
+        orders.Clear();
         buyButton = null;
-        slotRow.style.display = owned ? DisplayStyle.Flex : DisplayStyle.None;
+        slotList.style.display = owned ? DisplayStyle.Flex : DisplayStyle.None;
         lockedMsg.style.display = owned ? DisplayStyle.None : DisplayStyle.Flex;
         lockedMsg.text = $"{CraftingController.StationName(station)} required";
         if (owned)
         {
             var slots = cm.GetSlots(station);
-            for (int i = 0; i < slots.Count; i++) slotRow.Add(BuildPlate(i, slots[i]));
-            slotRow.Add(BuildBuy());
+            for (int i = 0; i < slots.Count; i++) slotList.Add(slots[i] != null ? BuildOrder(i, slots[i]) : BuildEmpty(i));
+            slotList.Add(BuildBuy());
         }
         Tick();
     }
 
-    // The hero is the prop's big hero sprite at 3× (bottom-left), the side prop beside it — sized from the sprites
+    // The hero (+ side prop beside it) at the largest whole scale that fits the stage, centred there
     private void SizeHero()
     {
         var f = prop.HeroFrames[0].rect;
-        hero.style.width = f.width * HeroScale;
-        hero.style.height = f.height * HeroScale;
         var side = prop.HeroSideProp;
+        float sideW = side != null ? side.rect.width : 0f;
+        float scale = Mathf.Max(1f, Mathf.Floor(Mathf.Min(HeroMaxH / f.height, HeroMaxW / (f.width + sideW))));
+        hero.style.width = f.width * scale;
+        hero.style.height = f.height * scale;
+        hero.style.marginRight = sideW * scale;   // keeps hero + prop centred as a pair
         heroProp.style.display = side != null ? DisplayStyle.Flex : DisplayStyle.None;
-        hero.style.marginRight = (side != null ? side.rect.width * HeroScale + 4 : 0) + 18;
-        if (side == null) return;
-        heroProp.style.backgroundImage = new StyleBackground(side);
-        heroProp.style.width = side.rect.width * HeroScale;
-        heroProp.style.height = side.rect.height * HeroScale;
-        heroProp.style.left = f.width * HeroScale + 4;
+        if (side != null)
+        {
+            heroProp.style.backgroundImage = new StyleBackground(side);
+            heroProp.style.width = side.rect.width * scale;
+            heroProp.style.height = side.rect.height * scale;
+            heroProp.style.left = f.width * scale;
+        }
     }
 
-    private VisualElement BuildPlate(int index, RecipeDef r)
+    private VisualElement BuildOrder(int index, RecipeDef r)
     {
-        var plate = new VisualElement();
-        plate.AddToClassList("wp-slot");
-        var frame = new StatusFrame(48, 4, 34, 24, 26);
-        frame.AddToClassList("wp-frame");
-        if (r == null)
-        {
-            plate.AddToClassList("wp-slot--empty");
-            frame.AddToClassList("wp-frame--empty");
-            frame.Icon.Add(new Label("+") { pickingMode = PickingMode.Ignore });
-        }
-        else if (r.Output.icon != null) frame.Icon.style.backgroundImage = new StyleBackground(r.Output.icon);
-        plate.Add(frame);
-        var name = new Label(r != null ? r.Output.displayName : "Empty slot") { pickingMode = PickingMode.Ignore };
-        name.AddToClassList("wp-slot__name");
-        plate.Add(name);
-        plate.RegisterCallback<ClickEvent>(_ => ToggleDrop(index));
-        slotViews.Add(new SlotView { frame = frame, plate = plate });
-        return plate;
+        var view = new OrderView();
+        var row = new VisualElement();
+        row.AddToClassList("ws-order");
+
+        view.frame = new StatusFrame(88, 6, 48, 32, 36);
+        view.frame.AddToClassList("ws-frame");
+        if (r.Output.icon != null) view.frame.Icon.style.backgroundImage = new StyleBackground(r.Output.icon);
+        row.Add(view.frame);
+
+        var info = new VisualElement { pickingMode = PickingMode.Ignore };
+        info.AddToClassList("ws-order__info");
+        info.Add(Text(r.Output.displayName, "ws-order__name"));
+        view.stock = Text("", "ws-order__stock");
+        info.Add(view.stock);
+        row.Add(info);
+
+        row.Add(Chips(r, view.chips));
+
+        view.stamp = Text("", "ws-stamp");
+        row.Add(view.stamp);
+
+        row.RegisterCallback<ClickEvent>(_ => OpenPick(index));
+        orders[index] = view;
+        return row;
+    }
+
+    private VisualElement BuildEmpty(int index)
+    {
+        var b = new Button(() => OpenPick(index));
+        b.AddToClassList("ws-recess");
+        b.Add(Text("+", "ws-empty__box"));
+        b.Add(Text("Empty slot", "ws-empty__text"));
+        if (index == FirstEmpty() && TutorialManager.Instance != null && TutorialManager.Instance.RecipeCueWanted)
+            TutorialManager.AddCue(b, "tut-cue--slot");
+        return b;
+    }
+
+    private int FirstEmpty()
+    {
+        var slots = CraftingManager.Instance.GetSlots(station);
+        for (int i = 0; i < slots.Count; i++) if (slots[i] == null) return i;
+        return -1;
     }
 
     private VisualElement BuildBuy()
     {
-        var holder = new VisualElement();
-        holder.AddToClassList("wp-buy");
+        var cm = CraftingManager.Instance;
         buyButton = new Button(() =>
         {
             if (!CraftingManager.Instance.BuyStationSlot(station))
                 Debug.Log($"[WorkshopPanelController] Can't afford a {station} slot");
         });
-        buyButton.AddToClassList("btn-success");
-        buyButton.AddToClassList("wp-buy__btn");
-        buyButton.Add(new Label("+ Slot") { pickingMode = PickingMode.Ignore });
+        buyButton.AddToClassList("ws-recess");
+        buyButton.AddToClassList("ws-buy");
+        buyButton.Add(Text("+ Slot", "ws-buy__label"));
+        var price = new VisualElement { pickingMode = PickingMode.Ignore };
+        price.AddToClassList("ws-buy__price");
         var coin = new VisualElement { pickingMode = PickingMode.Ignore };
-        coin.AddToClassList("btn-coin");
-        coin.AddToClassList("wp-buy__coin");
-        buyButton.Add(coin);
-        buyCost = new Label { pickingMode = PickingMode.Ignore };
-        buyButton.Add(buyCost);
-        holder.Add(buyButton);
-        var cm = CraftingManager.Instance;
+        coin.AddToClassList("ws-buy__coin");
+        price.Add(coin);
+        buyCost = Text("", "ws-buy__cost");
+        price.Add(buyCost);
         buyMat = GuildUpgradePanel.MaterialChip(cm.GetSlotMaterial(station), cm.GetSlotMaterialCost(station));
-        buyMat.AddToClassList("wp-buy__mat");
-        holder.Add(buyMat);   // rebuilt on OnCraftingConfigChanged, so qty stays current
-        return holder;
+        price.Add(buyMat);   // rebuilt on OnCraftingConfigChanged, so qty stays current
+        buyButton.Add(price);
+        return buyButton;
+    }
+
+    // Ingredient chips: icon + "xN", red when the usable stock (above the floor, as crafting counts it) is short
+    private VisualElement Chips(RecipeDef r, List<Chip> into)
+    {
+        var row = new VisualElement { pickingMode = PickingMode.Ignore };
+        row.AddToClassList("ws-chips");
+        foreach (var ing in r.Ingredients)
+        {
+            var chip = GuildUpgradePanel.MaterialChip(ing.Item, ing.Qty);
+            chip.AddToClassList("ws-chip");
+            row.Add(chip);
+            into.Add(new Chip { ing = ing, el = chip });
+        }
+        return row;
+    }
+
+    private static Label Text(string text, string cls)
+    {
+        var l = new Label(text) { pickingMode = PickingMode.Ignore };
+        l.AddToClassList(cls);
+        return l;
     }
 
     // ═════════════════════════════════════════════
-    // DROPDOWN
+    // PICKER
     // ═════════════════════════════════════════════
 
-    private void ToggleDrop(int index)
+    private void OpenPick(int index)
     {
-        bool reopen = openSlot != index;
-        CloseDrop();
-        if (!reopen) return;
-        openSlot = index;
         var cm = CraftingManager.Instance;
         var slots = cm.GetSlots(station);
+        if (index >= slots.Count) return;
         var current = slots[index];
-
-        drop.Clear();
-        dropRows.Clear();
-        var head = new Label("ASSIGN RECIPE");
-        head.AddToClassList("wp-drop__head");
-        drop.Add(head);
+        pickSlot = index;
+        pickTitle.text = $"Slot {index + 1}";
+        pickList.Clear();
+        pickRows.Clear();
 
         foreach (var r in cm.GetAllRecipes())
         {
             if (r.Station != station) continue;
-            var row = Row(r.Output.icon, r.Output.displayName, out var frame, out var state);
-            row.EnableInClassList("wp-it--cur", r == current);
+            var view = new PickRow();
+            var row = new VisualElement();
+            row.AddToClassList("ws-order");
+            row.AddToClassList("ws-pick-row");
+            row.EnableInClassList("ws-pick-row--current", r == current);
+            var icon = new VisualElement { pickingMode = PickingMode.Ignore };
+            icon.AddToClassList("ws-pick-row__icon");
+            if (r.Output.icon != null) icon.style.backgroundImage = new StyleBackground(r.Output.icon);
+            row.Add(icon);
+            row.Add(Text(r.Output.displayName, "ws-order__name"));
+            row.Add(Chips(r, view.chips));
+            int other = -1;
+            for (int i = 0; i < slots.Count && other < 0; i++) if (i != index && slots[i] == r) other = i;
+            if (other >= 0) row.Add(Text($"slot {other + 1}", "ws-pick-row__tag"));
             var rr = r;
             row.RegisterCallback<ClickEvent>(_ => Assign(rr));
-            drop.Add(row);
-            dropRows.Add(new DropRow { recipe = r, frame = frame, state = state });
+            pickList.Add(row);
+            pickRows.Add(view);
         }
         if (current != null)
         {
-            var clear = Row(null, "Clear slot", out var frame, out _);
-            clear.AddToClassList("wp-it--rm");
-            frame.AddToClassList("wp-frame--empty");
-            clear.RegisterCallback<ClickEvent>(_ => Assign(null));
-            drop.Add(clear);
+            var clear = new Button(() => Assign(null));
+            clear.AddToClassList("ws-recess");
+            clear.AddToClassList("ws-pick-clear");
+            clear.Add(Text("Clear slot", "ws-empty__text"));
+            pickList.Add(clear);
         }
 
-        // Hang it under the clicked plate (card-local; the card doesn't clip, so it may overhang the bottom).
-        // A plate built this frame (or while the panel is still hidden) has no layout yet — place it once it has one.
-        var plate = slotViews[index].plate;
-        void Place()
-        {
-            var pos = plate.ChangeCoordinatesTo(card, Vector2.zero);
-            drop.style.left = pos.x - 6;
-            drop.style.top = pos.y + plate.layout.height + 6;
-            drop.style.minWidth = Mathf.Max(300f, plate.layout.width + 12);
-        }
-        if (plate.layout.height > 0) Place();
-        else
-        {
-            EventCallback<GeometryChangedEvent> once = null;
-            once = _ => { plate.UnregisterCallback(once); Place(); };
-            plate.RegisterCallback(once);
-        }
-        drop.style.display = DisplayStyle.Flex;
-        plate.AddToClassList("wp-slot--open");
-        RefreshDrop();
-    }
-
-    private VisualElement Row(Sprite icon, string text, out StatusFrame frame, out Label state)
-    {
-        var row = new VisualElement();
-        row.AddToClassList("wp-it");
-        frame = new StatusFrame(32, 3, 24, 16, 18);
-        frame.AddToClassList("wp-frame");
-        if (icon != null) frame.Icon.style.backgroundImage = new StyleBackground(icon);
-        row.Add(frame);
-        var name = new Label(text) { pickingMode = PickingMode.Ignore };
-        name.AddToClassList("wp-it__name");
-        row.Add(name);
-        state = new Label { pickingMode = PickingMode.Ignore };
-        state.AddToClassList("wp-it__state");
-        row.Add(state);
-        return row;
+        shade.style.display = DisplayStyle.Flex;
+        pick.style.display = DisplayStyle.Flex;
+        RefreshPick();
     }
 
     private void Assign(RecipeDef r)
     {
-        int slot = openSlot;
-        CloseDrop();
+        int slot = pickSlot;
+        ClosePick();
         if (slot >= 0) CraftingManager.Instance.AssignSlot(station, slot, r); // raises config changed → Rebuild
     }
 
-    private void CloseDrop()
+    private void ClosePick()
     {
-        if (openSlot >= 0 && openSlot < slotViews.Count) slotViews[openSlot].plate.RemoveFromClassList("wp-slot--open");
-        openSlot = -1;
-        dropRows.Clear();
-        if (drop != null) drop.style.display = DisplayStyle.None;
+        pickSlot = -1;
+        pickRows.Clear();
+        if (pick == null) return;
+        pick.style.display = DisplayStyle.None;
+        shade.style.display = DisplayStyle.None;
     }
 
     // ═════════════════════════════════════════════
-    // TICK — hero frames, slot sweeps, dropdown states, buy affordability
+    // TICK — hero frames, rings, stock, stamps, shortages, buy affordability
     // ═════════════════════════════════════════════
 
     private void Tick()
     {
         var cm = CraftingManager.Instance;
-        if (cm == null || prop == null) return;
+        var inv = Inventory.Instance;
+        if (cm == null || inv == null || prop == null) return;
         var frames = prop.HeroFrames;
         if (cm.IsStationOwned(station) && frames.Count > 1)
             hero.style.backgroundImage = new StyleBackground(frames[1 + (int)(Time.unscaledTime * HeroFps) % (frames.Count - 1)]);
 
-        for (int i = 0; i < slotViews.Count; i++)
+        var slots = cm.GetSlots(station);
+        foreach (var (i, view) in orders)
         {
-            var (st, p) = (cm.GetSlotState(station, i), cm.GetSlotProgress(station, i));
-            slotViews[i].frame.SetState(st switch
+            if (i >= slots.Count || slots[i] == null) continue;
+            var st = cm.GetSlotState(station, i);
+            view.frame.SetState(st switch
             {
                 CraftingManager.SlotState.Crafting => StatusFrame.State.Crafting,
                 CraftingManager.SlotState.AtCap => StatusFrame.State.Capped,
                 CraftingManager.SlotState.MissingMaterials => StatusFrame.State.Blocked,
                 _ => StatusFrame.State.Idle,
-            }, p);
+            }, cm.GetSlotProgress(station, i));
+            var output = slots[i].Output;
+            view.stock.text = $"{inv.Get(output.itemCategory, output):N0} in stock";
+            string stamp = st switch
+            {
+                CraftingManager.SlotState.MissingMaterials => "SHORT",
+                CraftingManager.SlotState.AtCap => "FULL",
+                _ => null,
+            };
+            view.stamp.text = stamp ?? "";
+            view.stamp.style.display = stamp != null ? DisplayStyle.Flex : DisplayStyle.None;
+            MarkShort(view.chips, inv);
         }
 
-        if (buyButton != null && Inventory.Instance != null)
+        if (buyButton != null)
         {
             int cost = cm.GetSlotCost(station);
             buyCost.text = $"{cost:N0}";
+            buyCost.EnableInClassList("ws-short", inv.Gold < cost);
             var (raw, rawQty) = (cm.GetSlotMaterial(station), cm.GetSlotMaterialCost(station));
             GuildUpgradePanel.SetChipShort(buyMat, raw, rawQty);
-            buyButton.SetEnabled(Inventory.Instance.Gold >= cost && Inventory.Instance.Get(raw.itemCategory, raw) >= rawQty);
+            buyButton.SetEnabled(inv.Gold >= cost && inv.Get(raw.itemCategory, raw) >= rawQty);
         }
-        RefreshDrop();
+        RefreshPick();
     }
 
-    // Per recipe: crafting / at cap / short on materials / ready, prefixed "also in slot N · " when it fills another slot
-    private void RefreshDrop()
+    private void RefreshPick()
     {
-        if (openSlot < 0) return;
-        var cm = CraftingManager.Instance;
-        var inv = Inventory.Instance;
-        var slots = cm.GetSlots(station);
-        foreach (var row in dropRows)
-        {
-            var r = row.recipe;
-            StatusFrame.State fs;
-            string text;
-            if (cm.IsCrafting(r)) { fs = StatusFrame.State.Crafting; text = "crafting"; }
-            else if (inv.Get(r.Output.itemCategory, r.Output) >= cm.GetCap(r)) { fs = StatusFrame.State.Capped; text = "at cap"; }
-            else if (!cm.CanCraft(r)) { fs = StatusFrame.State.Blocked; text = "short on materials"; }
-            else { fs = StatusFrame.State.Idle; text = "ready"; }
-            row.frame.SetState(fs, cm.GetCraftingProgress(r));
-
-            int other = -1;
-            for (int i = 0; i < slots.Count && other < 0; i++) if (i != openSlot && slots[i] == r) other = i;
-            row.state.text = other >= 0 ? $"also in slot {other + 1} · {text}" : text;
-        }
+        if (pickSlot < 0) return;
+        foreach (var row in pickRows) MarkShort(row.chips, Inventory.Instance);
     }
 
+    private static void MarkShort(List<Chip> chips, Inventory inv)
+    {
+        foreach (var c in chips)
+        {
+            var item = c.ing.Item;
+            c.el.EnableInClassList("mat-chip--short", inv.Get(item.itemCategory, item) - inv.GetFloor(item) < c.ing.Qty);
+        }
+    }
 }

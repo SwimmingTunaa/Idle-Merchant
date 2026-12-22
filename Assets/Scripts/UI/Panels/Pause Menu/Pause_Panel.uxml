@@ -1,51 +1,49 @@
 <ui:UXML xmlns:ui="UnityEngine.UIElements" xmlns:uie="UnityEditor.UIElements" editor-extension-mode="False">
     <Style src="project://database/Assets/Scripts/UI/GlobalVariables.uss?fileID=7433441132597879392&amp;guid=a78c87095b9cb4d12a022ef277e19da6&amp;type=3#GlobalVariables" />
     <Style src="project://database/Assets/Scripts/UI/Panels/Pause%20Menu/pause_styles.uss?fileID=7433441132597879392&amp;guid=79324d611df2a4e7686726032c96d01a&amp;type=3#pause_styles" />
-    <!-- Main menu = the guild book's closed cover, over the paused guild. Same panel id as the old pause menu (Esc binding). -->
+    <!-- Main menu = shop signs hanging on two long chains over the paused guild. Same panel id as the old pause menu
+         (Esc binding). The chains come first, so every sign draws over them: only the signs tilt on hover. -->
     <ui:VisualElement name="pause-panel" class="menu-root">
         <ui:VisualElement name="menu-shade" class="menu-shade" picking-mode="Ignore" />
-        <ui:VisualElement name="menu-book" class="menu-book">
-            <ui:VisualElement class="menu-face">
+        <ui:VisualElement name="menu-signs" class="menu-signs" picking-mode="Ignore">
+            <ui:VisualElement class="menu-chain menu-chain--l" picking-mode="Ignore" />
+            <ui:VisualElement class="menu-chain menu-chain--r" picking-mode="Ignore" />
+            <ui:VisualElement class="menu-board" picking-mode="Ignore">
+                <ui:VisualElement class="menu-frame" picking-mode="Ignore" />
                 <ui:VisualElement class="menu-logo" picking-mode="Ignore" />
-                <ui:VisualElement name="menu-main" class="menu-list">
-                    <ui:Button name="continue-button" class="menu-item">
-                        <ui:VisualElement class="menu-diamond menu-diamond--left" picking-mode="Ignore" />
-                        <ui:Label text="Continue" class="menu-item-text" picking-mode="Ignore" />
-                        <ui:Label name="continue-sub" text="" class="menu-item-sub" picking-mode="Ignore" />
-                        <ui:VisualElement class="menu-diamond menu-diamond--right" picking-mode="Ignore" />
-                    </ui:Button>
-                    <ui:Button name="newguild-button" class="menu-item">
-                        <ui:VisualElement class="menu-diamond menu-diamond--left" picking-mode="Ignore" />
-                        <ui:Label text="New Guild" class="menu-item-text" picking-mode="Ignore" />
-                        <ui:VisualElement class="menu-diamond menu-diamond--right" picking-mode="Ignore" />
-                    </ui:Button>
-                    <ui:Button name="settings-button" class="menu-item">
-                        <ui:VisualElement class="menu-diamond menu-diamond--left" picking-mode="Ignore" />
-                        <ui:Label text="Settings" class="menu-item-text" picking-mode="Ignore" />
-                        <ui:VisualElement class="menu-diamond menu-diamond--right" picking-mode="Ignore" />
-                    </ui:Button>
-                    <ui:Button name="quit-button" class="menu-item">
-                        <ui:VisualElement class="menu-diamond menu-diamond--left" picking-mode="Ignore" />
-                        <ui:Label text="Quit" class="menu-item-text" picking-mode="Ignore" />
-                        <ui:VisualElement class="menu-diamond menu-diamond--right" picking-mode="Ignore" />
-                    </ui:Button>
-                </ui:VisualElement>
-                <ui:VisualElement name="menu-confirm" class="menu-list" style="display: none;">
-                    <ui:Label text="Start a new guild?" class="menu-question" picking-mode="Ignore" />
-                    <ui:Label text="This guild and all its progress will be lost." class="menu-item-sub menu-warning" picking-mode="Ignore" />
-                    <ui:Button name="confirm-yes" class="menu-item">
-                        <ui:VisualElement class="menu-diamond menu-diamond--left" picking-mode="Ignore" />
-                        <ui:Label text="Start over" class="menu-item-text" picking-mode="Ignore" />
-                        <ui:VisualElement class="menu-diamond menu-diamond--right" picking-mode="Ignore" />
-                    </ui:Button>
-                    <ui:Button name="confirm-no" class="menu-item">
-                        <ui:VisualElement class="menu-diamond menu-diamond--left" picking-mode="Ignore" />
-                        <ui:Label text="Keep my guild" class="menu-item-text" picking-mode="Ignore" />
-                        <ui:VisualElement class="menu-diamond menu-diamond--right" picking-mode="Ignore" />
-                    </ui:Button>
-                </ui:VisualElement>
             </ui:VisualElement>
-            <ui:VisualElement class="menu-seal" picking-mode="Ignore" />
+            <ui:VisualElement name="menu-main" class="menu-list" picking-mode="Ignore">
+                <ui:Button name="continue-button" class="menu-sign menu-sign--big">
+                    <ui:VisualElement class="menu-frame" picking-mode="Ignore" />
+                    <ui:Label text="Continue" class="menu-sign-text" picking-mode="Ignore" />
+                </ui:Button>
+                <ui:Button name="newguild-button" class="menu-sign">
+                    <ui:VisualElement class="menu-frame" picking-mode="Ignore" />
+                    <ui:Label text="New Guild" class="menu-sign-text" picking-mode="Ignore" />
+                </ui:Button>
+                <ui:Button name="settings-button" class="menu-sign">
+                    <ui:VisualElement class="menu-frame" picking-mode="Ignore" />
+                    <ui:Label text="Settings" class="menu-sign-text" picking-mode="Ignore" />
+                </ui:Button>
+                <ui:Button name="quit-button" class="menu-sign">
+                    <ui:VisualElement class="menu-frame" picking-mode="Ignore" />
+                    <ui:Label text="Quit" class="menu-sign-text" picking-mode="Ignore" />
+                </ui:Button>
+            </ui:VisualElement>
+            <ui:VisualElement name="menu-confirm" class="menu-list" picking-mode="Ignore" style="display: none;">
+                <ui:VisualElement class="menu-notice" picking-mode="Ignore">
+                    <ui:Label text="Start a new guild?" class="menu-question" picking-mode="Ignore" />
+                    <ui:Label text="This guild and all its progress will be lost." class="menu-warning" picking-mode="Ignore" />
+                </ui:VisualElement>
+                <ui:Button name="confirm-no" class="menu-sign">
+                    <ui:VisualElement class="menu-frame" picking-mode="Ignore" />
+                    <ui:Label text="Keep my guild" class="menu-sign-text" picking-mode="Ignore" />
+                </ui:Button>
+                <ui:Button name="confirm-yes" class="menu-sign menu-sign--danger">
+                    <ui:VisualElement class="menu-frame" picking-mode="Ignore" />
+                    <ui:Label text="Start over" class="menu-sign-text" picking-mode="Ignore" />
+                </ui:Button>
+            </ui:VisualElement>
         </ui:VisualElement>
     </ui:VisualElement>
 </ui:UXML>

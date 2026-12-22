@@ -236,6 +236,7 @@ public class SaveManager : PersistentSingleton<SaveManager>
         if (hire != null) d.contracts.favors = hire.FavorsToSave();
 
         if (GameManager.Instance != null) d.settings.gameSpeed = GameManager.Instance.GameSpeed;
+        d.settings.maxFps = DisplaySettings.MaxFps;
         var sfx = SfxManager.Instance;
         if (sfx != null)
         {
@@ -361,6 +362,7 @@ public class SaveManager : PersistentSingleton<SaveManager>
         }
 
         if (GameManager.Instance != null) GameManager.Instance.SetTimeScale(d.settings.gameSpeed);
+        DisplaySettings.MaxFps = d.settings.maxFps;
         var sfx = SfxManager.Instance;
         if (sfx != null)
         {
@@ -787,4 +789,5 @@ public class SettingsSave
     public float gameSpeed = 1f;
     public float masterVolume = 0.8f, sfxVolume = 1f, musicVolume = 1f;   // SfxManager volumes
     public bool showTips = true;   // TutorialManager.ShowTips
+    public int maxFps = 60;        // DisplaySettings.MaxFps, -1 = VSync
 }

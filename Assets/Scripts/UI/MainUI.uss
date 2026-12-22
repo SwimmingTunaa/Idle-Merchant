@@ -462,6 +462,18 @@
 .unity-button {
 }
 
+/* Guild flag afford-an-upgrade coin: on the banner's top-right corner, above the name */
+.guild-badge {
+    top: 0;
+    right: -4px;
+}
+
+/* Tutorial flag pointer: off the banner's left edge, clear of the stars plate */
+.tut-cue.tut-cue--flag {
+    top: 100px;
+    left: -34px;
+}
+
 /* Tutorial: LMB glyph beside the hiring sign (TutorialManager.UpdateSignCue), bobbed by a scheduled translate */
 .tut-cue {
     position: absolute;

@@ -49,6 +49,7 @@ public class GuildUpgradePanel : MonoBehaviour, IBookPage
 
     public void OnPageShown(VisualElement leftPage, VisualElement rightPage)
     {
+        TutorialManager.Instance?.Mark("guild");   // the flag pointer has done its job
         // Query left page
         starsContainer = leftPage.Q<VisualElement>("stars-display");
         currentStarLabel = leftPage.Q<Label>("current-star-label");

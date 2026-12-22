@@ -2,6 +2,7 @@
 board_planks.png  32x16 tile, two horizontal planks with grain + a butt joint (background-repeat)
 board_frame.png   16x16 9-slice frame (slice 5): black outline, rounded corners, dark rim, nails; centre clear
 contract_card.png 24x24 9-slice charter (slice 7): vellum, rolled scroll ends top + bottom, ruled red border with corner diamonds
+chain.png         5x8 tile (background-repeat y): an oval link face-on over a side-on link, iron in the nails' steel (main menu signs)
 uv run --with pillow python3 Tools/draw_duty_board.py Assets/Sprites/UI/DutyBoard"""
 import os
 import sys
@@ -92,4 +93,19 @@ for (dx, dy) in ((5, 5), (18, 5), (5, 18), (18, 18)):   # corner diamonds
 for (cx, cy) in ((0, 0), (23, 0), (0, 23), (23, 23)):    # clipped corners
     c.putpixel((cx, cy), CLEAR)
 c.save(os.path.join(OUT, "contract_card.png"))
+# ── chain tile: oval link face-on, then the next link side-on ──
+IRON = (58, 52, 62, 255)
+ch = Image.new("RGBA", (5, 8), CLEAR)
+for x in (1, 2, 3):
+    ch.putpixel((x, 0), INK)
+    ch.putpixel((x, 4), INK)
+for y in (1, 2, 3):
+    ch.putpixel((0, y), INK)
+    ch.putpixel((1, y), NAIL)
+    ch.putpixel((3, y), IRON)
+    ch.putpixel((4, y), INK)
+ch.putpixel((2, 5), INK)
+ch.putpixel((2, 6), NAIL_HI)
+ch.putpixel((2, 7), INK)
+ch.save(os.path.join(OUT, "chain.png"))
 print("wrote", OUT)

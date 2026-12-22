@@ -52,6 +52,7 @@
                     <ui:VisualElement name="label-container" class="label-container">
                         <ui:Label name="guild-name-label" text="guild&#10;name" class="guild-name-label" style="margin-top: 0; margin-right: 0; margin-bottom: 0; margin-left: 0; padding-top: 56px; padding-right: 24px; padding-bottom: 90px; padding-left: 24px;"/>
                     </ui:VisualElement>
+                    <ui:VisualElement name="guild-badge" picking-mode="Ignore" class="hiring-badge hiring-badge--coin guild-badge"/>
                 </ui:Button>
                 <ui:Label name="milestone-progress-label" text="Progress: 2/6" class="milestone-progress-label" style="display: none;"/>
             </ui:VisualElement>

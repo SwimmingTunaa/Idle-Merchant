@@ -1,6 +1,7 @@
-/* ── Main menu — the guild book's closed cover over the paused guild ─────────
-   Cover art 336×421 shown at 2× (672×842); the logo (83×73) at 4× so its pixels
-   match the cover's (the cover art is itself drawn at 2×). Gold foil text in Ithaca. */
+/* ── Main menu — shop signs hanging on chains over the paused guild ─────────
+   Duty-board wood (board_planks 4x tile, board_frame 9-slice; chain.png from Tools/draw_duty_board.py at 3x).
+   The logo (83x73) at 5x on its board. A gap of 56px between boards; two long chains run behind them all, so only
+   the signs tilt on hover. */
 
 .menu-root {
     position: absolute;
@@ -8,12 +9,9 @@
     top: 0;
     right: 0;
     bottom: 0;
-    flex-direction: row;
-    align-items: center;
-    padding-left: 140px;
 }
 
-/* warm dark wash on the left so the cover sits in shadow, the guild stays lit on the right */
+/* warm dark wash on the left so the signs read, the guild stays lit on the right */
 .menu-shade {
     position: absolute;
     left: 0;
@@ -22,118 +20,185 @@
     bottom: 0;   /* gradient drawn in PauseMenuController.DrawShade */
 }
 
-.menu-book {
-    width: 672px;
-    height: 842px;
-    flex-shrink: 0;
-    background-image: url("project://database/Assets/Sprites/UI/Main%20UI/book%20cover.png?fileID=2800000&guid=44a4d50696d2348eeb94f3bbdd66dd09&type=3#book cover");
-    -unity-background-scale-mode: stretch-to-fill;
-    transform-origin: left bottom;
-}
-
-/* leather face right of the spine */
-.menu-face {
+.menu-signs {
     position: absolute;
-    left: 10%;
-    right: 5%;
-    top: 3.5%;
-    bottom: 13%;
+    left: 168px;
+    top: 0;
+    width: 576px;
     align-items: center;
 }
 
-.menu-logo {
-    width: 332px;
-    height: 292px;
-    margin-top: 48px;
+.menu-board,
+.menu-sign {
+    background-image: url("project://database/Assets/Sprites/UI/DutyBoard/board_planks.png?fileID=2800000&guid=6b8a57ceb4d2446b98fe847d46d97888&type=3#board_planks");
+    background-repeat: repeat repeat;
+    background-size: 128px 64px;
+    align-items: center;
+    justify-content: center;
     flex-shrink: 0;
+}
+
+.menu-board {
+    width: 576px;
+    height: 440px;
+    margin-top: 84px;
+}
+
+.menu-logo {
+    width: 415px;
+    height: 365px;
     background-image: url("project://database/Assets/Sprites/UI/Main%20UI/logo.png?fileID=2800000&guid=6c94726aad5b44291bec662857f8db6b&type=3#logo");
     -unity-background-scale-mode: stretch-to-fill;
 }
 
-.menu-list {
-    margin-top: 28px;
-    width: 76%;
-    align-items: stretch;
+/* 9-slice rim + nails over the planks (centre clear) */
+.menu-frame {
+    position: absolute;
+    left: 0;
+    top: 0;
+    right: 0;
+    bottom: 0;
+    background-image: url("project://database/Assets/Sprites/UI/DutyBoard/board_frame.png?fileID=2800000&guid=2908905cc4b324303a29a7468615b81f&type=3#board_frame");
+    -unity-slice-left: 5;
+    -unity-slice-right: 5;
+    -unity-slice-top: 5;
+    -unity-slice-bottom: 5;
+    -unity-slice-scale: 3px;
 }
 
-.menu-item {
-    background-color: rgba(0, 0, 0, 0);
+.menu-board .menu-frame,
+.menu-sign--big .menu-frame {
+    -unity-slice-scale: 4px;
+}
+
+.menu-list {
+    margin-top: 56px;
+    width: 100%;
+    align-items: center;
+}
+
+/* signs sit dark enough for the cream letters and light up on hover, swinging from their chains */
+.menu-sign {
+    width: 360px;
+    height: 84px;
+    margin: 0 0 56px 0;
+    padding: 0;
     border-width: 0;
-    margin: 0;
-    padding: 8px 0;
+    border-radius: 0;
+    background-color: rgba(0, 0, 0, 0);
+    -unity-background-image-tint-color: rgb(150, 132, 140);
+    transform-origin: 50% -24px;
+    transition-property: rotate, -unity-background-image-tint-color;
+    transition-duration: 0.25s, 0.12s;
+}
+
+.menu-sign:hover {
+    rotate: -4deg;
+    -unity-background-image-tint-color: rgb(215, 200, 205);
+}
+
+.menu-sign:active {
+    rotate: -1deg;
+}
+
+.menu-sign--big {
+    width: 456px;
+    height: 136px;
+    -unity-background-image-tint-color: rgb(195, 180, 186);
+}
+
+.menu-sign--big:hover {
+    -unity-background-image-tint-color: rgb(255, 255, 255);
+}
+
+/* Start over wipes the save: red-painted planks */
+.menu-sign--danger {
+    -unity-background-image-tint-color: rgb(190, 70, 66);
+}
+
+.menu-sign--danger:hover {
+    -unity-background-image-tint-color: rgb(235, 105, 95);
+}
+
+/* the New Guild question: a parchment notice (the contract card's charter, 4x), not a board, so it doesn't read as
+   a button; ink lettering */
+.menu-notice {
+    width: 456px;
+    height: 176px;
+    margin-bottom: 56px;
+    padding: 0 36px;
     align-items: center;
     justify-content: center;
+    flex-shrink: 0;
+    background-image: url("project://database/Assets/Sprites/UI/DutyBoard/contract_card.png?fileID=2800000&guid=b14b74f1e7ae846a69d905c9eb25a91f&type=3#contract_card");
+    -unity-slice-left: 7;
+    -unity-slice-right: 7;
+    -unity-slice-top: 7;
+    -unity-slice-bottom: 7;
+    -unity-slice-scale: 4px;
 }
 
-.menu-item:hover,
-.menu-item:active,
-.menu-item:focus {
-    background-color: rgba(0, 0, 0, 0);
-}
-
-.menu-item-text {
+/* Ithaca is a 16px-per-em pixel font: only multiples of 16 keep its strokes even (48 = 3x, 64 = 4x) */
+.menu-sign-text {
     -unity-font-definition: var(--font-body);
     font-size: 48px;
-    color: rgb(217, 163, 92);
+    color: rgb(255, 246, 220);
     -unity-text-align: middle-center;
     margin: 0;
     padding: 0;
 }
 
-.menu-item-sub {
-    -unity-font-definition: var(--font-body);
-    font-size: var(--font-size-body);
-    color: rgb(196, 143, 85);
-    -unity-text-align: middle-center;
-    margin: 0;
-    padding: 0;
+.menu-sign--big .menu-sign-text {
+    font-size: 64px;
 }
 
-.menu-item:hover .menu-item-text {
-    color: rgb(255, 227, 154);
-}
-
-.menu-item:active .menu-item-text {
-    color: rgb(255, 245, 215);
-}
-
-/* foil diamonds either side of the hovered line */
-.menu-diamond {
+/* hard drop shadow one font pixel down-right: a copy of the label inserted behind it (PauseMenuController.BuildUI);
+   the dynamic font draws no outline or text-shadow */
+.menu-sign-shadow {
     position: absolute;
-    top: 30px;
-    width: 9px;
-    height: 9px;
-    background-color: rgb(255, 227, 154);
-    rotate: 45deg;
-    display: none;
+    left: 0;
+    right: 0;
+    top: 0;
+    bottom: 0;
+    color: rgb(30, 16, 12);
+    translate: 3px 3px;
 }
 
-.menu-diamond--left { left: 6%; }
-.menu-diamond--right { right: 6%; }
-
-.menu-item:hover .menu-diamond {
-    display: flex;
+.menu-sign--big .menu-sign-shadow {
+    translate: 4px 4px;
 }
 
 .menu-question {
     -unity-font-definition: var(--font-body);
     font-size: 48px;
-    color: rgb(240, 207, 126);
+    color: rgb(58, 34, 24);
     -unity-text-align: middle-center;
     margin: 0;
+    padding: 0;
 }
 
 .menu-warning {
-    margin-bottom: 18px;
+    -unity-font-definition: var(--font-body);
+    font-size: 32px;
+    color: rgb(139, 30, 42);
+    -unity-text-align: middle-center;
     white-space: normal;
+    margin: 4px 0 0 0;
 }
 
-.menu-seal {
+/* two chains, 5x8 tile at 3x, from the top of the screen down behind every sign, ending 30px inside the last one
+   (the list's last sign keeps its 56px margin, so bottom = 56 + 30 whichever list is showing). x = 161 from either
+   side of the 576px column: 53px inside the 360px small signs */
+.menu-chain {
     position: absolute;
-    right: -2%;
-    bottom: 8%;
-    width: 56px;
-    height: 56px;
-    background-image: url("project://database/Assets/Sprites/UI/Main%20UI/wax-seal.png?fileID=21300000&guid=1f20b428f177408a805f644670704f78&type=3#wax-seal");
-    -unity-background-scale-mode: stretch-to-fill;
+    top: 0;
+    bottom: 86px;
+    width: 15px;
+    background-image: url("project://database/Assets/Sprites/UI/DutyBoard/chain.png?fileID=2800000&guid=eac4a06d2e8cd40f2bbe1bc313beca38&type=3#chain");
+    background-repeat: no-repeat repeat;
+    background-size: 15px 24px;
+    background-position-y: top;
 }
+
+.menu-chain--l { left: 161px; }
+.menu-chain--r { right: 161px; }

@@ -1,8 +1,6 @@
-/* Workshop panel — stonework + timber, the station sprite is the hero. Mock: scratchpad/crafting-mock/crafting.html (.wpanel).
-   Pixel art at 3× (stone tile 96×48 → 288×144, beam 32×8 → 96×24, iron plate 12px sliced at 2 → 6px).
-   UITK has no box-shadow / dashed border / radial glow: the hard shadow is a thicker right/bottom border,
-   the buy holder's dashed outline is solid, and the mock's ember glow is left out. */
-
+/* Shared shell: wp-host / wp-card / wp-beam / wp-body / wp-hero / wp-main / wp-head / wp-title / wp-close and the
+   .wp-card mat-chip colours are also used by the Transport, Caravan, Decorate and Audience panels: change them with
+   those in view. The Workshop panel itself is the ws-* section below. */
 .wp-host {
     position: absolute;
     left: 0;
@@ -106,181 +104,7 @@
     -unity-text-align: middle-center;
 }
 
-/* wraps once plates hit their min width (3+ slots); the buy holder flows after the last plate */
-.wp-slots {
-    flex-direction: row;
-    flex-wrap: wrap;
-    align-content: flex-start;
-}
-
-/* iron plate: 9-slice, one per slot */
-.wp-slot {
-    flex-grow: 1;
-    flex-basis: 175px;
-    min-height: 74px;
-    margin-right: 10px;
-    margin-bottom: 10px;
-    padding: 14px 12px;
-    flex-direction: row;
-    align-items: center;
-    background-image: url("project://database/Assets/Sprites/UI/Workshop/iron-plate.png");
-    -unity-slice-left: 2;
-    -unity-slice-top: 2;
-    -unity-slice-right: 2;
-    -unity-slice-bottom: 2;
-    -unity-slice-scale: 3px;
-}
-
-.wp-slot:hover,
-.wp-slot--open {
-    -unity-background-image-tint-color: rgb(255, 236, 214);
-}
-
-.wp-slot__name {
-    flex-grow: 1;
-    flex-shrink: 1;
-    margin-left: 8px;
-    font-size: var(--font-size-body);
-    color: rgb(243, 220, 160);
-    white-space: normal;   /* 24px names wrap to two lines in a 175px plate rather than truncate */
-    overflow: hidden;
-}
-
-.wp-slot--empty .wp-slot__name {
-    color: rgb(143, 138, 128);
-}
-
-/* dark-iron status frames (StatusFrame + wp-frame): state colours re-declared so they beat the dark base */
-.wp-frame {
-    background-color: rgb(30, 26, 26);
-    border-radius: 0;
-}
-
-.wp-frame > .status-frame__in {
-    background-color: rgb(44, 42, 42);
-    border-radius: 0;
-}
-
-.wp-frame.status-frame--blocked {
-    background-color: var(--color-text-danger);
-}
-
-.wp-frame.status-frame--capped {
-    background-color: var(--color-gold-hi);
-}
-
-.wp-frame--empty > .status-frame__in {
-    background-color: rgb(36, 34, 34);
-}
-
-.wp-frame--empty Label {
-    font-size: 26px;
-    color: rgb(107, 107, 107);
-    -unity-text-align: middle-center;
-    flex-grow: 1;
-}
-
-.wp-buy {
-    flex-shrink: 0;
-    min-height: 74px;
-    margin-bottom: 10px;
-    padding: 0 8px;
-    justify-content: center;
-    align-items: center;
-    border-width: 3px;
-    border-color: rgb(107, 107, 107);
-    background-color: rgba(0, 0, 0, 0.18);
-}
-
-.wp-buy__btn {
-    font-size: var(--font-size-small);
-    padding: 7px 16px 11px 16px;
-    margin: 0;
-}
-
-.wp-buy__btn Label {
-    font-size: var(--font-size-small);
-    color: rgb(20, 38, 15);
-}
-
-.wp-buy__btn:disabled Label {
-    color: rgb(80, 80, 80);
-}
-
-.wp-buy__coin {
-    width: 20px;
-    height: 20px;
-    margin: 0 6px 0 8px;
-}
-
-.wp-locked {
-    margin-top: 14px;
-    font-size: var(--font-size-body);
-    color: rgb(185, 169, 143);
-    white-space: normal;
-}
-
-/* themed dropdown: iron-plated stone sheet hanging under the clicked slot (positioned in code) */
-.wp-drop {
-    position: absolute;
-    display: none;
-    background-image: url("project://database/Assets/Sprites/UI/Workshop/stone-tile.png");
-    background-repeat: repeat repeat;
-    background-size: 288px 144px;
-    background-position-x: left 0;
-    background-position-y: top 0;
-    border-color: rgb(84, 86, 92);
-    border-left-width: 6px;
-    border-top-width: 6px;
-    border-right-width: 6px;
-    border-bottom-width: 6px;
-}
-
-.wp-drop__head {
-    padding: 4px 10px 2px 10px;
-    font-size: var(--font-size-caption);
-    letter-spacing: 1px;
-    color: rgb(185, 169, 143);
-    background-color: rgba(0, 0, 0, 0.35);
-}
-
-.wp-it {
-    flex-direction: row;
-    align-items: center;
-    padding: 5px 10px;
-    border-top-width: 2px;
-    border-color: rgb(30, 26, 26);
-    background-color: rgba(0, 0, 0, 0.3);
-}
-
-.wp-it:hover {
-    background-color: rgba(255, 140, 40, 0.18);
-}
-
-.wp-it--cur {
-    background-color: rgba(240, 180, 41, 0.16);
-}
-
-.wp-it__name {
-    flex-grow: 1;
-    margin-left: 10px;
-    margin-right: 14px;
-    font-size: var(--font-size-body);
-    color: rgb(232, 213, 174);
-    white-space: nowrap;
-}
-
-.wp-it__state {
-    font-size: var(--font-size-small);
-    color: rgb(185, 169, 143);
-    white-space: nowrap;
-}
-
-.wp-it--rm .wp-it__name {
-    color: rgb(201, 138, 132);
-}
-
-/* material cost chips on the dark iron/stone cards (Workshop "+ Slot", Transport rows) */
+/* material cost chips on the dark iron/stone cards (Transport rows) */
 .wp-card .mat-chip Label {
     color: rgb(243, 220, 160);
 }
@@ -289,6 +113,484 @@
     color: var(--color-destructive-hover);
 }
 
-.wp-buy__mat {
-    margin: 4px 0 0 0;
+/* ═══ Workshop panel: a stone wall with the station lit on the left and a wooden board of work orders on the right
+   (the duty board's planks + frame). Mock: claude.ai artifact "Forging station panel".
+   Pixel art: stone tile 96×48 at 3× (288×144), beam 32×8 at 3×, planks 32×16 at 4×, frame / parchment 9-slices at 4×.
+   Ithaca text at 32 / 48 / 64 (16px per em: only multiples of 16 keep its strokes even), NotJam at 4× its 13. */
+
+.ws-card {
+    width: 1280px;
+    background-image: url("project://database/Assets/Sprites/UI/Workshop/stone-tile.png");
+    background-repeat: repeat repeat;
+    background-size: 288px 144px;
+    background-position-x: left 0;
+    background-position-y: top 0;
+    border-color: rgb(30, 16, 12);
+    border-left-width: 6px;
+    border-top-width: 6px;
+    border-right-width: 6px;
+    border-bottom-width: 6px;
 }
+
+.ws-beam {
+    height: 24px;
+    flex-shrink: 0;
+    background-image: url("project://database/Assets/Sprites/UI/Workshop/beam.png");
+    background-repeat: repeat no-repeat;
+    background-size: 96px 24px;
+    background-position-x: left 0;
+    background-position-y: top 0;
+}
+
+.ws-body {
+    flex-direction: row;
+    padding: 40px 48px 40px 0;
+}
+
+/* the space left of the board; the hero sits in its middle, sized in code from the prop's sprites */
+.ws-stage {
+    flex-grow: 1;
+    align-items: center;
+    justify-content: center;
+}
+
+/* stepped halo (station_glow.png, white, Tools/draw_station_heroes.py) behind a lit station, centred on the stage; each
+   station sizes, tints and aims it at its light below */
+.ws-glow {
+    position: absolute;
+    left: 50%;
+    top: 50%;
+    width: 430px;
+    height: 430px;
+    translate: -50% -50%;
+    background-image: url("project://database/Assets/Sprites/Village/Guild%20Interior/Workshops/Heroes/station_glow.png?fileID=2800000&guid=20cdc5bf3a9364867802635b4b87b965&type=3#station_glow");
+    -unity-background-scale-mode: stretch-to-fill;
+}
+
+/* per station (WorkshopPanelController adds ws-card--<station>): wall + glow. Forging keeps the stone. */
+.ws-card--forging .ws-glow {
+    width: 320px;
+    height: 320px;
+    margin-top: -80px;
+    -unity-background-image-tint-color: rgb(255, 136, 40);
+}
+
+.ws-card--smithy {
+    background-image: url("project://database/Assets/Sprites/Village/Guild%20Interior/Workshops/Heroes/armourer_wall.png?fileID=2800000&guid=f44d85bdf70974a5c821f217d4bfde48&type=3#armourer_wall");
+    background-size: 96px 96px;
+}
+
+/* the Armourer (CraftingStation.Smithy): lamplight on the plate */
+.ws-card--smithy .ws-glow {
+    width: 420px;
+    height: 420px;
+    margin-top: -60px;
+    -unity-background-image-tint-color: rgb(255, 214, 150);
+}
+
+.ws-card--arcaneworkshop {
+    background-image: url("project://database/Assets/Sprites/Village/Guild%20Interior/Workshops/Heroes/arcane_wall.png?fileID=2800000&guid=c9e8ef949880a4d2496826c51957e5db&type=3#arcane_wall");
+    background-size: 96px 96px;
+}
+
+.ws-card--arcaneworkshop .ws-glow {
+    width: 400px;
+    height: 400px;
+    margin-top: -90px;
+    -unity-background-image-tint-color: rgb(110, 220, 230);
+}
+
+.ws-hero {
+    flex-shrink: 0;
+    -unity-background-scale-mode: scale-to-fit;
+}
+
+.ws-hero-prop {
+    position: absolute;
+    bottom: 0;
+    -unity-background-scale-mode: scale-to-fit;
+}
+
+/* ── wooden board ── */
+
+.ws-board {
+    width: 800px;
+    flex-shrink: 0;
+    padding: 36px 40px 44px 40px;
+    background-image: url("project://database/Assets/Sprites/UI/DutyBoard/board_planks.png?fileID=2800000&guid=6b8a57ceb4d2446b98fe847d46d97888&type=3#board_planks");
+    background-repeat: repeat repeat;
+    background-size: 128px 64px;
+    background-position-x: left 0;
+    background-position-y: top 0;
+}
+
+/* 9-slice rim + nails over the planks */
+.ws-board-frame {
+    position: absolute;
+    left: 0;
+    top: 0;
+    right: 0;
+    bottom: 0;
+    background-image: url("project://database/Assets/Sprites/UI/DutyBoard/board_frame.png?fileID=2800000&guid=2908905cc4b324303a29a7468615b81f&type=3#board_frame");
+    -unity-slice-left: 5;
+    -unity-slice-right: 5;
+    -unity-slice-top: 5;
+    -unity-slice-bottom: 5;
+    -unity-slice-scale: 4px;
+}
+
+.ws-board-frame--small {
+    -unity-slice-scale: 2px;
+}
+
+.ws-head {
+    flex-direction: row;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 16px;
+}
+
+.ws-title {
+    font-size: 52px;
+    color: rgb(255, 246, 220);
+    white-space: nowrap;
+    margin: 0;
+    padding: 0;
+    -unity-font-definition: url("project://database/Assets/TextMesh%20Pro/Fonts/NotJamBlkltr13.ttf?fileID=12800000&guid=bf0206d6060cb4ed89e74ae40ea01e22&type=3#NotJamBlkltr13");
+}
+
+.ws-close {
+    width: 72px;
+    height: 72px;
+    margin: 0;
+    padding: 0;
+    align-items: center;
+    justify-content: center;
+    border-width: 0;
+    border-radius: 0;
+    background-color: rgba(0, 0, 0, 0);
+    background-image: url("project://database/Assets/Sprites/UI/DutyBoard/board_planks.png?fileID=2800000&guid=6b8a57ceb4d2446b98fe847d46d97888&type=3#board_planks");
+    background-size: 128px 64px;
+    -unity-background-image-tint-color: rgb(205, 190, 196);
+}
+
+.ws-close:hover {
+    -unity-background-image-tint-color: rgb(255, 255, 255);
+}
+
+.ws-close__x {
+    font-size: 48px;
+    color: rgb(255, 246, 220);
+    -unity-text-align: middle-center;
+    margin: 0;
+    padding: 0;
+}
+
+/* hard drop shadow one font pixel down-right: a second copy of the label behind it (this font draws no outline or
+   text-shadow); after the label rules so its colour wins */
+.ws-shadow {
+    position: absolute;
+    left: 0;
+    top: 0;
+    right: 0;
+    bottom: 0;
+    color: rgb(30, 16, 12);
+}
+
+.ws-shadow--4 {
+    translate: 4px 4px;
+}
+
+.ws-shadow--3 {
+    translate: 3px 3px;
+}
+
+.ws-slots {
+    flex-shrink: 0;
+}
+
+.ws-locked {
+    font-size: 32px;
+    color: rgb(255, 246, 220);
+    white-space: normal;
+}
+
+/* ── work orders: one parchment per slot (the event cards' Box.png) ── */
+
+.ws-order {
+    position: relative;
+    height: 112px;
+    margin-bottom: 16px;
+    padding: 0 24px;
+    flex-direction: row;
+    align-items: center;
+    background-image: url("project://database/Assets/Sprites/UI/Main%20UI/Box.png?fileID=2800000&guid=b1a09ce780a154f14af9ecb3b7d86965&type=3#Box");
+    -unity-slice-left: 5;
+    -unity-slice-right: 5;
+    -unity-slice-top: 5;
+    -unity-slice-bottom: 5;
+    -unity-slice-scale: 4px;
+    transition-property: -unity-background-image-tint-color;
+    transition-duration: 0.15s;
+}
+
+.ws-order:hover {
+    -unity-background-image-tint-color: rgb(226, 196, 164);
+}
+
+.ws-order__info {
+    width: 230px;
+    flex-shrink: 0;
+    margin-left: 20px;
+}
+
+.ws-order__name {
+    font-size: 32px;
+    color: rgb(58, 34, 24);
+    white-space: nowrap;
+    margin: 0;
+    padding: 0;
+}
+
+.ws-order__stock {
+    font-size: 32px;
+    color: rgb(138, 106, 82);
+    margin: 6px 0 0 0;
+    padding: 0;
+}
+
+/* SHORT / FULL stamped across the icon when the slot is stopped */
+.ws-stamp {
+    position: absolute;
+    left: 20px;
+    top: 36px;
+    rotate: -12deg;
+    padding: 0 12px;
+    border-width: 4px;
+    border-color: rgb(184, 64, 46);
+    background-color: rgba(232, 214, 180, 0.92);
+    font-size: 32px;
+    color: rgb(184, 64, 46);
+    letter-spacing: 2px;
+    margin: 0;
+}
+
+/* ingredient chips (GuildUpgradePanel.MaterialChip, hover = item name), sized for the parchment */
+.ws-chips {
+    flex-direction: row;
+    align-items: center;
+}
+
+.ws-chip {
+    margin-right: 6px;
+    padding: 0 8px 0 2px;
+}
+
+.ws-chip .mat-chip__icon {
+    width: 48px;
+    height: 48px;
+    margin-right: 4px;
+}
+
+.ws-chip Label {
+    font-size: 32px;
+    color: rgb(58, 34, 24);
+}
+
+.ws-chip.mat-chip--short {
+    background-color: rgba(184, 64, 46, 0.16);
+}
+
+.ws-chip.mat-chip--short .mat-chip__icon {
+    opacity: 1;
+}
+
+.ws-chip.mat-chip--short Label {
+    color: rgb(184, 64, 46);
+}
+
+/* the slot's icon frame (StatusFrame + ws-frame): dark, the state colour rings it */
+.ws-frame {
+    background-color: rgb(30, 16, 12);
+    border-radius: 0;
+}
+
+.ws-frame > .status-frame__in {
+    background-color: rgb(59, 38, 32);
+    border-radius: 0;
+}
+
+.ws-frame.status-frame--blocked {
+    background-color: rgb(184, 64, 46);
+}
+
+.ws-frame.status-frame--capped {
+    background-color: var(--color-gold-hi);
+}
+
+/* ── recesses: an empty slot, + Slot, Clear slot ── */
+
+.ws-recess {
+    height: 112px;
+    margin: 0 0 16px 0;
+    padding: 0 24px;
+    flex-direction: row;
+    align-items: center;
+    border-radius: 0;
+    border-left-width: 0;
+    border-right-width: 0;
+    border-top-width: 6px;
+    border-bottom-width: 2px;
+    border-top-color: rgba(0, 0, 0, 0.45);
+    border-bottom-color: rgba(255, 230, 200, 0.08);
+    background-color: rgba(16, 8, 8, 0.42);
+    background-image: none;
+}
+
+.ws-recess:hover {
+    background-color: rgba(16, 8, 8, 0.28);
+}
+
+.ws-recess:disabled {
+    opacity: 0.55;
+}
+
+.ws-empty__box {
+    width: 88px;
+    height: 88px;
+    border-width: 4px;
+    border-color: rgba(255, 230, 200, 0.25);
+    font-size: 64px;
+    color: rgba(255, 230, 200, 0.5);
+    -unity-text-align: middle-center;
+    margin: 0;
+    padding: 0;
+}
+
+.ws-empty__text {
+    margin: 0 0 0 20px;
+    padding: 0;
+    font-size: 32px;
+    color: rgba(255, 230, 200, 0.6);
+}
+
+.ws-buy {
+    justify-content: space-between;
+}
+
+.ws-buy__label,
+.ws-buy__cost,
+.ws-buy .mat-chip Label {
+    font-size: 48px;
+    color: rgb(255, 246, 220);
+    margin: 0;
+    padding: 0;
+}
+
+.ws-buy__price {
+    flex-direction: row;
+    align-items: center;
+}
+
+.ws-buy__coin {
+    width: 48px;
+    height: 48px;
+    margin-right: 8px;
+    background-image: url("project://database/Assets/Sprites/UI/Main%20UI/Copper%20Coin.png?fileID=2407117006326520345&guid=16798bfa02f8d44348f9fffdaf153786&type=3#Copper Coin_0");
+    -unity-background-scale-mode: scale-to-fit;
+}
+
+.ws-buy__cost {
+    margin-right: 24px;
+}
+
+.ws-buy .mat-chip {
+    margin-right: 0;
+}
+
+.ws-buy .mat-chip__icon {
+    width: 48px;
+    height: 48px;
+    margin-right: 4px;
+}
+
+.ws-buy .ws-short,
+.ws-buy .mat-chip--short Label {
+    color: rgb(232, 110, 92);
+}
+
+/* ── recipe picker: a smaller board over a shade ── */
+
+.ws-shade {
+    position: absolute;
+    left: 0;
+    top: 24px;
+    right: 0;
+    bottom: 0;
+    display: none;
+    background-color: rgba(10, 6, 8, 0.55);
+}
+
+.ws-pick {
+    position: absolute;
+    left: 50%;
+    top: 50%;
+    translate: -50% -50%;
+    display: none;
+    width: 720px;
+    padding: 32px 40px 32px 40px;
+}
+
+.ws-pick__title {
+    margin: 0 0 12px 0;
+    padding: 0;
+    font-size: 39px;
+    color: rgb(255, 246, 220);
+    -unity-font-definition: url("project://database/Assets/TextMesh%20Pro/Fonts/NotJamBlkltr13.ttf?fileID=12800000&guid=bf0206d6060cb4ed89e74ae40ea01e22&type=3#NotJamBlkltr13");
+}
+
+.ws-pick-row {
+    height: 80px;
+    margin-bottom: 8px;
+    padding: 0 24px;
+}
+
+.ws-pick-row--current {
+    -unity-background-image-tint-color: rgb(255, 222, 140);
+}
+
+.ws-pick-row__icon {
+    width: 48px;
+    height: 48px;
+    flex-shrink: 0;
+    -unity-background-scale-mode: scale-to-fit;
+}
+
+.ws-pick-row .ws-order__name {
+    width: 190px;
+    flex-shrink: 0;
+    margin-left: 16px;
+}
+
+.ws-pick-row__tag {
+    margin: 0 0 0 auto;
+    padding: 0;
+    font-size: 32px;
+    color: rgb(138, 106, 82);
+    white-space: nowrap;
+}
+
+.ws-pick-clear {
+    height: 80px;
+    margin-bottom: 0;
+}
+
+.ws-pick-clear Label {
+    margin: 0;
+    padding: 0;
+    font-size: 32px;
+    color: rgb(232, 140, 128);
+}
+
+/* Tutorial: LMB glyph on the first empty slot until a recipe is pinned (TutorialManager.RecipeCueWanted) */
+.tut-cue.tut-cue--slot { top: 32px; left: auto; right: 32px; width: 48px; height: 48px; }

@@ -1,28 +1,43 @@
 <ui:UXML xmlns:ui="UnityEngine.UIElements" editor-extension-mode="False">
     <Style src="project://database/Assets/Scripts/UI/GlobalVariables.uss?fileID=7433441132597879392&amp;guid=a78c87095b9cb4d12a022ef277e19da6&amp;type=3#GlobalVariables" />
-    <Style src="project://database/Assets/Scripts/UI/Components/Button.uss?fileID=7433441132597879392&amp;guid=ca85a2c69b8914d29a2cd1cd9d9d5556&amp;type=3#Button" />
     <Style src="project://database/Assets/Scripts/UI/Panels/Crafting%20Menu/CraftingPanelStyle.uss?fileID=7433441132597879392&amp;guid=1f55b20e0fbeb4ea98827c037085e89a&amp;type=3#CraftingPanelStyle" />
     <Style src="project://database/Assets/Scripts/UI/Panels/Workshop/WorkshopPanel.uss" />
-    <!-- Workshop panel: filled + shown by WorkshopPanelController (click a station prop in the guild). -->
+    <!-- Workshop panel: filled + shown by WorkshopPanelController (click a station prop in the guild).
+         Stone wall: the station lit on the left, a wooden board of work orders (one per slot) on the right;
+         a slot click opens the recipe picker over a shade. -->
     <ui:VisualElement name="workshop-panel" class="wp-host">
-        <ui:VisualElement name="wp-card" class="wp-card">
-            <ui:VisualElement picking-mode="Ignore" class="wp-beam" />
-            <ui:VisualElement class="wp-body">
-                <ui:VisualElement name="wp-hero" picking-mode="Ignore" class="wp-hero">
-                    <ui:VisualElement name="wp-hero-prop" picking-mode="Ignore" class="wp-hero-prop" />
+        <ui:VisualElement name="wp-card" class="ws-card">
+            <ui:VisualElement picking-mode="Ignore" class="ws-beam" />
+            <ui:VisualElement class="ws-body">
+                <ui:VisualElement picking-mode="Ignore" class="ws-stage">
+                    <ui:VisualElement name="wp-glow" picking-mode="Ignore" class="ws-glow" />
+                    <ui:VisualElement name="wp-hero" picking-mode="Ignore" class="ws-hero">
+                        <ui:VisualElement name="wp-hero-prop" picking-mode="Ignore" class="ws-hero-prop" />
+                    </ui:VisualElement>
                 </ui:VisualElement>
-                <ui:VisualElement class="wp-main">
-                    <ui:VisualElement class="wp-head">
-                        <ui:Label name="wp-title" text="Forging Station" class="wp-title" />
-                        <ui:Button name="wp-close" class="wp-close">
-                            <ui:Label text="X" picking-mode="Ignore" class="wp-close__x" />
+                <ui:VisualElement class="ws-board">
+                    <ui:VisualElement picking-mode="Ignore" class="ws-board-frame" />
+                    <ui:VisualElement class="ws-head">
+                        <ui:VisualElement picking-mode="Ignore" class="ws-title-wrap">
+                            <ui:Label name="wp-title-shadow" text="Forging Station" class="ws-title ws-shadow ws-shadow--4" picking-mode="Ignore" />
+                            <ui:Label name="wp-title" text="Forging Station" class="ws-title" picking-mode="Ignore" />
+                        </ui:VisualElement>
+                        <ui:Button name="wp-close" class="ws-close">
+                            <ui:VisualElement picking-mode="Ignore" class="ws-board-frame ws-board-frame--small" />
+                            <ui:Label text="X" picking-mode="Ignore" class="ws-close__x ws-shadow ws-shadow--3" />
+                            <ui:Label text="X" picking-mode="Ignore" class="ws-close__x" />
                         </ui:Button>
                     </ui:VisualElement>
-                    <ui:VisualElement name="wp-slots" class="wp-slots" />
-                    <ui:Label name="wp-locked" text="Buy the station in the Guild book to start crafting" class="wp-locked" />
+                    <ui:VisualElement name="wp-slots" class="ws-slots" />
+                    <ui:Label name="wp-locked" text="Forging Station required" class="ws-locked" />
                 </ui:VisualElement>
             </ui:VisualElement>
-            <ui:VisualElement name="wp-drop" class="wp-drop" />
+            <ui:VisualElement name="wp-shade" class="ws-shade" />
+        </ui:VisualElement>
+        <ui:VisualElement name="wp-pick" class="ws-board ws-pick">
+            <ui:VisualElement picking-mode="Ignore" class="ws-board-frame" />
+            <ui:Label name="wp-pick-title" text="Slot 1" class="ws-pick__title" picking-mode="Ignore" />
+            <ui:VisualElement name="wp-pick-list" class="ws-pick__list" />
         </ui:VisualElement>
     </ui:VisualElement>
 </ui:UXML>

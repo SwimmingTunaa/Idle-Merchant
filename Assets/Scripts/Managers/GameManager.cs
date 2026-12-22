@@ -30,7 +30,7 @@ public class GameManager : PersistentSingleton<GameManager>
     private void Update()
     {
         var kb = Keyboard.current;
-        if (kb == null) return;
+        if (kb == null || UIManager.Typing) return;
 
         if (kb.digit1Key.wasPressedThisFrame) SetTimeScale(1f);
         else if (kb.digit2Key.wasPressedThisFrame) SetTimeScale(2f);
