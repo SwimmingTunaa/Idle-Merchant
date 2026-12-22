@@ -39,6 +39,7 @@ public class InventoryController : MonoBehaviour, IBookPage
     private VisualElement detailIcon;
     private Label detailName;
     private Label detailDescription;
+    private Label detailSource;
     private VisualElement forsaleBadge;
     private Label forsaleLabel;
     private VisualElement forsaleStamp;
@@ -86,6 +87,7 @@ public class InventoryController : MonoBehaviour, IBookPage
         detailIcon = rightPage.Q<VisualElement>("detail-icon");
         detailName = rightPage.Q<Label>("detail-name");
         detailDescription = rightPage.Q<Label>("detail-description");
+        detailSource = rightPage.Q<Label>("detail-source");
         forsaleBadge = rightPage.Q<VisualElement>("forsale-badge");
         forsaleLabel = rightPage.Q<Label>("forsale-label");
         forsaleStamp = rightPage.Q<VisualElement>("forsale-stamp");
@@ -162,7 +164,7 @@ public class InventoryController : MonoBehaviour, IBookPage
         // Note: tabAll/tabMaterials/tabCrafted/tabLuxury/tabForSale are intentionally kept —
         // they reference the persistent inventory-filter-bar in book-root (set via SetFilterBar).
         categoryTitle = null; capacityLabel = null; goldLabel = null;
-        detailIcon = null; detailName = null; detailDescription = null;
+        detailIcon = null; detailName = null; detailDescription = null; detailSource = null;
         if (forsaleBadge != null) forsaleBadge.UnregisterCallback<ClickEvent>(OnForSaleBadgeClicked);
         if (forsaleStamp != null) forsaleStamp.UnregisterCallback<ClickEvent>(OnForSaleBadgeClicked);
         if (reserveUpButton != null)
@@ -325,6 +327,7 @@ public class InventoryController : MonoBehaviour, IBookPage
         if (detailIcon != null) detailIcon.style.backgroundImage = null;
         if (detailName != null) detailName.text = "Select an item";
         if (detailDescription != null) detailDescription.text = "";
+        if (detailSource != null) detailSource.text = "";
         if (forsaleLabel != null) { forsaleLabel.text = "Not For Sale"; forsaleLabel.style.display = DisplayStyle.Flex; }
         if (forsaleStamp != null) forsaleStamp.style.display = DisplayStyle.None;
         if (itemValueLabel != null) itemValueLabel.text = "—";
@@ -452,6 +455,7 @@ public class InventoryController : MonoBehaviour, IBookPage
             detailIcon.style.backgroundImage = item.icon != null ? new StyleBackground(item.icon) : null;
         if (detailName != null) detailName.text = item.displayName;
         if (detailDescription != null) detailDescription.text = item.description;
+        if (detailSource != null) detailSource.text = SourceOf(item);
 
         int reserved = Inventory.Instance.GetFloor(item);
         bool isForSale = SalesManager.Instance.IsMarkedForSale(item);
@@ -461,6 +465,35 @@ public class InventoryController : MonoBehaviour, IBookPage
         if (itemValueLabel != null) itemValueLabel.text = $"{item.sellPrice}";
         ShowCount(reserveCountField, reserved);
         ShowCount(shipCountField, Inventory.Instance.GetCeiling(item));
+    }
+
+    // "Dropped by Rat, Bat · Abandoned Mines" (shallowest depth that drops it) or "Made at the Forging Station"
+    private static Dictionary<ItemDef, string> sources;
+
+    private static string SourceOf(ItemDef item)
+    {
+        if (sources == null)
+        {
+            sources = new Dictionary<ItemDef, string>();
+            var depth = new Dictionary<ItemDef, int>();
+            var mobs = new Dictionary<ItemDef, List<string>>();
+            foreach (var s in Object.FindObjectsByType<Spawner>(FindObjectsInactive.Include, FindObjectsSortMode.None))
+                foreach (var c in s.candidates)
+                    if (c is MobDef mob && mob.loot != null)
+                        foreach (var it in mob.loot)
+                        {
+                            if (it == null) continue;
+                            if (!depth.TryGetValue(it, out int d) || s.layerIndex < d) { depth[it] = s.layerIndex; mobs[it] = new List<string>(); }
+                            if (s.layerIndex == depth[it] && !mobs[it].Contains(mob.displayName)) mobs[it].Add(mob.displayName);
+                        }
+            foreach (var kv in depth)
+                sources[kv.Key] = $"Dropped by {string.Join(", ", mobs[kv.Key])} · {RosterPanelController.GetLayerName(kv.Value)}";
+            if (CraftingManager.Instance != null)
+                foreach (var r in CraftingManager.Instance.GetAllRecipes())
+                    if (r.Output != null && !sources.ContainsKey(r.Output))
+                        sources[r.Output] = $"Made at the {CraftingController.StationName(r.Station)}";
+        }
+        return sources.TryGetValue(item, out var t) ? t : "";
     }
 
     // ═════════════════════════════════════════════

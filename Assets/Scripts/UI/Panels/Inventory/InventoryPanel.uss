@@ -94,6 +94,8 @@
 #page-title,
 #detail-name,
 #detail-description { color: var(--color-text-primary); }
+/* where the item comes from: the dropping mobs + shallowest depth, or the crafting station */
+.detail-source { font-size: var(--font-size-caption); -unity-font-definition: var(--font-body); color: var(--color-text-secondary); white-space: normal; margin-top: 4px; }
 #item-value,
 #reserve-count,
 #ship-count { color: var(--color-text-secondary); }
