@@ -19,28 +19,28 @@ public class ClickerManager : MonoBehaviour
     [Tooltip("Click damage upgrade level. Effective click damage = clickDamage * (1 + 0.1 * level).")]
     [SerializeField] private int clickDamageLevel = 0;
 
-    [Tooltip("Pickup radius upgrade level. Radius climbs a log curve from lootPickupRadius at 0 to maxPickupRadius at the top level (big early steps, small late ones).")]
+    [Tooltip("Pickup radius upgrade level. Radius climbs a square-root curve from lootPickupRadius at 0 to maxPickupRadius at the top level (grows across every level, early steps bigger).")]
     [SerializeField] private int pickupRadiusLevel = 0;
 
     [Tooltip("World units of loot-vacuum radius at the top level.")]
-    [SerializeField] private float maxPickupRadius = 12f;
+    [SerializeField] private float maxPickupRadius = 8f;
 
     [Tooltip("Top pickup radius level.")]
-    [SerializeField] private int maxPickupRadiusLevel = 50;
+    [SerializeField] private int maxPickupRadiusLevel = 100;
 
     [Tooltip("Cost of the next level = 250 × growth^level.")]
-    [SerializeField] private float radiusCostGrowth = 1.15f;
+    [SerializeField] private float radiusCostGrowth = 1.10f;
 
     [Header("AOE Settings")]
     [Tooltip("Damage AOE upgrade level (0 = single target). Purchases gated by star requirement.")]
     [SerializeField] private int damageAOELevel = 0;
 
-    [Tooltip("Shockwave radius at AOE level 1; it climbs a log curve to aoeMaxRadius at the top level.")]
-    [SerializeField] private float aoeBaseRadius = 0.8f;
-    [SerializeField] private float aoeMaxRadius = 6f;
-    [SerializeField] private int maxDamageAOELevel = 50;
+    [Tooltip("Shockwave radius at AOE level 1; it climbs a square-root curve to aoeMaxRadius at the top level.")]
+    [SerializeField] private float aoeBaseRadius = 0.3f;
+    [SerializeField] private float aoeMaxRadius = 4f;
+    [SerializeField] private int maxDamageAOELevel = 100;
     [Tooltip("Cost of the next level = 1000 × growth^level.")]
-    [SerializeField] private float aoeCostGrowth = 1.2f;
+    [SerializeField] private float aoeCostGrowth = 1.10f;
 
     [Tooltip("Guild stars required before Damage AOE can be bought.")]
     [SerializeField] private int aoeStarRequirement = 2;
@@ -140,7 +140,7 @@ public class ClickerManager : MonoBehaviour
     public float NextLootPickupRadius => RadiusAt(pickupRadiusLevel + 1);
     // log curve: ln(1+L) / ln(1+Lmax) of the way from the base radius to the max
     private float RadiusAt(int level) => maxPickupRadiusLevel <= 0 ? lootPickupRadius
-        : lootPickupRadius + (maxPickupRadius - lootPickupRadius) * Mathf.Log(1f + Mathf.Clamp(level, 0, maxPickupRadiusLevel)) / Mathf.Log(1f + maxPickupRadiusLevel);
+        : lootPickupRadius + (maxPickupRadius - lootPickupRadius) * Mathf.Sqrt(Mathf.Clamp01((float)level / maxPickupRadiusLevel));
 
     /// <summary>Gold cost of the next pickup radius upgrade: round(250 × radiusCostGrowth^level).</summary>
     public int RadiusUpgradeCost => Mathf.RoundToInt(250f * Mathf.Pow(radiusCostGrowth, pickupRadiusLevel));
@@ -170,7 +170,7 @@ public class ClickerManager : MonoBehaviour
     public float NextDamageRadius => AoeRadiusAt(damageAOELevel + 1);
     // level 1 = base, top level = max, log curve between (0 = single target)
     private float AoeRadiusAt(int level) => level <= 0 ? 0f : maxDamageAOELevel <= 1 ? aoeBaseRadius
-        : aoeBaseRadius + (aoeMaxRadius - aoeBaseRadius) * Mathf.Log(Mathf.Clamp(level, 1, maxDamageAOELevel)) / Mathf.Log(maxDamageAOELevel);
+        : aoeBaseRadius + (aoeMaxRadius - aoeBaseRadius) * Mathf.Sqrt(Mathf.Clamp01((float)level / maxDamageAOELevel));
 
     /// <summary>Gold cost of the next Damage AOE level: 1000 × aoeCostGrowth^level.</summary>
     public int AOEUpgradeCost => Mathf.RoundToInt(1000f * Mathf.Pow(aoeCostGrowth, damageAOELevel));
