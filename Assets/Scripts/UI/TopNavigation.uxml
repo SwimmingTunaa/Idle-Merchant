@@ -2,9 +2,9 @@
     <Style src="project://database/Assets/Scripts/UI/MainUI.uss?fileID=7433441132597879392&amp;guid=4213a91c70ef441ea9b066247634b523&amp;type=3#MainUI"/>
     <Style src="project://database/Assets/Scripts/UI/GlobalVariables.uss?fileID=7433441132597879392&amp;guid=a78c87095b9cb4d12a022ef277e19da6&amp;type=3#GlobalVariables"/>
     <Style src="project://database/Assets/Scripts/UI/Components/Button.uss?fileID=7433441132597879392&amp;guid=ca85a2c69b8914d29a2cd1cd9d9d5556&amp;type=3#Button"/>
-    <ui:VisualElement name="top-bar" class="top-bar">
-        <ui:VisualElement name="left-container" class="left-container">
-            <ui:VisualElement name="bookmarks-container" class="bookmarks-container" style="width: 550px;">
+    <ui:VisualElement name="top-bar" picking-mode="Ignore" class="top-bar">
+        <ui:VisualElement name="left-container" picking-mode="Ignore" class="left-container">
+            <ui:VisualElement name="bookmarks-container" picking-mode="Ignore" class="bookmarks-container" style="width: 550px;">
                 <ui:VisualElement name="bookmarks-shelf" picking-mode="Ignore" class="bookmarks-shelf" style="background-image: url(&quot;project://database/Assets/Sprites/UI/Book%20UI/BookSprite_Animation/Page1_trimmed-menu.png?fileID=2800000&amp;guid=897d89fa15ddd4878bbc83d29d1cc134&amp;type=3#Page1_trimmed-menu&quot;); top: 0; left: 1px; height: 65px; width: 550px;"/>
                 <ui:Button name="units-button" class="bookmark-button">
                     <ui:VisualElement name="bookmark-banner" class="bookmark-banner" style="-unity-background-image-tint-color: rgb(34, 125, 176);">
@@ -29,8 +29,8 @@
                 </ui:Button>
             </ui:VisualElement>
         </ui:VisualElement>
-        <ui:VisualElement name="hiring-menu-container" class="hiring-menu-container">
-            <ui:VisualElement name="pols" class="pols">
+        <ui:VisualElement name="hiring-menu-container" picking-mode="Ignore" class="hiring-menu-container">
+            <ui:VisualElement name="pols" picking-mode="Ignore" class="pols">
                 <ui:VisualElement name="pole-1" class="pole" style="background-image: url(&quot;project://database/Assets/Sprites/UI/Book%20UI/Custom/pole.png?fileID=2800000&amp;guid=52d8f14987736491ba4c8a67e70b9733&amp;type=3#pole&quot;);"/>
                 <ui:VisualElement name="pole-2" class="pole" style="background-image: url(&quot;project://database/Assets/Sprites/UI/Book%20UI/Custom/pole.png?fileID=2800000&amp;guid=52d8f14987736491ba4c8a67e70b9733&amp;type=3#pole&quot;);"/>
             </ui:VisualElement>
@@ -39,8 +39,8 @@
                 <ui:Label name="hiring-badge" text="!" picking-mode="Ignore" class="hiring-badge hiring-badge--new"/>
             </ui:Button>
         </ui:VisualElement>
-        <ui:VisualElement name="middle" class="middle" style="margin-right: 32px; margin-left: 32px;">
-            <ui:VisualElement name="banner-and-stars" class="guild-section">
+        <ui:VisualElement name="middle" picking-mode="Ignore" class="middle" style="margin-right: 32px; margin-left: 32px;">
+            <ui:VisualElement name="banner-and-stars" picking-mode="Ignore" class="guild-section">
                 <ui:VisualElement name="stars-container" class="stars-container" style="background-image: url(&quot;project://database/Assets/Sprites/UI/Book%20UI/Custom/box-outline.png?fileID=2800000&amp;guid=80cf7c2e4874449dc844f214777954a9&amp;type=3#box-outline&quot;); -unity-background-image-tint-color: rgb(113, 65, 59); -unity-slice-left: 1; -unity-slice-top: 1; -unity-slice-right: 1; -unity-slice-bottom: 1; -unity-slice-scale: 5px;">
                     <ui:VisualElement name="star-1" class="star star-filled"/>
                     <ui:VisualElement name="star-2" class="star star-filled"/>
@@ -57,8 +57,8 @@
                 <ui:Label name="milestone-progress-label" text="Progress: 2/6" class="milestone-progress-label" style="display: none;"/>
             </ui:VisualElement>
         </ui:VisualElement>
-        <ui:VisualElement name="cursor-menu-container" class="hiring-menu-container cursor-menu-container">
-            <ui:VisualElement name="pols" class="pols">
+        <ui:VisualElement name="cursor-menu-container" picking-mode="Ignore" class="hiring-menu-container cursor-menu-container">
+            <ui:VisualElement name="pols" picking-mode="Ignore" class="pols">
                 <ui:VisualElement name="pole-1" class="pole" style="background-image: url(&quot;project://database/Assets/Sprites/UI/Book%20UI/Custom/pole.png?fileID=2800000&amp;guid=52d8f14987736491ba4c8a67e70b9733&amp;type=3#pole&quot;);"/>
                 <ui:VisualElement name="pole-2" class="pole" style="background-image: url(&quot;project://database/Assets/Sprites/UI/Book%20UI/Custom/pole.png?fileID=2800000&amp;guid=52d8f14987736491ba4c8a67e70b9733&amp;type=3#pole&quot;);"/>
             </ui:VisualElement>
@@ -66,7 +66,7 @@
                 <ui:VisualElement name="cursor-badge" picking-mode="Ignore" class="hiring-badge"/>
             </ui:Button>
         </ui:VisualElement>
-        <ui:VisualElement name="right" class="stats-section">
+        <ui:VisualElement name="right" picking-mode="Ignore" class="stats-section">
             <ui:VisualElement name="seal-container" class="coin-plate seal-plate">
                 <ui:VisualElement name="seal" class="coin">
                     <ui:Label name="seal-label" text="0" class="coin-label"/>
@@ -80,7 +80,7 @@
                 </ui:VisualElement>
                 <ui:Label name="gold-rate-label" text="" picking-mode="Ignore" class="coin-rate"/>
             </ui:VisualElement>
-            <ui:VisualElement name="utility-buttons" class="utility-buttons" style="display: none;">
+            <ui:VisualElement name="utility-buttons" picking-mode="Ignore" class="utility-buttons" style="display: none;">
                 <ui:Button name="settings-button" text="⚙" class="utility-button settings-button"/>
                 <ui:Button name="pause-button" text="⏸" class="utility-button pause-button"/>
                 <ui:Button name="speed-1x-button" text="1x" class="utility-button speed-button speed-selected"/>

@@ -57,6 +57,32 @@ public class UIManager : PersistentSingleton<UIManager>
     // Event for WorldInputBlocker components
     public event Action<bool> OnWorldInputBlockedChanged;
 
+    /// <summary>The one question world input asks before it acts on a press, a right-click or a hover: does the
+    /// pointer belong to the UI right now? The Input System raises the world click whatever is under the cursor, so
+    /// the clicker, inspect, hover and the carry press all go through here (Discord #bugs 0010: clicks on the hiring
+    /// board also landed on the stations behind it).</summary>
+    public static bool WorldPointerBlocked =>
+        DutyBoard.PointerOver || (Instance != null && (Instance.IsBlockingWorldInput || Instance.PointerOverUI));
+
+    // On something UI Toolkit gives the click to: a HUD button, a tracker card, an open board or overlay. Layout boxes
+    // that only hold things are picking-mode Ignore, so empty HUD space still reaches the world.
+    private bool PointerOverUI
+    {
+        get
+        {
+            if (overUiFrame == Time.frameCount) return overUi;
+            overUiFrame = Time.frameCount;
+            var root = uiDocument != null ? uiDocument.rootVisualElement : null;
+            var uiPanel = root?.panel;
+            if (uiPanel == null || Mouse.current == null) return overUi = false;
+            var m = Mouse.current.position.ReadValue();
+            var hit = uiPanel.Pick(RuntimePanelUtils.ScreenToPanel(uiPanel, new Vector2(m.x, Screen.height - m.y)));
+            return overUi = hit != null && hit != root && hit != uiPanel.visualTree;
+        }
+    }
+    private int overUiFrame = -1;
+    private bool overUi;
+
 
     // Panel registry
     private Dictionary<string, IPanelController> panels = new Dictionary<string, IPanelController>();
@@ -560,6 +586,7 @@ public class UIManager : PersistentSingleton<UIManager>
         (panel as BasePanelController)?.GuardOpeningPress();
         if (panel.Open())
         {
+            UpdateWorldInputBlockState();   // blocked from the first frame of the fade-in, not once it has finished
             // Bring the TemplateContainer (not the inner element) to front so
             // the active panel always renders above inactive TCs in body.
             if (panel.RootElement?.parent != null)
@@ -668,7 +695,9 @@ public class UIManager : PersistentSingleton<UIManager>
 
         foreach (var panel in panels.Values)
         {
-            if (panel.State == PanelState.Open && panel.BlocksWorldInput)
+            // Opening and Closing count: the panel is on screen, and a click during its 0.3 s fade (0.9 s for the
+            // main menu's drop) went to the world behind it
+            if (panel.State != PanelState.Closed && panel.BlocksWorldInput)
             {
                 shouldBlock = true;
                 break;

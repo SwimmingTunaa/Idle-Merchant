@@ -80,7 +80,7 @@ public class AdventurerCarry : MonoBehaviour
 
         if (carried != null) { UpdateCarry(mouse); return; }
 
-        if (mouse.leftButton.wasPressedThisFrame && !Blocked && !DutyBoard.PointerOver)
+        if (mouse.leftButton.wasPressedThisFrame && !Blocked && !UIManager.WorldPointerBlocked)
         {
             pressed = UnitUnder(CursorWorld(), null);
             pressScreen = mouse.position.ReadValue();

@@ -373,7 +373,7 @@ public class ClickerManager : MonoBehaviour
         bool mob = false, carriable = false;
 
         // No world hover while a world-blocking panel is open (you're already inside it) or over a duty board.
-        if ((UIManager.Instance == null || !UIManager.Instance.IsBlockingWorldInput) && !DutyBoard.PointerOver)
+        if (!UIManager.WorldPointerBlocked)
         {
             var hits = Physics2D.OverlapPointAll(GetCursorWorldPos());
             foreach (var hit in hits)
@@ -486,9 +486,7 @@ public class ClickerManager : MonoBehaviour
     /// A separate input channel from the left-click clicker so the two never collide.</summary>
     public void OnPlayerInspect()
     {
-        // Already inside a panel? Don't inspect through it.
-        if (UIManager.Instance != null && UIManager.Instance.IsBlockingWorldInput) return;
-        if (DutyBoard.PointerOver) return;
+        if (UIManager.WorldPointerBlocked) return;   // already inside a panel, or on the HUD: don't inspect through it
 
         var hits = Physics2D.OverlapPointAll(GetCursorWorldPos());
         foreach (var hit in hits)
@@ -516,8 +514,7 @@ public class ClickerManager : MonoBehaviour
     {
         // A world-blocking panel (book, workshop, transport …) eats the click: the input action fires regardless of
         // what's under the cursor, and only a few props carry a WorldInputBlocker collider switch
-        if (UIManager.Instance != null && UIManager.Instance.IsBlockingWorldInput) return;
-        if (DutyBoard.PointerOver) return;   // screen-space board over the world: its own clicks only
+        if (UIManager.WorldPointerBlocked) return;
         if (clicksThisSecond >= clicksPerSecondCap) return;
         clicksThisSecond++;
 
