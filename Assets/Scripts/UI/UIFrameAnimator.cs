@@ -116,6 +116,12 @@ public static class UIFrameAnimator
             var endTask = target.schedule.Execute(() =>
             {
                 play.Pause();   // a late frame tick would otherwise land after the reset (dither left the badge on its blank last frame)
+                // The ticks run once per UI update at most, so long frames get through fewer frames than the sheet has
+                // before this fires. Callers hang real work on onFrame (the hire stamp's impact unlocks the board:
+                // Discord #bugs 0009), so the frames never shown still report in.
+                if (onFrame != null)
+                    for (; frameIndex < frames.Length; frameIndex++)
+                        onFrame(reverse ? frames.Length - 1 - frameIndex : frameIndex);
                 Active.Remove(target);
                 EndTasks.Remove(target);
                 if (target.panel == null) { onComplete?.Invoke(); return; }

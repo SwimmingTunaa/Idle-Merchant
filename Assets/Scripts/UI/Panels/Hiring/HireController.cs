@@ -84,6 +84,7 @@ public class HireController : BasePanelController
 
     private bool isHireAnimating;
     private bool isSliding;
+    private bool tabPending;   // tab clicked mid-hire, applied when the hire lands
 
     // Top-bar sign: badge = coin (can afford a hire, wiggles) > "!" (new stock while closed); stopwatch = refresh countdown
     private Label hiringBadge;
@@ -151,6 +152,13 @@ public class HireController : BasePanelController
         {
             rosterDirty = false;
             RebuildRosters();
+            BuildStack();
+        }
+
+        if (tabPending && !isHireAnimating)
+        {
+            tabPending = false;
+            currentTab = (TabType)tabView.selectedTabIndex;
             BuildStack();
         }
 
@@ -961,7 +969,9 @@ public class HireController : BasePanelController
             card.AddToClassList("poster-card--punch");
             card.schedule.Execute(() => card.RemoveFromClassList("poster-card--punch")).ExecuteLater(90);
         });
-        while (!landed) yield return null;
+        // The unit is already hired and paid for: a stamp that never lands must not hold the board shut
+        float giveUp = Time.realtimeSinceStartup + 2f;
+        while (!landed && Time.realtimeSinceStartup < giveUp) yield return null;
         yield return new WaitForSecondsRealtime(StampHoldSeconds);
 
         SfxManager.Instance?.Play(SfxId.PaperTear);
@@ -1093,6 +1103,8 @@ public class HireController : BasePanelController
 
     private void OnTabChanged(Tab _, Tab newTab)
     {
+        // A hire in flight still owns the old tab's lists and its poster: switch once it lands (Update)
+        if (isHireAnimating) { tabPending = true; return; }
         currentTab = (TabType)tabView.IndexOf(newTab);
         BuildStack();
     }
