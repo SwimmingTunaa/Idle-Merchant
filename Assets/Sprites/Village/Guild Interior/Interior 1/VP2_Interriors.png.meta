@@ -131,6 +131,19 @@ TextureImporter:
     ignorePlatformSupport: 0
     androidETC2FallbackOverride: 0
     forceMaximumCompressionQuality_BC6H_BC7: 0
+  - serializedVersion: 4
+    buildTarget: Android
+    maxTextureSize: 2048
+    resizeAlgorithm: 0
+    textureFormat: -1
+    textureCompression: 1
+    compressionQuality: 50
+    crunchedCompression: 0
+    allowsAlphaSplitting: 0
+    overridden: 0
+    ignorePlatformSupport: 0
+    androidETC2FallbackOverride: 0
+    forceMaximumCompressionQuality_BC6H_BC7: 0
   spriteSheet:
     serializedVersion: 2
     sprites:
@@ -4777,28 +4790,6 @@ TextureImporter:
       edges: []
       weights: []
     - serializedVersion: 2
-      name: VP2_Interriors_211
-      rect:
-        serializedVersion: 2
-        x: 528
-        y: 288
-        width: 16
-        height: 16
-      alignment: 0
-      pivot: {x: 0.5, y: 0.5}
-      border: {x: 0, y: 0, z: 0, w: 0}
-      customData: 
-      outline: []
-      physicsShape: []
-      tessellationDetail: 0
-      bones: []
-      spriteID: 4118f08ad6eb84344b519df80bdede2e
-      internalID: -1619806499
-      vertices: []
-      indices: 
-      edges: []
-      weights: []
-    - serializedVersion: 2
       name: VP2_Interriors_212
       rect:
         serializedVersion: 2
@@ -5525,28 +5516,6 @@ TextureImporter:
       edges: []
       weights: []
     - serializedVersion: 2
-      name: VP2_Interriors_245
-      rect:
-        serializedVersion: 2
-        x: 528
-        y: 272
-        width: 16
-        height: 16
-      alignment: 0
-      pivot: {x: 0.5, y: 0.5}
-      border: {x: 0, y: 0, z: 0, w: 0}
-      customData: 
-      outline: []
-      physicsShape: []
-      tessellationDetail: 0
-      bones: []
-      spriteID: 79e133416711e4151b17f1b4a3d25ddd
-      internalID: -1156332590
-      vertices: []
-      indices: 
-      edges: []
-      weights: []
-    - serializedVersion: 2
       name: VP2_Interriors_246
       rect:
         serializedVersion: 2
@@ -6224,28 +6193,6 @@ TextureImporter:
       bones: []
       spriteID: 6130ef488e0cc444d8b6a59e36d1fe75
       internalID: -397664076
-      vertices: []
-      indices: 
-      edges: []
-      weights: []
-    - serializedVersion: 2
-      name: VP2_Interriors_277
-      rect:
-        serializedVersion: 2
-        x: 528
-        y: 256
-        width: 16
-        height: 16
-      alignment: 0
-      pivot: {x: 0.5, y: 0.5}
-      border: {x: 0, y: 0, z: 0, w: 0}
-      customData: 
-      outline: []
-      physicsShape: []
-      tessellationDetail: 0
-      bones: []
-      spriteID: ab3d3ec3696b840aba04a3231c7ad20e
-      internalID: 2140188786
       vertices: []
       indices: 
       edges: []
@@ -6950,28 +6897,6 @@ TextureImporter:
       bones: []
       spriteID: 362b3457be62d4f43bccbce622b73755
       internalID: -894996959
-      vertices: []
-      indices: 
-      edges: []
-      weights: []
-    - serializedVersion: 2
-      name: VP2_Interriors_310
-      rect:
-        serializedVersion: 2
-        x: 528
-        y: 240
-        width: 16
-        height: 16
-      alignment: 0
-      pivot: {x: 0.5, y: 0.5}
-      border: {x: 0, y: 0, z: 0, w: 0}
-      customData: 
-      outline: []
-      physicsShape: []
-      tessellationDetail: 0
-      bones: []
-      spriteID: f1ecd22f5df2d49f9ad01c10eed6997c
-      internalID: -382562795
       vertices: []
       indices: 
       edges: []
@@ -9881,138 +9806,6 @@ TextureImporter:
       edges: []
       weights: []
     - serializedVersion: 2
-      name: VP2_Interriors_443
-      rect:
-        serializedVersion: 2
-        x: 384
-        y: 160
-        width: 16
-        height: 16
-      alignment: 0
-      pivot: {x: 0.5, y: 0.5}
-      border: {x: 0, y: 0, z: 0, w: 0}
-      customData: 
-      outline: []
-      physicsShape: []
-      tessellationDetail: 0
-      bones: []
-      spriteID: 6eb55636cbc4f41a8aa2e9bb283833ef
-      internalID: 1521977816
-      vertices: []
-      indices: 
-      edges: []
-      weights: []
-    - serializedVersion: 2
-      name: VP2_Interriors_444
-      rect:
-        serializedVersion: 2
-        x: 400
-        y: 160
-        width: 16
-        height: 16
-      alignment: 0
-      pivot: {x: 0.5, y: 0.5}
-      border: {x: 0, y: 0, z: 0, w: 0}
-      customData: 
-      outline: []
-      physicsShape: []
-      tessellationDetail: 0
-      bones: []
-      spriteID: d0eb1632e4b2942d1965de40b1d54b35
-      internalID: 1131626041
-      vertices: []
-      indices: 
-      edges: []
-      weights: []
-    - serializedVersion: 2
-      name: VP2_Interriors_445
-      rect:
-        serializedVersion: 2
-        x: 416
-        y: 160
-        width: 16
-        height: 16
-      alignment: 0
-      pivot: {x: 0.5, y: 0.5}
-      border: {x: 0, y: 0, z: 0, w: 0}
-      customData: 
-      outline: []
-      physicsShape: []
-      tessellationDetail: 0
-      bones: []
-      spriteID: 9641047b2918e45459c0c875677e592c
-      internalID: 627120704
-      vertices: []
-      indices: 
-      edges: []
-      weights: []
-    - serializedVersion: 2
-      name: VP2_Interriors_446
-      rect:
-        serializedVersion: 2
-        x: 432
-        y: 160
-        width: 16
-        height: 16
-      alignment: 0
-      pivot: {x: 0.5, y: 0.5}
-      border: {x: 0, y: 0, z: 0, w: 0}
-      customData: 
-      outline: []
-      physicsShape: []
-      tessellationDetail: 0
-      bones: []
-      spriteID: 27844c8ba9d02464c9a69f1c2e3c2ece
-      internalID: 1798215678
-      vertices: []
-      indices: 
-      edges: []
-      weights: []
-    - serializedVersion: 2
-      name: VP2_Interriors_447
-      rect:
-        serializedVersion: 2
-        x: 448
-        y: 160
-        width: 16
-        height: 16
-      alignment: 0
-      pivot: {x: 0.5, y: 0.5}
-      border: {x: 0, y: 0, z: 0, w: 0}
-      customData: 
-      outline: []
-      physicsShape: []
-      tessellationDetail: 0
-      bones: []
-      spriteID: 50c2ca3f5da9f4c938130d25c1302e20
-      internalID: -1637031609
-      vertices: []
-      indices: 
-      edges: []
-      weights: []
-    - serializedVersion: 2
-      name: VP2_Interriors_448
-      rect:
-        serializedVersion: 2
-        x: 464
-        y: 160
-        width: 16
-        height: 16
-      alignment: 0
-      pivot: {x: 0.5, y: 0.5}
-      border: {x: 0, y: 0, z: 0, w: 0}
-      customData: 
-      outline: []
-      physicsShape: []
-      tessellationDetail: 0
-      bones: []
-      spriteID: c8b6c24be2a6149c5ae297d4dd13ddcd
-      internalID: -2099745730
-      vertices: []
-      indices: 
-      edges: []
-      weights: []
-    - serializedVersion: 2
       name: VP2_Interriors_449
       rect:
         serializedVersion: 2
@@ -10448,182 +10241,6 @@ TextureImporter:
       bones: []
       spriteID: 5f6e4481eae4b418f9a9832b249f44d1
       internalID: 588249374
-      vertices: []
-      indices: 
-      edges: []
-      weights: []
-    - serializedVersion: 2
-      name: VP2_Interriors_469
-      rect:
-        serializedVersion: 2
-        x: 384
-        y: 144
-        width: 16
-        height: 16
-      alignment: 0
-      pivot: {x: 0.5, y: 0.5}
-      border: {x: 0, y: 0, z: 0, w: 0}
-      customData: 
-      outline: []
-      physicsShape: []
-      tessellationDetail: 0
-      bones: []
-      spriteID: 37a43dce8d5a54b92a6256dfd6564fad
-      internalID: -1306810624
-      vertices: []
-      indices: 
-      edges: []
-      weights: []
-    - serializedVersion: 2
-      name: VP2_Interriors_470
-      rect:
-        serializedVersion: 2
-        x: 400
-        y: 144
-        width: 16
-        height: 16
-      alignment: 0
-      pivot: {x: 0.5, y: 0.5}
-      border: {x: 0, y: 0, z: 0, w: 0}
-      customData: 
-      outline: []
-      physicsShape: []
-      tessellationDetail: 0
-      bones: []
-      spriteID: 2d098f22f7baa487dad6de38b5dd0764
-      internalID: -1844665705
-      vertices: []
-      indices: 
-      edges: []
-      weights: []
-    - serializedVersion: 2
-      name: VP2_Interriors_471
-      rect:
-        serializedVersion: 2
-        x: 416
-        y: 144
-        width: 16
-        height: 16
-      alignment: 0
-      pivot: {x: 0.5, y: 0.5}
-      border: {x: 0, y: 0, z: 0, w: 0}
-      customData: 
-      outline: []
-      physicsShape: []
-      tessellationDetail: 0
-      bones: []
-      spriteID: fb3c21de317d54eec9942092c3b1f7fd
-      internalID: 73836080
-      vertices: []
-      indices: 
-      edges: []
-      weights: []
-    - serializedVersion: 2
-      name: VP2_Interriors_472
-      rect:
-        serializedVersion: 2
-        x: 432
-        y: 144
-        width: 16
-        height: 16
-      alignment: 0
-      pivot: {x: 0.5, y: 0.5}
-      border: {x: 0, y: 0, z: 0, w: 0}
-      customData: 
-      outline: []
-      physicsShape: []
-      tessellationDetail: 0
-      bones: []
-      spriteID: f01d874328b55459fbdefc5634576c21
-      internalID: -791590135
-      vertices: []
-      indices: 
-      edges: []
-      weights: []
-    - serializedVersion: 2
-      name: VP2_Interriors_473
-      rect:
-        serializedVersion: 2
-        x: 448
-        y: 144
-        width: 16
-        height: 16
-      alignment: 0
-      pivot: {x: 0.5, y: 0.5}
-      border: {x: 0, y: 0, z: 0, w: 0}
-      customData: 
-      outline: []
-      physicsShape: []
-      tessellationDetail: 0
-      bones: []
-      spriteID: 197eec79783444bfd819d0b671276f16
-      internalID: -322967548
-      vertices: []
-      indices: 
-      edges: []
-      weights: []
-    - serializedVersion: 2
-      name: VP2_Interriors_474
-      rect:
-        serializedVersion: 2
-        x: 464
-        y: 144
-        width: 16
-        height: 16
-      alignment: 0
-      pivot: {x: 0.5, y: 0.5}
-      border: {x: 0, y: 0, z: 0, w: 0}
-      customData: 
-      outline: []
-      physicsShape: []
-      tessellationDetail: 0
-      bones: []
-      spriteID: cdebf1076aa564a029fcf20ec8afaf29
-      internalID: -1582218788
-      vertices: []
-      indices: 
-      edges: []
-      weights: []
-    - serializedVersion: 2
-      name: VP2_Interriors_475
-      rect:
-        serializedVersion: 2
-        x: 480
-        y: 144
-        width: 16
-        height: 16
-      alignment: 0
-      pivot: {x: 0.5, y: 0.5}
-      border: {x: 0, y: 0, z: 0, w: 0}
-      customData: 
-      outline: []
-      physicsShape: []
-      tessellationDetail: 0
-      bones: []
-      spriteID: ee12315620e23445ca36461f2bb26493
-      internalID: 495430458
-      vertices: []
-      indices: 
-      edges: []
-      weights: []
-    - serializedVersion: 2
-      name: VP2_Interriors_476
-      rect:
-        serializedVersion: 2
-        x: 496
-        y: 144
-        width: 16
-        height: 16
-      alignment: 0
-      pivot: {x: 0.5, y: 0.5}
-      border: {x: 0, y: 0, z: 0, w: 0}
-      customData: 
-      outline: []
-      physicsShape: []
-      tessellationDetail: 0
-      bones: []
-      spriteID: beb67c73bc42b464fb64d2d0551d58b0
-      internalID: 1137567290
       vertices: []
       indices: 
       edges: []
@@ -11218,94 +10835,6 @@ TextureImporter:
       bones: []
       spriteID: 862c0e0f67e014ba6a9d51a641bdd69e
       internalID: 1496118676
-      vertices: []
-      indices: 
-      edges: []
-      weights: []
-    - serializedVersion: 2
-      name: VP2_Interriors_504
-      rect:
-        serializedVersion: 2
-        x: 432
-        y: 128
-        width: 16
-        height: 16
-      alignment: 0
-      pivot: {x: 0.5, y: 0.5}
-      border: {x: 0, y: 0, z: 0, w: 0}
-      customData: 
-      outline: []
-      physicsShape: []
-      tessellationDetail: 0
-      bones: []
-      spriteID: 8203682f050324306a480c698b1090d8
-      internalID: -2078090242
-      vertices: []
-      indices: 
-      edges: []
-      weights: []
-    - serializedVersion: 2
-      name: VP2_Interriors_505
-      rect:
-        serializedVersion: 2
-        x: 448
-        y: 128
-        width: 16
-        height: 16
-      alignment: 0
-      pivot: {x: 0.5, y: 0.5}
-      border: {x: 0, y: 0, z: 0, w: 0}
-      customData: 
-      outline: []
-      physicsShape: []
-      tessellationDetail: 0
-      bones: []
-      spriteID: 9cbdec9243eed4477a6773d52df73868
-      internalID: -1878091152
-      vertices: []
-      indices: 
-      edges: []
-      weights: []
-    - serializedVersion: 2
-      name: VP2_Interriors_506
-      rect:
-        serializedVersion: 2
-        x: 464
-        y: 128
-        width: 16
-        height: 16
-      alignment: 0
-      pivot: {x: 0.5, y: 0.5}
-      border: {x: 0, y: 0, z: 0, w: 0}
-      customData: 
-      outline: []
-      physicsShape: []
-      tessellationDetail: 0
-      bones: []
-      spriteID: aa2734e5eb06d4839bf70e79e1d607d0
-      internalID: -1090135985
-      vertices: []
-      indices: 
-      edges: []
-      weights: []
-    - serializedVersion: 2
-      name: VP2_Interriors_507
-      rect:
-        serializedVersion: 2
-        x: 480
-        y: 128
-        width: 16
-        height: 16
-      alignment: 0
-      pivot: {x: 0.5, y: 0.5}
-      border: {x: 0, y: 0, z: 0, w: 0}
-      customData: 
-      outline: []
-      physicsShape: []
-      tessellationDetail: 0
-      bones: []
-      spriteID: a8ffcb56dee314189a1828263b44e06f
-      internalID: 247602993
       vertices: []
       indices: 
       edges: []
@@ -16375,9 +15904,9 @@ TextureImporter:
       rect:
         serializedVersion: 2
         x: 530
-        y: 269
+        y: 273
         width: 13
-        height: 28
+        height: 24
       alignment: 9
       pivot: {x: 0.5, y: 0.5}
       border: {x: 0, y: 0, z: 0, w: 0}
@@ -16399,7 +15928,7 @@ TextureImporter:
         x: 529
         y: 240
         width: 15
-        height: 22
+        height: 32
       alignment: 9
       pivot: {x: 0.5, y: 0.5}
       border: {x: 0, y: 0, z: 0, w: 0}
@@ -16441,9 +15970,9 @@ TextureImporter:
       rect:
         serializedVersion: 2
         x: 481
-        y: 124
+        y: 130
         width: 15
-        height: 20
+        height: 13
       alignment: 9
       pivot: {x: 0.5, y: 0.5}
       border: {x: 0, y: 0, z: 0, w: 0}
@@ -16463,9 +15992,9 @@ TextureImporter:
       rect:
         serializedVersion: 2
         x: 433
-        y: 124
+        y: 130
         width: 15
-        height: 19
+        height: 13
       alignment: 9
       pivot: {x: 0.5, y: 0.5}
       border: {x: 0, y: 0, z: 0, w: 0}
@@ -16485,9 +16014,9 @@ TextureImporter:
       rect:
         serializedVersion: 2
         x: 385
-        y: 124
-        width: 16
-        height: 19
+        y: 130
+        width: 15
+        height: 13
       alignment: 9
       pivot: {x: 0.5, y: 0.5}
       border: {x: 0, y: 0, z: 0, w: 0}
@@ -16573,9 +16102,9 @@ TextureImporter:
       rect:
         serializedVersion: 2
         x: 385
-        y: 159
+        y: 163
         width: 30
-        height: 14
+        height: 10
       alignment: 9
       pivot: {x: 0.5, y: 0.5}
       border: {x: 0, y: 0, z: 0, w: 0}
@@ -16595,9 +16124,9 @@ TextureImporter:
       rect:
         serializedVersion: 2
         x: 418
-        y: 159
+        y: 163
         width: 30
-        height: 14
+        height: 10
       alignment: 9
       pivot: {x: 0.5, y: 0.5}
       border: {x: 0, y: 0, z: 0, w: 0}
@@ -16617,9 +16146,9 @@ TextureImporter:
       rect:
         serializedVersion: 2
         x: 449
-        y: 159
+        y: 163
         width: 30
-        height: 14
+        height: 10
       alignment: 9
       pivot: {x: 0.5, y: 0.5}
       border: {x: 0, y: 0, z: 0, w: 0}
@@ -16639,9 +16168,9 @@ TextureImporter:
       rect:
         serializedVersion: 2
         x: 385
-        y: 143
+        y: 147
         width: 30
-        height: 14
+        height: 10
       alignment: 0
       pivot: {x: 0.5, y: 0.5}
       border: {x: 0, y: 0, z: 0, w: 0}
@@ -16661,9 +16190,9 @@ TextureImporter:
       rect:
         serializedVersion: 2
         x: 449
-        y: 143
+        y: 147
         width: 30
-        height: 14
+        height: 10
       alignment: 0
       pivot: {x: 0.5, y: 0.5}
       border: {x: 0, y: 0, z: 0, w: 0}
