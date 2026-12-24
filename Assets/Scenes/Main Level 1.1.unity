@@ -530,7 +530,7 @@ Transform:
   m_GameObject: {fileID: 24607659}
   serializedVersion: 2
   m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
-  m_LocalPosition: {x: 16.6875, y: 4, z: 0}
+  m_LocalPosition: {x: 16.1875, y: 4, z: 0}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children: []
@@ -671,7 +671,7 @@ BoxCollider2D:
   m_SpriteTilingProperty:
     border: {x: 0, y: 0, z: 0, w: 0}
     pivot: {x: 0.5, y: 0.5}
-    oldSize: {x: 1.625, y: 3.5}
+    oldSize: {x: 1.625, y: 3}
     newSize: {x: 1.625, y: 3.5}
     adaptiveTilingThreshold: 0.5
     drawMode: 0
@@ -2871,7 +2871,6 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::ProgressionManager
   maxUnlockedLayer: 1
   currentStars: 0
-  unseenStar: 0
   starRewards: []
   allMilestones:
   - {fileID: 0}
@@ -3198,7 +3197,7 @@ Transform:
   m_GameObject: {fileID: 177876798}
   serializedVersion: 2
   m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
-  m_LocalPosition: {x: 28.625, y: 4.4375, z: 0}
+  m_LocalPosition: {x: 30.375, y: 3.1875, z: 0}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children: []
@@ -13054,7 +13053,7 @@ Transform:
   m_GameObject: {fileID: 409389782}
   serializedVersion: 2
   m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
-  m_LocalPosition: {x: 40.125, y: 0, z: 0}
+  m_LocalPosition: {x: 29.97, y: 0, z: 0}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children:
@@ -13082,13 +13081,12 @@ MonoBehaviour:
   - {fileID: 21300000, guid: a11e0e92e2aa34cab97f964c3dd7ac7f, type: 3}
   - {fileID: 21300000, guid: b4afdde217cec438a80e5511da3c498a, type: 3}
   heroFrames:
-  - {fileID: 21300000, guid: 3574c15b956f64e80a44fac08a0f6c54, type: 3}
-  - {fileID: 21300000, guid: 56057d2adc42f4ee5aab33ab915f7731, type: 3}
-  - {fileID: 21300000, guid: d14614e28cf58470daea26cca29ff608, type: 3}
-  - {fileID: 21300000, guid: 58352aef3ef0e4c2c93c37a729ab169d, type: 3}
-  - {fileID: 21300000, guid: 87de188eac01b4629a45b8a7cb692db3, type: 3}
-  - {fileID: 21300000, guid: f553efde1538d464da6170f58e6eee60, type: 3}
-  heroSideProp: {fileID: 21300000, guid: cf7b07688c977453aae7cec20266835d, type: 3}
+  - {fileID: 21300000, guid: 3d8f4937068bb4bd09592baa745dc665, type: 3}
+  - {fileID: 21300000, guid: 5db94be42fd2049bb99283a56aa4001f, type: 3}
+  - {fileID: 21300000, guid: c8bcf9cf006954730ad27ce9e6342bdb, type: 3}
+  - {fileID: 21300000, guid: 19ed3ae401da3415ebfa0eb1ad5d95d4, type: 3}
+  - {fileID: 21300000, guid: a15768a1b0cc444459376eb5ac3904cb, type: 3}
+  heroSideProp: {fileID: 0}
   fps: 6
   hoverOutlineLayer: 2
   worker: {fileID: 0}
@@ -13905,7 +13903,7 @@ Transform:
   m_GameObject: {fileID: 448590314}
   serializedVersion: 2
   m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
-  m_LocalPosition: {x: 33.8125, y: 4, z: 0}
+  m_LocalPosition: {x: 33.0625, y: 4, z: 0}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children: []
@@ -14046,7 +14044,7 @@ BoxCollider2D:
   m_SpriteTilingProperty:
     border: {x: 0, y: 0, z: 0, w: 0}
     pivot: {x: 0.5, y: 0.5}
-    oldSize: {x: 1.625, y: 3.5}
+    oldSize: {x: 1.625, y: 3}
     newSize: {x: 1.625, y: 3.5}
     adaptiveTilingThreshold: 0.5
     drawMode: 0
@@ -14083,7 +14081,7 @@ Transform:
   m_GameObject: {fileID: 453232515}
   serializedVersion: 2
   m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
-  m_LocalPosition: {x: 18.6875, y: 4.375, z: 0}
+  m_LocalPosition: {x: 9.6875, y: 13.875, z: 0}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children: []
@@ -14224,7 +14222,7 @@ BoxCollider2D:
   m_SpriteTilingProperty:
     border: {x: 0, y: 0, z: 0, w: 0}
     pivot: {x: 0.5, y: 0.5}
-    oldSize: {x: 1.875, y: 2.75}
+    oldSize: {x: 1.875, y: 4}
     newSize: {x: 1.875, y: 2.75}
     adaptiveTilingThreshold: 0.5
     drawMode: 0
@@ -14905,7 +14903,7 @@ Transform:
   m_GameObject: {fileID: 508808760}
   serializedVersion: 2
   m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
-  m_LocalPosition: {x: 28.25, y: 0, z: 0}
+  m_LocalPosition: {x: 37.97, y: 0, z: 0}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children:
@@ -14933,13 +14931,12 @@ MonoBehaviour:
   - {fileID: 21300000, guid: b808afbcb230e48e9bbf21cab28486cd, type: 3}
   - {fileID: 21300000, guid: fbb3c91a00d7e4e96a50b91f6d9ab055, type: 3}
   heroFrames:
-  - {fileID: 21300000, guid: b666f86b83f2f4fbbbf937b012518f6b, type: 3}
-  - {fileID: 21300000, guid: 7b9c977ee3d214ea2ac6ab6b7f8046e5, type: 3}
-  - {fileID: 21300000, guid: 5492f0f1563b94e1b979d6a59407030d, type: 3}
-  - {fileID: 21300000, guid: c301f71fe09cd4167854eefcc25b5294, type: 3}
-  - {fileID: 21300000, guid: 71e33d783ab514543868b585f1166ebf, type: 3}
-  - {fileID: 21300000, guid: e507f041691ad4a6caf8869f16fc714b, type: 3}
-  heroSideProp: {fileID: 21300000, guid: 909ebf12b6c64401e996fcf0603556be, type: 3}
+  - {fileID: 21300000, guid: c264380a6c91b4d82b2a2db332334036, type: 3}
+  - {fileID: 21300000, guid: 1e3bde367bed54e4999635537e0322d4, type: 3}
+  - {fileID: 21300000, guid: cd8e1c4fc8a73413aa135e91a5cbad0f, type: 3}
+  - {fileID: 21300000, guid: 00cd6d0656e4d4dc78d3933d5f061fbd, type: 3}
+  - {fileID: 21300000, guid: 778c40cbba9404862bd84b05dfc64fba, type: 3}
+  heroSideProp: {fileID: 0}
   fps: 6
   hoverOutlineLayer: 2
   worker: {fileID: 0}
@@ -21471,7 +21468,7 @@ Transform:
   m_GameObject: {fileID: 712906709}
   serializedVersion: 2
   m_LocalRotation: {x: 0, y: 1, z: 0, w: 0}
-  m_LocalPosition: {x: 35.25, y: 0, z: 0}
+  m_LocalPosition: {x: 33.53, y: 0, z: 0}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children:
@@ -21499,13 +21496,12 @@ MonoBehaviour:
   - {fileID: 21300000, guid: dd0101800796a46f193dfcce447974f2, type: 3}
   - {fileID: 21300000, guid: 9548401f5a1544f619a68125250202f4, type: 3}
   heroFrames:
-  - {fileID: 21300000, guid: 7a863e761400b45aba1eb9a6f1635123, type: 3}
-  - {fileID: 21300000, guid: b9ee13b28fc4b48568821db4cd040f9d, type: 3}
-  - {fileID: 21300000, guid: 290cd4e47ddc04c31b5519db16bbc13e, type: 3}
-  - {fileID: 21300000, guid: e44321b4a8ed64a388b19e3d322999d5, type: 3}
-  - {fileID: 21300000, guid: 80144f46a650644e09cfb3110fbb8fab, type: 3}
-  - {fileID: 21300000, guid: 6c9c7016682e74c07a0cd3301759ddbd, type: 3}
-  heroSideProp: {fileID: 21300000, guid: 1c72f50776bc341aa848ae8015828465, type: 3}
+  - {fileID: 21300000, guid: dfe9a1ffc74cc4eb39284dc0603f3e77, type: 3}
+  - {fileID: 21300000, guid: 9b0dc58f78e194f43ad8635c16376854, type: 3}
+  - {fileID: 21300000, guid: cd0ba1aaa2d79495bbeee04a3553b86a, type: 3}
+  - {fileID: 21300000, guid: 03ac6d2da9c154eb0ac8146efe5d7f68, type: 3}
+  - {fileID: 21300000, guid: b405f40f06c2343c0ab035bd2269dd17, type: 3}
+  heroSideProp: {fileID: 0}
   fps: 6
   hoverOutlineLayer: 2
   worker: {fileID: 0}
@@ -24138,7 +24134,7 @@ Transform:
   m_GameObject: {fileID: 837163778}
   serializedVersion: 2
   m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
-  m_LocalPosition: {x: 12.875, y: 4.6875, z: 0}
+  m_LocalPosition: {x: 10.875, y: 4.6875, z: 0}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children: []
@@ -34656,7 +34652,7 @@ Transform:
   m_GameObject: {fileID: 1072390328}
   serializedVersion: 2
   m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
-  m_LocalPosition: {x: 6.05, y: 2.3, z: 0}
+  m_LocalPosition: {x: 6.3, y: 2.3, z: 0}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children:
@@ -36940,7 +36936,7 @@ Transform:
   m_GameObject: {fileID: 1198683984}
   serializedVersion: 2
   m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
-  m_LocalPosition: {x: 14.6875, y: 4.375, z: 0}
+  m_LocalPosition: {x: 16.4375, y: 8.125, z: 0}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children: []
@@ -41350,7 +41346,7 @@ Transform:
   m_GameObject: {fileID: 1335882199}
   serializedVersion: 2
   m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
-  m_LocalPosition: {x: 31.9375, y: 4.375, z: 0}
+  m_LocalPosition: {x: 17.6875, y: 3.875, z: 0}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children: []
@@ -41491,7 +41487,7 @@ BoxCollider2D:
   m_SpriteTilingProperty:
     border: {x: 0, y: 0, z: 0, w: 0}
     pivot: {x: 0.5, y: 0.5}
-    oldSize: {x: 1.875, y: 2.75}
+    oldSize: {x: 1.875, y: 4}
     newSize: {x: 1.875, y: 2.75}
     adaptiveTilingThreshold: 0.5
     drawMode: 0
@@ -46323,7 +46319,7 @@ Transform:
   m_GameObject: {fileID: 1574510319}
   serializedVersion: 2
   m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
-  m_LocalPosition: {x: 18.625, y: 6.875, z: 0}
+  m_LocalPosition: {x: 12.875, y: 6.62, z: 0}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children: []
@@ -46464,7 +46460,7 @@ BoxCollider2D:
   m_SpriteTilingProperty:
     border: {x: 0, y: 0, z: 0, w: 0}
     pivot: {x: 0.5, y: 0.5}
-    oldSize: {x: 3.75, y: 1.75}
+    oldSize: {x: 3.75, y: 1.25}
     newSize: {x: 3.75, y: 1.75}
     adaptiveTilingThreshold: 0.5
     drawMode: 0
@@ -49886,7 +49882,7 @@ Transform:
   m_GameObject: {fileID: 1792946655}
   serializedVersion: 2
   m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
-  m_LocalPosition: {x: 11.25, y: 4.6875, z: 0}
+  m_LocalPosition: {x: 5.25, y: 4.6875, z: 0}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children: []
@@ -50229,7 +50225,7 @@ Transform:
   m_GameObject: {fileID: 1813108561}
   serializedVersion: 2
   m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
-  m_LocalPosition: {x: 14.75, y: 6.875, z: 0}
+  m_LocalPosition: {x: 8.5, y: 6.62, z: 0}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children: []
@@ -50370,7 +50366,7 @@ BoxCollider2D:
   m_SpriteTilingProperty:
     border: {x: 0, y: 0, z: 0, w: 0}
     pivot: {x: 0.5, y: 0.5}
-    oldSize: {x: 3.75, y: 1.75}
+    oldSize: {x: 3.75, y: 1.25}
     newSize: {x: 3.75, y: 1.75}
     adaptiveTilingThreshold: 0.5
     drawMode: 0
@@ -53405,6 +53401,7 @@ MonoBehaviour:
   overlayColor: {r: 0, g: 0, b: 0, a: 0.7}
   showDebugLogs: 0
   menuZoom: 1.06
+  menuRaise: 4.5
 --- !u!1 &1881252642
 GameObject:
   m_ObjectHideFlags: 0
@@ -61670,12 +61667,12 @@ MonoBehaviour:
   pickupRadiusLevel: 0
   maxPickupRadius: 8
   maxPickupRadiusLevel: 100
-  radiusCostGrowth: 1.15
+  radiusCostGrowth: 1.1
   damageAOELevel: 0
   aoeBaseRadius: 0.3
-  aoeMaxRadius: 6
+  aoeMaxRadius: 4
   maxDamageAOELevel: 100
-  aoeCostGrowth: 1.2
+  aoeCostGrowth: 1.1
   aoeStarRequirement: 2
   autoClickLevel: 0
   maxAutoClickLevel: 21
@@ -62473,7 +62470,7 @@ Transform:
   m_GameObject: {fileID: 2106669701}
   serializedVersion: 2
   m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
-  m_LocalPosition: {x: 10.875, y: 6.875, z: 0}
+  m_LocalPosition: {x: 4.125, y: 6.62, z: 0}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children: []
@@ -62614,7 +62611,7 @@ BoxCollider2D:
   m_SpriteTilingProperty:
     border: {x: 0, y: 0, z: 0, w: 0}
     pivot: {x: 0.5, y: 0.5}
-    oldSize: {x: 3.75, y: 1.75}
+    oldSize: {x: 3.75, y: 1.25}
     newSize: {x: 3.75, y: 1.75}
     adaptiveTilingThreshold: 0.5
     drawMode: 0
@@ -65438,7 +65435,7 @@ Transform:
   m_GameObject: {fileID: 2125167098}
   serializedVersion: 2
   m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
-  m_LocalPosition: {x: 26.3125, y: 4.4375, z: 0}
+  m_LocalPosition: {x: 22.3125, y: 3.1875, z: 0}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children: []
