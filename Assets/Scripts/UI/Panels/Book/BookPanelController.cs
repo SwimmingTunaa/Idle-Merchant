@@ -31,6 +31,7 @@ public class BookPanelController : BasePanelController
 
     private VisualElement inventoryFilterBar;
     private const int CraftingTab = 3;   // bookmark hidden until a station is owned
+    private const int SettingsTab = 4;
 
     private MonoBehaviour[] _pages;
     private int lastActiveTab = 0;
@@ -55,6 +56,9 @@ public class BookPanelController : BasePanelController
         BuildUI();
         base.Start(); // registers "BookPanel" with UIManager
         WireBadgeSignals();
+        // The grey fourth top-nav bookmark had no scene binding (Discord #bugs 0003: "settings does nothing") → Settings
+        var settingsMark = uiDocument?.rootVisualElement?.Q<Button>("research-bookmark-button");
+        if (settingsMark != null) settingsMark.clicked += () => OpenToTab(SettingsTab);
         // A loaded save doesn't raise OnUpgradePurchased, so the bookmarks re-check on a slow beat too
         uiDocument?.rootVisualElement?.schedule.Execute(RefreshCraftingTab).Every(500);
     }

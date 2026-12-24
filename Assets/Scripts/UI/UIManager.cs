@@ -557,6 +557,7 @@ public class UIManager : PersistentSingleton<UIManager>
         if (panel.IsModal)
             modalStack.Push(panel);
 
+        (panel as BasePanelController)?.GuardOpeningPress();
         if (panel.Open())
         {
             // Bring the TemplateContainer (not the inner element) to front so

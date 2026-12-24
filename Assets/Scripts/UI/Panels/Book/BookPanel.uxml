@@ -24,7 +24,7 @@
             <ui:Instance template="Cursor_Page" name="page-5" style="flex-grow: 1; display: none;" />
             <ui:Instance template="Contracts_Page" name="page-6" style="flex-grow: 1; display: none;" />
         </ui:VisualElement>
-        <ui:VisualElement name="inventory-filter-bar" class="inventory-filter-bar" style="top: -95px; left: 76px;">
+        <ui:VisualElement name="inventory-filter-bar" class="inventory-filter-bar" style="top: -75px; left: 76px;">
             <ui:Button name="tab-all" class="category-tab">
                 <ui:VisualElement class="filter-icon" />
             </ui:Button>

@@ -20,6 +20,17 @@
     bottom: 0;   /* gradient drawn in PauseMenuController.DrawShade */
 }
 
+.menu-version {
+    position: absolute;
+    right: 24px;
+    bottom: 12px;
+    -unity-font-definition: var(--font-body);
+    font-size: 32px;
+    color: rgba(255, 246, 220, 0.7);
+    margin: 0;
+    padding: 0;
+}
+
 .menu-signs {
     position: absolute;
     left: 168px;

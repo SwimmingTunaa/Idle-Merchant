@@ -226,6 +226,13 @@ public class InventoryController : MonoBehaviour, IBookPage
         if (tabCrafted  != null) tabCrafted.clicked  += () => OnCategoryTabClicked(CategoryFilter.Crafted);
         if (tabLuxury   != null) tabLuxury.clicked   += () => OnCategoryTabClicked(CategoryFilter.Luxury);
 
+        // Hover names (Discord #bugs 0006); the category symbols are set per tab in InventoryPanel.uss
+        if (tabAll != null) HoverTip.Set(tabAll, "All items", good: true);
+        if (tabForSale != null) HoverTip.Set(tabForSale, "For sale", good: true);
+        if (tabMaterials != null) HoverTip.Set(tabMaterials, "Materials", good: true);
+        if (tabCrafted != null) HoverTip.Set(tabCrafted, "Crafted", good: true);
+        if (tabLuxury != null) HoverTip.Set(tabLuxury, "Luxury", good: true);
+
         filterBarInitialized = true;
     }
 
@@ -354,8 +361,8 @@ public class InventoryController : MonoBehaviour, IBookPage
             {
                 CategoryFilter.All => true,
                 CategoryFilter.ForSale => SalesManager.Instance.IsMarkedForSale(row.item),
-                CategoryFilter.Materials => row.category == ItemCategory.Basic,
-                CategoryFilter.Crafted => row.category == ItemCategory.Advanced,
+                CategoryFilter.Materials => Inventory.Instance.IsRaw(row.item),   // by type, as the tabs are named
+                CategoryFilter.Crafted => !Inventory.Instance.IsRaw(row.item),    // (they filtered by tier until 2026-12-24)
                 CategoryFilter.Luxury => row.category == ItemCategory.Premium,
                 _ => false
             };
@@ -385,8 +392,8 @@ public class InventoryController : MonoBehaviour, IBookPage
         UpdateSlotBadges(slot, item);
 
         var forsaleSticker = slot.Q<VisualElement>("forsale-sticker");
-        if (forsaleSticker != null && SalesManager.Instance.IsMarkedForSale(item))
-            forsaleSticker.style.display = DisplayStyle.Flex;
+        if (forsaleSticker != null)   // the template shows it by default: set it both ways
+            forsaleSticker.style.display = SalesManager.Instance.IsMarkedForSale(item) ? DisplayStyle.Flex : DisplayStyle.None;
 
         if (currentCategory == CategoryFilter.ForSale)
         {

@@ -978,6 +978,10 @@
     font-size: 32px;                     /* Body/LG */
     color: var(--color-text-success);    /* Text/Success */
 }
+.badge-value--trait-bad {
+    font-size: 32px;
+    color: rgb(168, 50, 42);             /* the hiring poster's "hurts" red */
+}
 .badge-value--skill {
     font-size: 32px;                     /* Body/LG */
     color: var(--color-text-info);       /* Text/Info */

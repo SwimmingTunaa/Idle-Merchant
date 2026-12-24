@@ -48,7 +48,8 @@ public static class HoverTip
         tip.style.color = target.ClassListContains("hover-tip--good") ? Ink : Warn;
         var r = root.WorldToLocal(target.worldBound);
         tip.style.left = r.xMin;
-        tip.style.top = r.yMin - 36;
+        tip.style.top = r.yMin - 6;
+        tip.style.translate = new Translate(0, Length.Percent(-100));   // bottom edge 6 px above the target, any height
         tip.style.display = DisplayStyle.Flex;
         tip.BringToFront();
     }

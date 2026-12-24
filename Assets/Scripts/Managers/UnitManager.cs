@@ -266,6 +266,14 @@ public abstract class UnitManager<T> : MonoBehaviour, IUnitManager where T : Ent
         return unit;
     }
 
+    /// <summary>Drop a unit from the roster without despawning it (the caller owns its exit, e.g. a dismissal's send-off).</summary>
+    public bool Forget(T unit)
+    {
+        foreach (var list in spawnedByType.Values)
+            if (list.Remove(unit)) return true;
+        return false;
+    }
+
     // Remove a specific unit.
     public virtual void RemoveUnit(T unit)
     {

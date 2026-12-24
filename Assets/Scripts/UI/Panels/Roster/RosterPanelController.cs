@@ -235,6 +235,7 @@ public class RosterPanelController : MonoBehaviour, IBookPage
 
     private void SelectAgent(AdventurerAgent agent)
     {
+        if (dismissArmed != null && dismissArmed != agent) DisarmDismiss();
         if (selectedAgent != null && agentSlots.TryGetValue(selectedAgent, out var prevSlot))
             prevSlot.Q<VisualElement>("slot-frame")?.RemoveFromClassList("slot-selected");
 
@@ -464,20 +465,18 @@ public class RosterPanelController : MonoBehaviour, IBookPage
                     var traitDef = TraitDatabase.GetTrait(ti.traitId);
                     if (traitDef == null) continue;
 
+                    // The badge shows the first stat, green if it helps / red if it hurts; hover lists every stat
+                    // (Discord #bugs 0001: Short Fuse's -20% AtkSpd read green, the rest were unseen)
                     string value = "";
-                    if (ti.tier >= 1 && ti.tier <= traitDef.tiers.Length)
+                    bool helps = true;
+                    if (ti.tier >= 1 && ti.tier <= traitDef.tiers.Length && traitDef.tiers[ti.tier - 1].modifiers is { Length: > 0 } mods)
                     {
-                        var tierData = traitDef.tiers[ti.tier - 1];
-                        if (tierData.modifiers != null)
-                        {
-                            foreach (var mod in tierData.modifiers)
-                            {
-                                value = FormatStatModifier(mod);
-                                break;
-                            }
-                        }
+                        value = FormatStatModifier(mods[0]);
+                        helps = CandidateUIMapper.Helps(mods[0]);
                     }
-                    traitsContainer.Add(BuildDetailBadge(traitDef.displayName, value, "badge-value--trait"));
+                    var badge = BuildDetailBadge(traitDef.displayName, value, helps ? "badge-value--trait" : "badge-value--trait-bad");
+                    HoverTip.Set(badge, CandidateUIMapper.BonusText(traitDef, ti.tier), good: true);
+                    traitsContainer.Add(badge);
                 }
             }
         }
@@ -513,15 +512,43 @@ public class RosterPanelController : MonoBehaviour, IBookPage
         PlayPromoteFx(unit, before);
     }
 
-    // Dismiss = clear the selection and return to the placeholder.
-    // NOTE: this only deselects; it does NOT fire/remove the adventurer.
+    // Dismiss = fire the hero (Discord #bugs 0002). First press arms it ("Dismiss <name>?"), a second within 3 s fires;
+    // the hero leaves the roster at once and is yeeted off-screen when the book closes (ClickHitVFX).
+    private AdventurerAgent dismissArmed;
+
     private void OnDismissClicked()
     {
-        if (selectedAgent != null && agentSlots.TryGetValue(selectedAgent, out var slot))
-            slot.Q<VisualElement>("slot-frame")?.RemoveFromClassList("slot-selected");
-        selectedAgent = null;
-        SetWorldFocus(null);   // dismiss un-pins the world outline + camera lock
-        ShowDetail(null);
+        var btn = rightContent?.Q<Button>("detail-dismiss-btn");
+        if (selectedAgent == null || btn == null) return;
+        if (dismissArmed != selectedAgent)
+        {
+            dismissArmed = selectedAgent;
+            string who = selectedAgent.Identity?.firstName;
+            btn.text = string.IsNullOrEmpty(who) ? "Sure?" : $"Dismiss {who}?";
+            btn.style.width = StyleKeyword.Auto;
+            var armed = selectedAgent;
+            btn.schedule.Execute(() => { if (dismissArmed == armed) DisarmDismiss(); }).StartingIn(3000);
+            SfxManager.Instance?.Play(SfxId.UiTick);
+            return;
+        }
+        var agent = selectedAgent;
+        DisarmDismiss();
+        SetWorldFocus(null);
+        if (AdventurerManager.Dismiss(agent))
+        {
+            SfxManager.Instance?.Play(SfxId.PaperTear);
+            AfterMove(null);
+            ShowDetail(null);
+        }
+    }
+
+    private void DisarmDismiss()
+    {
+        dismissArmed = null;
+        var btn = rightContent?.Q<Button>("detail-dismiss-btn");
+        if (btn == null) return;
+        btn.text = "Dismiss";
+        btn.style.width = 126;
     }
 
     // ═════════════════════════════════════════════

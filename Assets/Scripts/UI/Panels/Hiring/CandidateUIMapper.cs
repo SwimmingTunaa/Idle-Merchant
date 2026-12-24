@@ -180,15 +180,21 @@ public static class CandidateUIMapper
     }
 
     /// <summary>One line per stat modifier, green when it helps, red when it hurts ("+30% Move Speed").</summary>
-    private static string BonusText(TraitDef def, int tier)
+    /// <summary>Does this modifier help the unit? (time stats: lower is better.) Shared with the Roster's trait badges.</summary>
+    public static bool Helps(TraitStatModifier mod)
+    {
+        bool lowerIsBetter = mod.stat == StatType.PickupTime || mod.stat == StatType.DepositTime;
+        return TraitUIHelper.FormatModifier(mod).StartsWith("+") != lowerIsBetter;
+    }
+
+    public static string BonusText(TraitDef def, int tier)
     {
         if (tier < 1 || tier > def.tiers.Length || def.tiers[tier - 1].modifiers == null) return "";
         var sb = new System.Text.StringBuilder();
         foreach (var mod in def.tiers[tier - 1].modifiers)
         {
             string delta = TraitUIHelper.FormatModifier(mod);
-            bool lowerIsBetter = mod.stat == StatType.PickupTime || mod.stat == StatType.DepositTime;
-            bool good = delta.StartsWith("+") != lowerIsBetter;
+            bool good = Helps(mod);
             if (sb.Length > 0) sb.Append('\n');
             sb.Append(good ? "<color=#3F7A2A>" : "<color=#A8322A>").Append(delta).Append(' ')
               .Append(TraitUIHelper.GetStatDisplayName(mod.stat)).Append("</color>");

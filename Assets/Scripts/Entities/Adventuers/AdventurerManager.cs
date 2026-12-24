@@ -242,6 +242,19 @@ public class AdventurerManager : UnitManager<AdventurerAgent>
         return null;
     }
 
+    /// <summary>Fire a hero: off the roster at once (frees the slot, lowers hire / promote costs), no refund. The body
+    /// stays out of play (AI paused, collider off so nothing targets or clicks it) until ClickHitVFX yeets it off-screen.</summary>
+    public static bool Dismiss(AdventurerAgent agent)
+    {
+        var from = ManagerFor(agent);
+        if (from == null || !from.Forget(agent)) return false;
+        agent.SetCarried(true);
+        if (agent.TryGetComponent<Collider2D>(out var col)) col.enabled = false;   // DespawnImmediate turns it back on
+        if (ClickHitVFX.Instance != null) ClickHitVFX.Instance.QueueYeet(agent);
+        else { agent.despawnQuietly = true; agent.Despawn(); }
+        return true;
+    }
+
     public static AdventurerAgent Move(AdventurerAgent agent, AdventurerManager to)
     {
         var from = ManagerFor(agent);

@@ -41,6 +41,9 @@ public class PorterManager : UnitManager<PorterAgent>
     {
         base.Awake();
         baseMaxUnits = MaxUnits;
+        // Depths 1-3 carry a scene per-type cap of 5 on the (only) porter def, which Porter Lodging never raised:
+        // the board said 5/7 but hiring stopped at 5 (Discord #bugs 0007). MaxUnits is the one porter cap.
+        unitLimits.Clear();
         ProgressionManager.OnUpgradePurchased += OnUpgradePurchased;
     }
 

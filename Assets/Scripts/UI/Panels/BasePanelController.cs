@@ -92,6 +92,28 @@ public abstract class BasePanelController : MonoBehaviour, IPanelController
     // IPANELCONTROLLER IMPLEMENTATION (Virtual)
     // ═════════════════════════════════════════════
     
+    // A panel opened by a world click (Workshop, Caravan, Audience, Customer …) gets that same press from UI Toolkit a
+    // moment later: the Input System fires the world click before UITK picks that frame's pointer-down, so whatever
+    // the panel shows under the cursor took the press and its release as a click (Discord #bugs 0004: a station
+    // opened straight into slot 3's recipe picker). Swallow a pointer-down landing within a frame of opening, and
+    // the click it would complete.
+    private int openedFrame = -10;
+    private bool swallowClick, pressGuardHooked;
+
+    public void GuardOpeningPress()
+    {
+        openedFrame = Time.frameCount;
+        if (panel == null || pressGuardHooked) return;
+        pressGuardHooked = true;
+        panel.RegisterCallback<PointerDownEvent>(e =>
+        {
+            swallowClick = Time.frameCount - openedFrame <= 1;
+            if (swallowClick) e.StopImmediatePropagation();
+        }, TrickleDown.TrickleDown);
+        panel.RegisterCallback<PointerUpEvent>(e => { if (swallowClick) e.StopImmediatePropagation(); }, TrickleDown.TrickleDown);
+        panel.RegisterCallback<ClickEvent>(e => { if (swallowClick) { swallowClick = false; e.StopImmediatePropagation(); } }, TrickleDown.TrickleDown);
+    }
+
     /// <summary>
     /// Virtual Open - override for custom logic (e.g., pause game, rebuild data)
     /// </summary>

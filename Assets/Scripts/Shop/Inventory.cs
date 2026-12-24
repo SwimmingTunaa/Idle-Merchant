@@ -115,7 +115,7 @@ public class Inventory : PersistentSingleton<Inventory>
     /// go with the caravan instead of growing forever. Crafted goods default to no ceiling.</summary>
     public const int DefaultRawCeiling = 500;
     private HashSet<ItemDef> raws;
-    private bool IsRaw(ItemDef item) => (raws ??= new HashSet<ItemDef>(Resources.LoadAll<ItemDef>("Items/RawMaterials"))).Contains(item);
+    public bool IsRaw(ItemDef item) => (raws ??= new HashSet<ItemDef>(Resources.LoadAll<ItemDef>("Items/RawMaterials"))).Contains(item);
 
     public int GetCeiling(ItemDef item) =>
         item == null ? 0 : itemCeilings.TryGetValue(item, out int qty) ? qty : IsRaw(item) ? DefaultRawCeiling : 0;

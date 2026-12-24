@@ -246,6 +246,11 @@ public class PauseMenuController : BasePanelController
             shadow.AddToClassList("menu-sign-shadow");
             l.parent.Insert(l.parent.IndexOf(l), shadow);
         }
+        // Build stamp for bug reports (SteamBuild writes <date>-<commit>, the same string itch shows)
+        var version = new Label(Application.isEditor ? "editor" : "v" + Application.version) { pickingMode = PickingMode.Ignore };
+        version.AddToClassList("menu-version");
+        panel.Add(version);
+
         shade = panel.Q("menu-shade");
         shade.generateVisualContent += DrawShade;
         mainList = panel.Q("menu-main");

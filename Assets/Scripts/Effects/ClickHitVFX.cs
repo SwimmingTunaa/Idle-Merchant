@@ -239,8 +239,71 @@ public class ClickHitVFX : MonoBehaviour
         if (UIManager.Instance == null || !UIManager.Instance.IsBlockingWorldInput) OnWorldBlockChanged(false);
     }
 
+    // Dismissed heroes wait (paused, off the roster) for the book to close, then get flung off the screen's nearer side.
+    private readonly List<AdventurerAgent> pendingYeets = new();
+
+    public void QueueYeet(AdventurerAgent unit)
+    {
+        pendingYeets.Add(unit);
+        if (UIManager.Instance == null || !UIManager.Instance.IsBlockingWorldInput) OnWorldBlockChanged(false);
+    }
+
+    private IEnumerator PlayYeets(AdventurerAgent[] list)
+    {
+        yield return null;   // let the book's close settle the camera
+        foreach (var unit in list)
+        {
+            if (unit == null || !unit.gameObject.activeInHierarchy) continue;
+            var cam = Camera.main;
+            var vp = cam != null ? cam.WorldToViewportPoint(unit.transform.position) : new Vector3(0.5f, 0.5f);
+            if (vp.x < 0f || vp.x > 1f || vp.y < 0f || vp.y > 1f)
+            {
+                CameraScrollController.Instance?.JumpTo(unit.transform.position);
+                yield return new WaitForSecondsRealtime(0.4f);
+            }
+            StartCoroutine(Yeet(unit));
+            yield return new WaitForSecondsRealtime(0.3f);
+        }
+    }
+
+    private IEnumerator Yeet(AdventurerAgent unit)
+    {
+        var cam = Camera.main;
+        Vector3 p = unit.transform.position;
+        float side = cam != null && p.x < cam.transform.position.x ? -1f : 1f;
+        float vx = side * Random.Range(14f, 18f), vy = Random.Range(22f, 26f), spin = -side * 900f, angle = 0f;
+        PlayDust(p, 8);
+        SfxManager.Instance?.Play(SfxId.PaperSlide);   // ponytail: placeholder whoosh until a real one is generated
+        // Real time with a capped step: the same pace at 1-4x game speed, and a hitch frame can't skip the rise
+        for (float t = 0f, dt = 0f; t < 3f; t += dt)
+        {
+            if (unit == null || !unit.gameObject.activeInHierarchy) yield break;
+            dt = Mathf.Min(Time.unscaledDeltaTime, 1f / 30f);
+            vy -= 30f * dt;   // lighter than the carry drop's 60: a long arc that clears the screen
+            p += new Vector3(vx, vy, 0f) * dt;
+            angle += spin * dt;
+            unit.transform.SetPositionAndRotation(p, Quaternion.Euler(0f, 0f, angle));
+            if (cam != null && t > 0.3f)
+            {
+                var v = cam.WorldToViewportPoint(p);
+                if (v.x < -0.15f || v.x > 1.15f || v.y > 1.3f || v.y < -0.3f) break;
+            }
+            yield return null;
+        }
+        if (unit == null) yield break;
+        unit.transform.rotation = Quaternion.identity;
+        unit.SetCarried(false);
+        unit.despawnQuietly = true;
+        unit.Despawn();
+    }
+
     private void OnWorldBlockChanged(bool blocking)
     {
+        if (!blocking && pendingYeets.Count > 0)
+        {
+            StartCoroutine(PlayYeets(pendingYeets.ToArray()));
+            pendingYeets.Clear();
+        }
         if (blocking || pendingPromotions.Count == 0) return;
         StartCoroutine(PlayPromotions(pendingPromotions.ToArray()));
         pendingPromotions.Clear();

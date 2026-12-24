@@ -3,15 +3,16 @@
 }
 
 .category-tab {
-    width: 115px;
-    height: 100px;
+    /* 23x20 art at 4x: five tabs + gaps = 492 px, inside the left page's top edge (5x spilled past the spine) */
+    width: 92px;
+    height: 80px;
     background-image: url("project://database/Assets/Sprites/UI/Book%20UI/Content/BackbookPagesAndBookMarks/BookMarks/1.png?fileID=2800000&guid=ab0e9b587c94e4b36bbaf12e9275ef4f&type=3#1");
     background-size: 100% 100%;
     background-color: rgba(0, 0, 0, 0);
     border-width: 0;
     padding: 0;
     margin: 0;
-    -unity-slice-scale: 5;
+    -unity-slice-scale: 4;
     margin-right: 8px;
 }
 
@@ -23,13 +24,24 @@
     background-image: url("project://database/Assets/Sprites/UI/Book%20UI/Content/BackbookPagesAndBookMarks/BookMarks/3.png?fileID=2800000&guid=9794cf6e36b7b4bd5aca8f44a05aa324&type=3#3");
 }
 
+/* Category symbols: 16 px, Tools/draw_filter_icons.py; 48 px = 3x so the pixels stay square */
+#tab-all .filter-icon       { background-image: url("project://database/Assets/Sprites/UI/Filters/filter_all.png"); }
+#tab-materials .filter-icon { background-image: url("project://database/Assets/Sprites/UI/Filters/filter_materials.png"); }
+#tab-crafted .filter-icon   { background-image: url("project://database/Assets/Sprites/UI/Filters/filter_crafted.png"); }
+#tab-luxury .filter-icon    { background-image: url("project://database/Assets/Sprites/UI/Filters/filter_luxury.png"); }
+#tab-forsale .filter-icon   { background-image: url("project://database/Assets/Sprites/UI/Filters/filter_forsale.png"); }
+
+.category-tab .filter-icon { opacity: 0.55; }
+.category-tab:hover .filter-icon,
+.category-tab-selected .filter-icon { opacity: 1; }
+
 .filter-icon {
     position: absolute;
-    width: 60px;
-    height: 60px;
+    width: 48px;
+    height: 48px;
     left: 50%;
     top: 50%;
-    translate: -30px -30px;
+    translate: -24px -24px;
     background-size: contain;
     background-repeat: no-repeat;
     background-position: center;
